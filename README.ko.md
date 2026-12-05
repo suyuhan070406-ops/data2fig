@@ -1,0 +1,178 @@
+# data2fig
+
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+data2fig는 데이터나 다이어그램 설명을 **하나의 R 스크립트**로 바꿔 주는 Claude 스킬입니다. 스크립트를 RStudio에
+붙여넣고 *Source*를 누르면, *Nature*의 그림 기준(너비 89 또는 183 mm, 5–7 pt Arial, 8 pt 굵은 패널 문자, 색각 이상이
+있는 독자도 구별할 수 있는 색, 편집 가능한 PDF와 SVG)을 충족하는 그림을 그리고, 그 규칙에 따라 그림을 검사하며,
+**규칙이 하나라도 실패하면 아무것도 저장하지 않습니다**. 데이터 단계는 R로, 또는 SQL 모드에서는 DuckDB SQL로 작성되며, 둘 다
+같은 그림을 만듭니다. 문서 모드는 과제, 보고서, 학위 논문용으로 같은 그림을 더 크게 출력합니다.
+
+| 데이터 그림 | 생물학 그림 | 알고리즘 다이어그램 |
+|---|---|---|
+| ![적합선이 있는 산점도](gallery/scatter_regression.png) | ![생존 곡선](gallery/survival.png) | ![그래프 색칠](gallery/graph_colouring.png) |
+
+**[그림 메뉴: 50개 예제 스크립트에 담긴 53가지 그림 유형, 각각 그림과 복사할 요청 포함 →](docs/figure-menu.md)**
+
+## 제공되는 것
+
+- **하나의 독립형 스크립트:** 패키지 설치, 규칙, 검사, 데이터 단계, 그리기가 하나의 `.R` 파일에 들어 있습니다.
+- 콘솔의 **검사 표**: 각 규칙마다 PASS, WARN 또는 FAIL과 측정값이 표시됩니다. FAIL이 하나라도 있으면 스크립트는
+  저장하기 전에 멈춥니다.
+- `nature_figures/`의 **그림 파일 4개**: PDF(벡터, Arial 내장, 편집 가능한 텍스트; 제출할 파일), SVG,
+  PNG(600 dpi 미리보기), TIFF(300 dpi, Extended Data용).
+- **소스 데이터:** 그려진 수치를 CSV로 제공합니다.
+- 계산된 값으로 만든 **그림 설명(legend) 초안**: n, 검정과 정확한 P, 추정치를 보고하는 경우 95 % 신뢰구간,
+  결측값 때문에 제외된 행.
+- **R = SQL:** `MODE`를 바꿔도 바이트 단위로 동일한 소스 데이터가 나옵니다. 테스트가 모든 데이터 예제에서 이를 확인합니다.
+
+## 사용 방법
+
+1. **스킬을 추가합니다.** 스킬은 [`skill/data2fig`](skill/data2fig) 폴더입니다. Claude Code에서는 이 폴더를
+   `~/.claude/skills/`에 복사합니다. Claude 앱에서는 사용자 지정 스킬로 업로드합니다(폴더의 `.zip`).
+2. **네 줄로 요청합니다.** 빠진 것이 있거나 그냥 "Nature 그림 만들어 줘"라고만 말하면, 스킬이 그림 메뉴를 보여 주고
+   나머지를 묻습니다:
+   ```
+   data2fig로 Nature 그림을 만들어 줘.
+   데이터: tumours.csv (열: mouse, group, day, volume_mm3)
+   메시지: 처리군 생쥐는 대조군보다 종양이 더 작게 자란다.
+   모드: SQL. 너비: 1단 (89 mm).
+   ```
+   스킬이 파일을 읽을 수 있으면 먼저 파일을 검사합니다(열, 그룹별 n, 결측값). 어떤 그림 유형을 골랐고 왜 골랐는지
+   알려 주며, 데이터를 지어내지 않습니다.
+3. **RStudio에서 스크립트를 열고 *Source*를 누릅니다.** 스킬은 가능하면 하나의 `.R` 파일로, 그렇지 않으면 붙여넣을
+   하나의 코드 블록으로 스크립트를 제공합니다. 파일은 R 작업 디렉터리의 `nature_figures/`에 생성됩니다. 규칙이 실패하면
+   스크립트가 그 규칙을 알려 주고 아무것도 저장하지 않습니다.
+
+**AI 없이 재사용하기.** 스크립트는 여러분의 것입니다. `DATA_FILE`이 같은 열을 가진 다른 CSV를 가리키게 하거나
+`MODE`를 바꾼 다음, 다시 *Source*를 누르세요.
+
+## AI 없이 2분 만에 해 보기
+
+R과 RStudio가 필요합니다. 테스트는 R 4.5.2에서 실행되었으며, 2–4단계의 penguins 데모 데이터는 R 4.5 이상에 포함되어 있습니다.
+스크립트는 처음 실행할 때 없는 패키지를 CRAN에서 설치하므로 시간이 더 걸립니다. [`setup.R`](setup.R)은
+모든 패키지를 한 번에 설치하고 Arial과 PDF 장치를 확인합니다.
+
+1. **다이어그램:** [`examples/logic_recursion_tree.R`](examples/logic_recursion_tree.R)을 열고 *Source*를 누릅니다.
+2. **데이터 그림, R 모드:**
+   [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R)을 열고 *Source*를 누릅니다.
+   `DATA_FILE <- NULL`은 내장 데모 데이터를 사용합니다.
+3. **같은 그림, SQL 모드:** 맨 위 근처에서 `MODE <- "r"`을 `MODE <- "sql"`로 바꾸고 다시 *Source*를 누릅니다.
+   이제 DuckDB가 데이터를 준비하며, 그림과 소스 데이터는 동일합니다.
+4. **거부하는 모습 보기:** [`examples/showcase_demo.R`](examples/showcase_demo.R)은 올바른 그림을 저장한 다음, 그 그림을
+   빨강–초록 색, 4 pt 텍스트, 격자선으로 수정합니다. 키트는 수정된 그림을 차단하고 어긴 규칙을 하나하나 알려 줍니다.
+
+## 문서 모드
+
+11–12 pt로 조판하는 과제, 보고서, 학위 논문의 장에는 요청에 "문서 크기"를 추가하세요. 그러면 스크립트가
+`TARGET <- "document"`로 설정하고 같은 디자인을 더 크게 출력합니다. 다른 모든 검사는 그대로 실행됩니다.
+
+| | Nature (기본값) | 문서 |
+|---|---|---|
+| 길이 | 설계한 그대로: 너비 89 또는 183 mm | × 1.5: 89 mm 디자인은 너비 133.5 mm로 출력 |
+| 텍스트 | 5–7 pt; 패널 문자 8 pt 굵게 | + 3 pt: 8–10 pt; 패널 문자 11 pt 굵게 |
+| 최대 그림 크기 | 183 × 170 mm | 출력 크기 165 × 230 mm (A4는 `DOC_WIDTH_MM <- 160`; `DOC_HEIGHT_MM`은 캡션 공간을 남김) |
+| 파일 | PDF, SVG, PNG, TIFF | 출력 크기의 PDF, SVG, PNG: 100 %로 삽입 |
+
+페이지에 비해 너무 큰 디자인은 패널을 쌓아 배치하라는 등의 조언과 함께 멈춥니다.
+
+## 자신의 데이터 가져오기
+
+블롯, 현미경 사진, 농축 분석 결과, 회절 패턴은 지어낼 수 없으므로, 이 네 가지 그림 유형은 데모 데이터가 없는
+템플릿입니다. 맨 위에서 파일을 지정하기 전까지 템플릿은 그리기 전에 멈추고, 필요한 파일을 나열하며, 아무것도
+쓰지 않습니다.
+
+| 템플릿 | 준비할 파일 |
+|---|---|
+| [젤 또는 웨스턴 블롯과 덴시토메트리](examples/byod_gel_blot_r_or_sql.R) | 자르지 않은 이미지(PNG 또는 TIFF), 레인 표, 픽셀 단위 밴드 상자, 사용한 래더 |
+| [현미경 이미지 플레이트(채널과 병합)](examples/byod_microscopy_plate_r_or_sql.R) | 채널마다 이미지 파일 하나씩을 나열한 CSV, µm 단위 픽셀 크기 |
+| [유전자 세트 농축 분석 도트 플롯](examples/byod_enrichment_r_or_sql.R) | 농축 분석 도구가 작성한 결과 표(스크립트 자체는 검정을 실행하지 않음) |
+| [참조 스틱이 있는 분말 XRD](examples/byod_xrd_r_or_sql.R) | 측정 패턴(`.xy` 또는 `.csv`)과 피크 목록 또는 입방 격자 상수 |
+
+이미지 템플릿은 원본 이미지를 자르고, 배치하고, 라벨을 붙이며, 이미지 전체에 하나의 선형 표시 범위를 적용합니다.
+그 밖의 픽셀 편집은 하지 않습니다.
+
+## 각 스크립트가 스스로를 검사하는 방법
+
+모든 스크립트는 같은 키트 [`src/kit.R`](src/kit.R)를 담고 있으며, 세 단계로 검사합니다:
+
+| 단계 | 검사 항목 | 실패하면 |
+|---|---|---|
+| 그리기 전 | 장치가 실제로 사용할 글꼴: Arial 또는 Helvetica | 멈추고 Arial 설치 방법을 알려 줌 |
+| 플롯, `nature_check()` | 너비와 높이; 위·아래 첨자를 포함한 텍스트 5–7 pt; 패널 문자 8 pt 굵은 소문자; 격자선 없음; 연속형 축의 축선과 눈금; 색이 있는 텍스트 없음; 색각 이상 독자가 구별할 수 없는 빨강–초록 쌍(시뮬레이션); 무지개 색 척도; 플롯에서 빠진 행; 그림 밖의 라벨 | FAIL: 아무것도 저장되지 않음 |
+| | 선 굵기 0.25–1 pt; 단위가 포함된 문장형 대소문자(sentence case) 축 제목; Okabe–Ito 팔레트; 점 크기 | WARN: 보고되지만 차단하지는 않음 |
+| 렌더링된 PDF, `save_nature()` | Arial 또는 Helvetica 글꼴, TrueType으로 내장; 모든 단어 5–7 pt(패널 문자 8 pt); 겹치는 단어 없음; 가장자리에서 잘린 것 없음; 선, 곡선, 점, 테두리가 가로지르는 단어 없음; 하이픈이 아닌 진짜 마이너스 기호 | 아무것도 저장되지 않음 |
+
+잘못된 수정 후 `showcase_demo.R`의 출력 발췌(나머지 12개 행은 통과):
+
+```
+Nature check: bad  (89 x 60 mm)
+ check           status  detail
+ Text floor      FAIL    smallest glyph 4.0 pt (min 5; plotmath scripts count at 70%)
+ Axes and grid   FAIL    gridlines drawn: panel.grid.major.x, panel.grid.major.y
+ Palette         WARN    outside Okabe-Ito and its tints: #E41A1C, #2CA02C
+ Red-green pair  FAIL    red/orange and green not distinguishable for colour-blind readers: #E41A1C/#2CA02C (colour-blind distance 5)
+BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
+```
+
+검사는 측정 가능한 규칙을 테스트합니다. 통계가 맞는지, 그림이 여러분의 질문에 답하는지, 보기 좋은지는 판단할 수 없으므로
+PNG 미리보기를 직접 확인하세요. 규칙과 출처:
+[docs/nature-rules.md](docs/nature-rules.md).
+
+## Windows 경로
+
+R 경로에 백슬래시를 그대로 쓰면 어떤 검사도 실행되기 전에 스크립트가 멈춥니다. `"C:/data/my_file.csv"`처럼
+슬래시를 쓰거나, `r"(C:\data\my_file.csv)"`처럼 경로를 `r"( )"` 안에 붙여넣으세요. 모든 데이터 스크립트는
+헤더에 이 내용을 다시 적어 둡니다.
+
+## 테스트
+
+저장소 루트에서 `Rscript tools/run_tests.R`을 실행하면 각 사례를 빈 폴더에서 `Rscript --vanilla`로 실행합니다:
+
+- 모든 예제를, 두 모드가 있는 경우 두 모드 모두에서 실행하며, R과 SQL의 소스 데이터가 동일하고 SVG가 있어야 합니다;
+- 일부러 망가뜨린 그림은 모두 차단되어야 하고, 까다롭지만 올바른 그림은 모두 통과해야 합니다;
+- 템플릿은 입력 없이 깔끔하게 멈추고, "not data"라고 표시된 합성 입력에서는 통과해야 합니다;
+- 문서 모드 그림은 문서 범위에 맞는지 검사합니다.
+
+최신 실행 결과: [results/results.md](results/results.md), 182개 검사 중 182개 통과.
+
+## 데이터 안내
+
+스크립트는 여러분의 컴퓨터에서 실행됩니다. 지정한 데이터 파일(또는 내장 데모 데이터셋)만 읽고 그 밖의 파일은 읽지 않으며,
+출력은 R 작업 디렉터리의 `nature_figures/`에 쓰고, 데이터를 어디로도 보내지 않습니다. 처음 실행할 때
+없는 R 패키지를 CRAN(`cloud.r-project.org`)에서 내려받는데, CRAN은 그 다운로드 요청을 볼 뿐 여러분의
+데이터는 보지 않습니다. SQL 모드는 R 프로세스 안에서 DuckDB를 실행합니다. Claude에서 스킬을 사용하면 제공하는 모든 것(데이터, 열
+이름, 메시지)이 여러분의 Claude 계정 약관에 따라 Anthropic으로 전송됩니다. Anthropic이 공개한 정책 외의 데이터 보존 세부 사항은
+이 프로젝트가 알지 못합니다.
+
+## 상태와 한계
+
+- **macOS:** 테스트 스위트 통과, 182개 검사 중 182개 통과(R 4.5.2, Apple silicon).
+- **Windows:** 사용자 한 명이 단계를 따라 그림을 저장했습니다. 테스트 스위트는 Windows에서 실행되지 않았습니다.
+- **Linux:** 테스트되지 않았습니다. 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
+- **지원하지 않는 것:** 대화형 또는 웹 차트, 다른 플로팅 언어, AI 생성 이미지. 아미노산 서열에는
+  고정폭 글꼴이 필요한데, PDF 검사가 이를 거부합니다.
+- **기타 그림 유형:** [docs/figure-catalogue.md](docs/figure-catalogue.md)에 119가지가 나열되어 있으며, 그중 상당수는 아직 메뉴에 없습니다.
+  그래도 요청해 보세요. 스킬이 그릴 수 있는 가장 가까운 유형을 알려 줍니다.
+
+## 저장소 구조
+
+| 경로 | 설명 |
+|---|---|
+| [`skill/data2fig/`](skill/data2fig) | Claude 스킬: `SKILL.md`, 키트, 템플릿 |
+| [`docs/`](docs) | 그림 메뉴, 규칙과 출처, 그림 카탈로그 |
+| [`examples/`](examples) | 그림마다 하나씩 있는 RStudio 붙여넣기용 스크립트, [`build.sh`](build.sh)로 생성 |
+| [`src/`](src) | 키트와 그림 소스(이 파일들을 수정한 다음 `./build.sh` 실행) |
+| [`gallery/`](gallery) | 렌더링된 그림: PNG 미리보기와 PDF |
+| [`tests/`](tests), [`tools/`](tools), [`results/`](results) | 테스트 사례, 실행기, 최신 결과 |
+| [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | 1회성 패키지 설정; Claude Code로 코드를 변경할 때 참고할 메모 |
+
+## 크레딧
+
+- 그림 규칙: *Nature*의 그림 가이드. 색: Okabe와 Ito 팔레트, 색각 시뮬레이션은 Machado, Oliveira, Fernandes (2009)를
+  따름. 데모 데이터셋: 각 예제가 헤더에 명시한 R 패키지.
+- 제작: Yuhan Su. 코드는 Claude(Claude Code)로 작성.
+
+## 라이선스
+
+MIT: [LICENSE](LICENSE) 참조.

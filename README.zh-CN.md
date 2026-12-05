@@ -1,0 +1,143 @@
+# data2fig
+
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的描述变成**一个 R 脚本**。把脚本粘贴到 RStudio 中并按 *Source*：它会画出一张符合 *Nature* 图表标准的图（宽 89 或 183 mm，5–7 pt Arial 字体，8 pt 粗体分图字母，色盲读者也能区分的颜色，可编辑的 PDF 和 SVG），按这些规则检查该图，并且**只要有任何一条规则不通过，就什么都不保存**。数据步骤用 R 编写，或在 SQL 模式下用 DuckDB SQL 编写；两者得到的图完全相同。文档模式会把同一张图放大输出，用于作业、报告和学位论文。
+
+| 数据图 | 生物学图 | 算法示意图 |
+|---|---|---|
+| ![带拟合线的散点图](gallery/scatter_regression.png) | ![生存曲线](gallery/survival.png) | ![图着色](gallery/graph_colouring.png) |
+
+**[图表菜单：50 个示例脚本中的 53 种图表类型，每种都附有一张图片和一段可复制的请求 →](docs/figure-menu.md)**
+
+## 你会得到什么
+
+- **一个自包含的脚本**：包安装、规则、检查、数据步骤和绘图全部在一个 `.R` 文件里。
+- 控制台中的**检查表**：每条规则都标出 PASS、WARN 或 FAIL 以及测得的数值。任何一项 FAIL 都会让脚本在保存之前停止。
+- `nature_figures/` 中的**四个图文件**：PDF（矢量图，嵌入 Arial，文字可编辑；这是用来投稿的文件）、SVG、PNG（600 dpi 预览）和 TIFF（300 dpi，用于 Extended Data）。
+- **源数据**：所绘制的数值，保存为 CSV。
+- 根据计算值生成的**图注草稿**：n、所用的检验和精确 P 值、报告估计值时的 95 % 置信区间，以及因缺失值而排除的行。
+- **R = SQL**：切换 `MODE` 会得到逐字节相同的源数据；测试会对每个数据示例检查这一点。
+
+## 使用方法
+
+1. **添加技能**。该技能就是文件夹 [`skill/data2fig`](skill/data2fig)。在 Claude Code 中，把它复制到 `~/.claude/skills/`。在 Claude 应用中，把它作为自定义技能上传（该文件夹的 `.zip` 压缩包）。
+2. **用四行提出请求**。如果缺少某些信息，或者你只说“帮我做一张 Nature 图”，技能会展示图表菜单并询问其余信息：
+   ```
+   用 data2fig 做一张 Nature 图。
+   数据：tumours.csv（列：mouse, group, day, volume_mm3）
+   要点：接受治疗的小鼠长出的肿瘤比对照组小。
+   模式：SQL。宽度：单栏（89 mm）。
+   ```
+   当技能能读取你的文件时，它会先检查文件（列、每组的 n、缺失值）。它会说明自己选择了哪种图表类型以及原因，并且绝不编造数据。
+3. **在 RStudio 中打开脚本并按 *Source***。技能会尽可能以一个 `.R` 文件的形式给出脚本，否则以一个可粘贴的代码块给出。文件会出现在 R 工作目录下的 `nature_figures/` 中；如果某条规则不通过，脚本会指出是哪一条，并且什么都不保存。
+
+**不用 AI 也能重复使用**。脚本归你所有。把 `DATA_FILE` 指向另一个列相同的 CSV，或者修改 `MODE`，然后再按一次 *Source*。
+
+## 两分钟试用，无需 AI
+
+你需要 R 和 RStudio。测试在 R 4.5.2 上运行；第 2–4 步中的 penguins 演示数据随 R 4.5 或更高版本提供。脚本首次运行时会从 CRAN 安装缺少的包，因此耗时更长；[`setup.R`](setup.R) 会一次装好所有包，并检查 Arial 和 PDF 设备。
+
+1. **一张示意图**：打开 [`examples/logic_recursion_tree.R`](examples/logic_recursion_tree.R) 并按 *Source*。
+2. **一张数据图，R 模式**：打开 [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R) 并按 *Source*。`DATA_FILE <- NULL` 会使用内置的演示数据。
+3. **同一张图，SQL 模式**：在靠近顶部的位置，把 `MODE <- "r"` 改为 `MODE <- "sql"`，然后再按一次 *Source*。现在由 DuckDB 准备数据；图和源数据完全相同。
+4. **看它拒绝保存**：[`examples/showcase_demo.R`](examples/showcase_demo.R) 先保存一张正确的图，然后把它改成红–绿配色、4 pt 文字并加上网格线。工具包会拦下修改后的图，并逐条指出违反的规则。
+
+## 文档模式
+
+对于正文为 11–12 pt 的作业、报告和学位论文章节，在请求中加上“文档尺寸”。脚本随后会设置 `TARGET <- "document"`，把同样的设计放大输出；其余所有检查照常运行。
+
+| | Nature（默认） | 文档 |
+|---|---|---|
+| 长度 | 按设计尺寸：宽 89 或 183 mm | × 1.5：89 mm 的设计打印出来宽 133.5 mm |
+| 文字 | 5–7 pt；分图字母 8 pt 粗体 | + 3 pt：8–10 pt；分图字母 11 pt 粗体 |
+| 最大图幅 | 183 × 170 mm | 打印尺寸 165 × 230 mm（A4 用 `DOC_WIDTH_MM <- 160`；`DOC_HEIGHT_MM` 为图题留出空间） |
+| 文件 | PDF、SVG、PNG、TIFF | 按打印尺寸输出的 PDF、SVG、PNG：以 100 % 插入 |
+
+如果设计太大、放不进页面，脚本会停止并给出建议，例如把分图堆叠排列。
+
+## 使用你自己的数据
+
+印迹、显微照片、富集分析结果或衍射图样都不能编造，因此这四种图表类型是不带演示数据的模板。在你于顶部设置好文件之前，模板会在绘图前停止，列出它需要的文件，并且不写入任何内容。
+
+| 模板 | 你的文件 |
+|---|---|
+| [凝胶或 Western blot 图及光密度分析](examples/byod_gel_blot_r_or_sql.R) | 未裁剪的图像（PNG 或 TIFF）、泳道表、以像素为单位的条带框、你的分子量标准（ladder） |
+| [显微图版（各通道及合并图）](examples/byod_microscopy_plate_r_or_sql.R) | 一个为每个通道列出一个图像文件的 CSV，以及以 µm 为单位的像素尺寸 |
+| [基因集富集点图](examples/byod_enrichment_r_or_sql.R) | 你的富集分析工具输出的结果表（脚本本身不运行任何检验） |
+| [带参考峰线的粉末 XRD 图](examples/byod_xrd_r_or_sql.R) | 你的衍射图谱（`.xy` 或 `.csv`），以及峰位列表或立方晶格常数 |
+
+图像模板会对你的原始图像进行裁剪、排版和标注，并对整幅图像应用同一个线性显示范围；除此之外不做任何像素编辑。
+
+## 每个脚本如何自我检查
+
+每个脚本都带有同一个工具包 [`src/kit.R`](src/kit.R)，并分三个阶段进行检查：
+
+| 阶段 | 检查内容 | 不通过时 |
+|---|---|---|
+| 绘图之前 | 图形设备实际会使用的字体：Arial 或 Helvetica | 停止并说明如何安装 Arial |
+| 图本身，`nature_check()` | 宽度和高度；文字 5–7 pt，包括上标和下标；分图字母为 8 pt 粗体小写；无网格线；连续坐标轴上有轴线和刻度线；无彩色文字；色盲读者无法区分的红–绿配对（模拟）；彩虹色标；从图中丢弃的行；落在图外的标签 | FAIL：什么都不保存 |
+| | 线宽 0.25–1 pt；句首大写且带单位的坐标轴标题；Okabe–Ito 配色；点的大小 | WARN：会报告，但不阻止保存 |
+| 渲染后的 PDF，`save_nature()` | 字体为 Arial 或 Helvetica，并以 TrueType 嵌入；每个词都在 5–7 pt（分图字母 8 pt）；词与词不重叠；边缘没有内容被裁掉；没有词被线、曲线、点或边框穿过；使用真正的减号而非连字符 | 什么都不保存 |
+
+`showcase_demo.R` 在错误修改之后的输出摘录（其余 12 行均通过）：
+
+```
+Nature check: bad  (89 x 60 mm)
+ check           status  detail
+ Text floor      FAIL    smallest glyph 4.0 pt (min 5; plotmath scripts count at 70%)
+ Axes and grid   FAIL    gridlines drawn: panel.grid.major.x, panel.grid.major.y
+ Palette         WARN    outside Okabe-Ito and its tints: #E41A1C, #2CA02C
+ Red-green pair  FAIL    red/orange and green not distinguishable for colour-blind readers: #E41A1C/#2CA02C (colour-blind distance 5)
+BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
+```
+
+这些检查测试的是可测量的规则。它们无法判断统计是否正确、图是否回答了你的问题、图是否好看，所以请查看 PNG 预览。规则及其来源：[docs/nature-rules.md](docs/nature-rules.md)。
+
+## Windows 路径
+
+R 路径中的普通反斜杠会让脚本在任何检查运行之前就停止。请使用正斜杠，如 `"C:/data/my_file.csv"`，或者把路径粘贴在 `r"( )"` 之中，如 `r"(C:\data\my_file.csv)"`。每个数据脚本都会在文件头中重复这一说明。
+
+## 测试
+
+在仓库根目录下，`Rscript tools/run_tests.R` 会用 `Rscript --vanilla` 在一个空文件夹中运行每个用例：
+
+- 每个示例，凡有两种模式的都在两种模式下运行，要求 R 和 SQL 的源数据完全相同，并且必须生成 SVG；
+- 故意做坏的图（必须全部被拦下），以及棘手但正确的图（必须全部通过）；
+- 模板，在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过；
+- 文档模式的图，按文档模式的尺寸上限进行检查。
+
+最近一次运行：[results/results.md](results/results.md)，182 项检查中 182 项通过。
+
+## 数据说明
+
+脚本在你的电脑上运行。它们只读取你指定的数据文件（或内置的演示数据集），不读取其他文件；把输出写入 R 工作目录下的 `nature_figures/`；不会把你的数据发送到任何地方。首次运行时，它们会从 CRAN（`cloud.r-project.org`）下载缺少的 R 包，CRAN 能看到这些下载请求，但看不到你的数据。SQL 模式在 R 进程内部运行 DuckDB。当你在 Claude 中使用该技能时，你提供给它的任何内容（数据、列名、消息）都会按照你的 Claude 账户条款发送给 Anthropic；超出 Anthropic 已公布政策的数据保留细节，本项目并不知晓。
+
+## 状态与局限
+
+- **macOS**：测试套件通过，182 项检查中 182 项通过（R 4.5.2，Apple silicon）。
+- **Windows**：一位用户按步骤操作并保存了一张图；测试套件尚未在 Windows 上运行。
+- **Linux**：未测试。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
+- **不支持**：交互式或网页图表、其他绘图语言、AI 生成的图像。氨基酸序列需要等宽字体，而 PDF 审核会拒绝这种字体。
+- **其他图表类型**：[docs/figure-catalogue.md](docs/figure-catalogue.md) 列出了 119 种，其中许多尚未加入菜单。照样可以提出请求：技能会说出它能画的最接近的类型。
+
+## 仓库结构
+
+| 路径 | 内容 |
+|---|---|
+| [`skill/data2fig/`](skill/data2fig) | Claude 技能：`SKILL.md`、工具包和模板 |
+| [`docs/`](docs) | 图表菜单、规则与来源、图表目录 |
+| [`examples/`](examples) | 每种图一个可直接粘贴到 RStudio 的脚本，由 [`build.sh`](build.sh) 生成 |
+| [`src/`](src) | 工具包和各图的源文件（修改这些文件，然后运行 `./build.sh`） |
+| [`gallery/`](gallery) | 渲染好的图：PNG 预览和 PDF |
+| [`tests/`](tests)、[`tools/`](tools)、[`results/`](results) | 测试用例、运行器和最新结果 |
+| [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 一次性的包安装；用 Claude Code 修改代码时的说明 |
+
+## 致谢
+
+- 图表规则：*Nature* 的图表指南。颜色：Okabe 和 Ito 配色方案，色觉模拟参照 Machado、Oliveira 和 Fernandes（2009）。演示数据集：每个示例在其文件头中注明的 R 包。
+- 由 Yuhan Su 创建。代码借助 Claude（Claude Code）编写。
+
+## 许可证
+
+MIT：见 [LICENSE](LICENSE)。

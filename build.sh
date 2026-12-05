@@ -1,0 +1,85 @@
+#!/bin/sh
+# Builds each self-contained example script (header + shared kit + figure body)
+# into examples/. Each built script is what a user pastes into RStudio.
+set -e
+cd "$(dirname "$0")"
+cat src/kit.R src/recursion_tree_body.R                              > examples/logic_recursion_tree.R
+cat src/kit.R src/state_machine_body.R                              > examples/logic_state_machine.R
+cat src/kit.R src/dp_table_body.R                                   > examples/logic_dp_table.R
+for f in graph_algorithms topological_order graph_colouring timeline binary_search_tree hasse_diagram logic_circuit sorting_network max_flow stars_and_bars set_partitions slot_counting; do
+  cat src/kit.R src/${f}_body.R > examples/logic_${f}.R
+done
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart; do
+  cat src/${f}_header.R src/kit.R src/${f}_body.R > examples/data_${f}_r_or_sql.R
+done
+cat src/dose_response_header.R src/kit.R src/dose_response_body.R   > examples/data_dose_response_r_or_sql.R
+cat src/survival_header.R src/kit.R src/survival_body.R             > examples/bio_survival_r_or_sql.R
+cat src/kit.R src/showcase_demo_body.R > examples/showcase_demo.R
+# bring-your-own-data templates: no demo data, they stop and list the files they need
+for f in gel_blot microscopy_plate enrichment xrd; do
+  cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
+done
+# "Edit here" note at the top of every example: what to change and where the figure starts
+for f in examples/*.R; do
+  b=$(basename "$f" .R)
+  [ "$b" = "showcase_demo" ] && continue
+  win=""; nb=4
+  case "$b" in
+    byod_*) n=$(echo "$b" | sed 's/_r_or_sql$//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
+       what="This template has no demo data: set your own files and MODE in the settings just below."
+       win=yes; nb=5;;
+    *_r_or_sql) n=$(echo "$b" | sed 's/_r_or_sql$//; s/^data_//; s/^bio_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
+       what="To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below."
+       win=yes; nb=5;;
+    *) n=$(echo "$b" | sed 's/^logic_//'); hdr=0
+       what="To draw your own structure, edit the input at the start of the figure section.";;
+  esac
+  kit_len=$(wc -l < src/kit.R | tr -d ' ')
+  first=$(grep -n -m1 '[^[:space:]]' "src/${n}_body.R" | cut -d: -f1)
+  fig=$((nb + hdr + kit_len + first))
+  { echo "## data2fig: paste this whole file into RStudio and press Source."
+    echo "## $what"
+    [ -n "$win" ] && printf '%s\n' '## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".'
+    echo "## The kit (Nature rules and checks) follows the settings: leave it as it is."
+    echo "## The figure itself (data step, drawing, legend) starts at line $fig."
+    cat "$f"; } > "$f.tmp" && mv "$f.tmp" "$f"
+done
+echo "built: $(ls examples)"
+# a broken case that needs its environment set up before the kit (e.g. Arial simulated
+# missing, issue #17) has tests/broken/src/<name>_prekit.R, which goes first
+for b in tests/broken/src/*_body.R; do
+  n=$(basename "$b" _body.R)
+  pre=""; [ -f "tests/broken/src/${n}_prekit.R" ] && pre="tests/broken/src/${n}_prekit.R"
+  cat $pre src/kit.R "$b" > "tests/broken/$n.R"
+done
+echo "built broken-figure suite: $(ls tests/broken/*.R | wc -l | tr -d ' ') scripts"
+for e in tests/edge/src/*_body.R; do
+  n=$(basename "$e" _body.R)
+  cat src/kit.R "$e" > "tests/edge/$n.R"
+done
+echo "built edge-case suite (must pass): $(ls tests/edge/*.R | wc -l | tr -d ' ') scripts"
+# templates run on their synthetic test inputs (tests/byod/<name>/, labelled "not data")
+for f in gel_blot microscopy_plate enrichment xrd; do
+  cat src/byod_${f}_header.R tests/byod/src/${f}_settings.R src/kit.R src/byod_${f}_body.R > tests/byod/${f}.R
+done
+# microscopy template variants on the same fixture: BIN 3 (partial edge blocks) in Nature and document mode, and an invalid BIN
+for f in microscopy_plate_bin3 microscopy_plate_bin3_doc microscopy_plate_bin_frac; do
+  cat src/byod_microscopy_plate_header.R tests/byod/src/${f}_settings.R src/kit.R src/byod_microscopy_plate_body.R > tests/byod/${f}.R
+done
+echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
+# keep the skill's reference copies in sync with the sources
+cp src/kit.R skill/data2fig/references/kit.R
+cp docs/figure-menu.md skill/data2fig/references/figure-menu.md
+cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion_tree_body.R
+cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
+cat src/dose_response_header.R src/dose_response_body.R > skill/data2fig/references/templates/data_dose_response_r_or_sql.R
+cat src/survival_header.R src/survival_body.R > skill/data2fig/references/templates/bio_survival_r_or_sql.R
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart; do
+  cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
+done
+cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
+for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
+for f in gel_blot microscopy_plate enrichment xrd; do
+  cat src/byod_${f}_header.R src/byod_${f}_body.R > skill/data2fig/references/templates/byod_${f}_r_or_sql.R
+done
+echo "synced skill references"

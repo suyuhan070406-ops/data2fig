@@ -1,0 +1,29 @@
+# CLAUDE.md — working on data2fig
+
+data2fig is a Claude skill whose only output is one self-contained R script (R mode or SQL mode) that draws a
+figure meeting Nature's figure standard and blocks saving if any rule fails. Rules and sources:
+`docs/nature-rules.md`. Figure types: `docs/figure-menu.md` and `docs/figure-catalogue.md`.
+
+## Map
+
+- `src/kit.R` — **the single source of truth** for the kit (spec, palette, theme, mm canvas, helpers,
+  `nature_check()`, `nature_audit_pdf()`, `save_nature()`).
+- `src/*_header.R`, `src/*_body.R` — example figures. `build.sh` concatenates them into `examples/` and copies the
+  kit and templates into `skill/data2fig/references/`. **Never edit `examples/` or `skill/data2fig/references/` by hand.**
+- `skill/data2fig/SKILL.md` — the skill itself.
+- `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,
+  tricky correct figures must pass. `tools/run_tests.R` runs it.
+
+## Every change
+
+1. Edit `src/` or `skill/data2fig/SKILL.md`, then `./build.sh`.
+2. Run `Rscript tools/run_tests.R` from the repository root. All rows must pass; a new check needs a new broken
+   figure in `tests/broken/src/` that proves it can fail.
+
+## Rules that are easy to break
+
+- R source must be pure ASCII: write non-ASCII as `\u` escapes or `intToUtf8()`.
+- Never move data along a quantitative axis; never hard-code axis limits for one dataset; legends are built from
+  computed results.
+- R mode and SQL mode must give identical source data.
+- Do not weaken a check to make a figure pass; fix the figure.

@@ -1,0 +1,178 @@
+# data2fig
+
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+data2fig is a Claude skill that turns your data, or a description of a diagram, into **one R script**. Paste the
+script into RStudio and press *Source*: it draws a figure that meets *Nature*'s figure standard (89 or 183 mm wide,
+5–7 pt Arial, 8 pt bold panel letters, colours that colour-blind readers can tell apart, editable PDF and SVG),
+checks the figure against those rules, and **saves nothing if any rule fails**. The data step is written in R, or in SQL mode in DuckDB SQL; both
+give the same figure. A document mode prints the same figure larger for homework, reports and theses.
+
+| Data figure | Biology figure | Algorithm diagram |
+|---|---|---|
+| ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
+
+**[Figure menu: 53 figure types in 50 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+
+## What you get
+
+- **One self-contained script:** package installs, rules, checks, data step and drawing in one `.R` file.
+- **A check table** in the console: each rule with PASS, WARN or FAIL and the measured value. Any FAIL stops the
+  script before it saves.
+- **Four figure files** in `nature_figures/`: PDF (vector, Arial embedded, editable text; the file to submit), SVG,
+  PNG (600 dpi preview) and TIFF (300 dpi, for Extended Data).
+- **Source data:** the plotted numbers as CSV.
+- **A draft legend** built from the computed values: n, the test and exact P, 95 % confidence intervals where an
+  estimate is reported, and the rows excluded for missing values.
+- **R = SQL:** switching `MODE` gives byte-identical source data; the tests check this for every data example.
+
+## How to use it
+
+1. **Add the skill.** The skill is the folder [`skill/data2fig`](skill/data2fig). In Claude Code, copy it into
+   `~/.claude/skills/`. In the Claude app, upload it as a custom skill (a `.zip` of the folder).
+2. **Ask in four lines.** If something is missing, or you just say "make me a Nature figure", the skill shows the
+   figure menu and asks for the rest:
+   ```
+   Make a Nature figure with data2fig.
+   Data: tumours.csv (columns: mouse, group, day, volume_mm3)
+   Message: treated mice grow smaller tumours than controls.
+   Mode: SQL. Width: single column (89 mm).
+   ```
+   When it can read your file, the skill checks it first (columns, n per group, missing values). It says which
+   figure type it chose and why, and never invents data.
+3. **Open the script in RStudio and press *Source*.** The skill gives it as one `.R` file where it can, otherwise as
+   one code block to paste. The files appear in `nature_figures/` in R's working directory; if a rule fails, the
+   script names it and saves nothing.
+
+**Reuse it without AI.** The script is yours. Point `DATA_FILE` at another CSV with the same columns, or change
+`MODE`, and press *Source* again.
+
+## Try it in two minutes, without AI
+
+You need R and RStudio. The tests ran on R 4.5.2; the penguins demo data in steps 2–4 ship with R 4.5 or later.
+Scripts install missing packages from CRAN on their first run, which takes longer; [`setup.R`](setup.R) installs
+everything at once and checks Arial and the PDF device.
+
+1. **A diagram:** open [`examples/logic_recursion_tree.R`](examples/logic_recursion_tree.R) and press *Source*.
+2. **A data figure, R mode:** open
+   [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R) and press *Source*.
+   `DATA_FILE <- NULL` uses the built-in demo data.
+3. **The same figure, SQL mode:** near the top, change `MODE <- "r"` to `MODE <- "sql"` and press *Source* again.
+   DuckDB now prepares the data; the figure and the source data are identical.
+4. **Watch it refuse:** [`examples/showcase_demo.R`](examples/showcase_demo.R) saves a correct figure, then edits it
+   to red–green colours, 4 pt text and gridlines. The kit blocks the edited figure and names each broken rule.
+
+## Document mode
+
+For homework, reports and thesis chapters set in 11–12 pt, add "document size" to the request. The script then sets
+`TARGET <- "document"` and prints the same design larger; every other check runs unchanged.
+
+| | Nature (default) | Document |
+|---|---|---|
+| Lengths | as designed: 89 or 183 mm wide | × 1.5: an 89 mm design prints 133.5 mm wide |
+| Text | 5–7 pt; panel letters 8 pt bold | + 3 pt: 8–10 pt; panel letters 11 pt bold |
+| Largest figure | 183 × 170 mm | 165 × 230 mm printed (`DOC_WIDTH_MM <- 160` for A4; `DOC_HEIGHT_MM` leaves room for a caption) |
+| Files | PDF, SVG, PNG, TIFF | PDF, SVG, PNG at the printed size: insert at 100 % |
+
+A design too large for the page stops with advice, such as stacking the panels.
+
+## Bring your own data
+
+A blot, a micrograph, an enrichment result or a diffraction pattern cannot be made up, so these four figure types
+are templates with no demo data. Until you set your files at the top, a template stops before drawing, lists the
+files it needs and writes nothing.
+
+| Template | Your files |
+|---|---|
+| [Gel or western blot with densitometry](examples/byod_gel_blot_r_or_sql.R) | the uncropped image (PNG or TIFF), a lane table, band boxes in pixels, your ladder |
+| [Microscopy plate (channels and merge)](examples/byod_microscopy_plate_r_or_sql.R) | a CSV listing one image file per channel, and the pixel size in µm |
+| [Gene-set enrichment dot plot](examples/byod_enrichment_r_or_sql.R) | the results table your enrichment tool wrote (the script runs no test itself) |
+| [Powder XRD with reference sticks](examples/byod_xrd_r_or_sql.R) | your pattern (`.xy` or `.csv`) and a peak list or a cubic lattice constant |
+
+The image templates crop, lay out and label your raw images and apply one linear display range to the whole image;
+they make no other pixel edits.
+
+## How each script checks itself
+
+Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in three stages:
+
+| Stage | What is checked | If it fails |
+|---|---|---|
+| Before drawing | the font the devices will really use: Arial or Helvetica | stops and says how to install Arial |
+| The plot, `nature_check()` | width and height; text 5–7 pt, super- and subscripts included; panel letters 8 pt bold lowercase; no gridlines; axis lines and ticks on continuous axes; no coloured text; red–green pairs a colour-blind reader cannot tell apart (simulated); rainbow scales; rows dropped from the plot; labels outside the figure | FAIL: nothing is saved |
+| | line weights 0.25–1 pt; sentence-case axis titles with units; Okabe–Ito palette; point size | WARN: reported, does not block |
+| The rendered PDF, `save_nature()` | fonts Arial or Helvetica, embedded as TrueType; every word 5–7 pt (panel letters 8 pt); no overlapping words; nothing cut off at the edge; no word crossed by a line, curve, point or border; true minus signs, not hyphens | nothing is saved |
+
+Excerpt from `showcase_demo.R` after the bad edits (the other 12 rows pass):
+
+```
+Nature check: bad  (89 x 60 mm)
+ check           status  detail
+ Text floor      FAIL    smallest glyph 4.0 pt (min 5; plotmath scripts count at 70%)
+ Axes and grid   FAIL    gridlines drawn: panel.grid.major.x, panel.grid.major.y
+ Palette         WARN    outside Okabe-Ito and its tints: #E41A1C, #2CA02C
+ Red-green pair  FAIL    red/orange and green not distinguishable for colour-blind readers: #E41A1C/#2CA02C (colour-blind distance 5)
+BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
+```
+
+The checks test measurable rules. They cannot tell whether the statistics are right, whether the figure answers your
+question or whether it looks good, so look at the PNG preview. Rules and sources:
+[docs/nature-rules.md](docs/nature-rules.md).
+
+## Windows paths
+
+A plain backslash in an R path stops the script before any check can run. Use forward slashes,
+`"C:/data/my_file.csv"`, or paste the path inside `r"( )"`, as in `r"(C:\data\my_file.csv)"`. Every data script
+repeats this in its header.
+
+## Tests
+
+From the repository root, `Rscript tools/run_tests.R` runs each case in an empty folder with `Rscript --vanilla`:
+
+- every example, in both modes where it has them, with identical R and SQL source data and SVG required;
+- figures broken on purpose, which must all be blocked, and tricky but correct figures, which must all pass;
+- the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
+- document-mode figures, checked against the document bounds.
+
+Latest run: [results/results.md](results/results.md), 182 of 182 checks pass.
+
+## Data notice
+
+The scripts run on your computer. They read the data files you name (or a built-in demo dataset) and no others,
+write their output into `nature_figures/` in R's working directory, and send your data nowhere. On the first run
+they download missing R packages from CRAN (`cloud.r-project.org`), which sees those download requests, not your
+data. SQL mode runs DuckDB inside the R process. When you use the skill in Claude, whatever you give it (data, column
+names, messages) is sent to Anthropic under your Claude account's terms; retention details beyond Anthropic's
+published policies are not known to this project.
+
+## Status and limits
+
+- **macOS:** the test suite passes, 182 of 182 checks (R 4.5.2, Apple silicon).
+- **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
+- **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
+- **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences
+  need a monospaced font, which the PDF audit rejects.
+- **Other figure types:** [docs/figure-catalogue.md](docs/figure-catalogue.md) lists 119, many not in the menu yet.
+  Ask anyway: the skill names the nearest type it can draw.
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| [`skill/data2fig/`](skill/data2fig) | The Claude skill: `SKILL.md`, the kit and the templates |
+| [`docs/`](docs) | Figure menu, rules and sources, figure catalogue |
+| [`examples/`](examples) | One paste-into-RStudio script per figure, built by [`build.sh`](build.sh) |
+| [`src/`](src) | The kit and the figure sources (edit these, then run `./build.sh`) |
+| [`gallery/`](gallery) | Rendered figures: PNG preview and PDF |
+| [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Test cases, the runner and the latest results |
+| [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | One-time package setup; notes for changing the code with Claude Code |
+
+## Credits
+
+- Figure rules: *Nature*'s figure guide. Colours: the Okabe and Ito palette, with colour-vision simulation after
+  Machado, Oliveira and Fernandes (2009). Demo datasets: the R packages each example names in its header.
+- Created by Yuhan Su. Code written with Claude (Claude Code).
+
+## License
+
+MIT: see [LICENSE](LICENSE).
