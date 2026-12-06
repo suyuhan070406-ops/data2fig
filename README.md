@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 53 figure types in 50 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 54 figure types in 51 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -134,7 +134,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
 - document-mode figures, checked against the document bounds.
 
-Latest run: [results/results.md](results/results.md), 182 of 182 checks pass.
+Latest run: [results/results.md](results/results.md), 192 of 192 checks pass.
 
 ## Data notice
 
@@ -147,7 +147,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 182 of 182 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 192 of 192 checks (R 4.5.2, Apple silicon).
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences

@@ -13,7 +13,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 53 tipos de figura en 50 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 54 tipos de figura en 51 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -143,7 +143,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
   "not data";
 - las figuras en modo documento, comprobadas con los límites del modo documento.
 
-Última ejecución: [results/results.md](results/results.md), 182 de 182 comprobaciones pasan.
+Última ejecución: [results/results.md](results/results.md), 192 de 192 comprobaciones pasan.
 
 ## Aviso sobre los datos
 
@@ -157,7 +157,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 182 de 182 comprobaciones (R 4.5.2, Apple silicon).
+- **macOS:** el conjunto de pruebas pasa, 192 de 192 comprobaciones (R 4.5.2, Apple silicon).
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.

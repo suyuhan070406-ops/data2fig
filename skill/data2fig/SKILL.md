@@ -107,7 +107,7 @@ Assemble it in this order, exactly:
    logic diagrams (recursion tree, state machine, DP table, graph algorithms, and for
    discrete maths: stars and bars, set partitions, product-rule slot counting), and data figures in R/SQL
    mode (dose–response with points, two-panel survival, scatter with fits, time course,
-   2D field map, log–log power law, regression coefficients).
+   up to four curves with bands overlaid in one panel, 2D field map, log–log power law, regression coefficients).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the
    `byod_*` templates (gel or western blot with densitometry, microscopy plate,
    enrichment dot plot, XRD with reference sticks): they stop and list the files they

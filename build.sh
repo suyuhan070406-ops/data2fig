@@ -9,7 +9,7 @@ cat src/kit.R src/dp_table_body.R                                   > examples/l
 for f in graph_algorithms topological_order graph_colouring timeline binary_search_tree hasse_diagram logic_circuit sorting_network max_flow stars_and_bars set_partitions slot_counting; do
   cat src/kit.R src/${f}_body.R > examples/logic_${f}.R
 done
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay; do
   cat src/${f}_header.R src/kit.R src/${f}_body.R > examples/data_${f}_r_or_sql.R
 done
 cat src/dose_response_header.R src/kit.R src/dose_response_body.R   > examples/data_dose_response_r_or_sql.R
@@ -66,6 +66,11 @@ done
 for f in microscopy_plate_bin3 microscopy_plate_bin3_doc microscopy_plate_bin_frac; do
   cat src/byod_microscopy_plate_header.R tests/byod/src/${f}_settings.R src/kit.R src/byod_microscopy_plate_body.R > tests/byod/${f}.R
 done
+# overlaid-bands data template on its synthetic fixture (tests/byod/band_overlay/, "not data"):
+# Nature and document mode, and five curves (must stop)
+for f in band_overlay_force band_overlay_force_doc band_overlay_five; do
+  cat src/band_overlay_header.R tests/byod/src/${f}_settings.R src/kit.R src/band_overlay_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -74,7 +79,7 @@ cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
 cat src/dose_response_header.R src/dose_response_body.R > skill/data2fig/references/templates/data_dose_response_r_or_sql.R
 cat src/survival_header.R src/survival_body.R > skill/data2fig/references/templates/bio_survival_r_or_sql.R
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay; do
   cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
 done
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R

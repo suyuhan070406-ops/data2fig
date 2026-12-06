@@ -111,6 +111,7 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 |---|---|---|---|
 | <img src="../gallery/time_course.png" width="240"><br>**Time course (mean ± band, individual lines)** | repeated measurements of the same subjects in groups | subject, group, time, value | *Data: chicks.csv (chick, diet, day, weight). Message: diet 3 chicks grow fastest. SQL mode.* |
 | <img src="../gallery/timeseries_band.png" width="240"><br>**Time series with uncertainty band** | one long series with a trend and its uncertainty | time and value | *Data: lake.csv (year, level_ft). Message: the lake level fell over the century. R mode.* |
+| <img src="../gallery/band_overlay.png" width="240"><br>**Several curves with bands in one panel** | two to four curves compared directly on one axis, each a mean with a shaded band (95 % CI, s.d. or s.e.m.), e.g. force components over a pedal stroke | x, curve, value, and the individual if you have one | *Data: pedal.csv (rider, component, crank_deg, force_N). Message: effective force turns negative in the upstroke. Band: s.d. R mode.* |
 | <img src="../gallery/survival.png" width="240"><br>**Survival curves (Kaplan–Meier) with numbers at risk** | time until an event, compared between groups | time, event (0/1), group | *Data: lung.csv (time, status, sex). Message: women survive longer than men. R mode, 89 mm.* |
 
 ## Grids, maps and matrices
@@ -174,6 +175,6 @@ pictures here.
 
 **Not listed yet?** Ask anyway. The skill tells you the nearest figure type it can
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
-numbers. The menu has 53 figure types with demo data plus the four templates above;
+numbers. The menu has 54 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
 [figure-catalogue.md](figure-catalogue.md).

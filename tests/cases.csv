@@ -32,6 +32,7 @@ data_dose_response_4pl,examples/data_dose_response_4pl_r_or_sql.R,,89,pass,sql;r
 data_paired_slopes,examples/data_paired_slopes_r_or_sql.R,,89,pass,sql;r
 data_grouped_bars,examples/data_grouped_bars_r_or_sql.R,,89,pass,sql;r
 data_timeseries_band,examples/data_timeseries_band_r_or_sql.R,,89,pass,sql;r
+data_band_overlay,examples/data_band_overlay_r_or_sql.R,,89,pass,sql;r
 data_clustered_heatmap,examples/data_clustered_heatmap_r_or_sql.R,,89,pass,sql;r
 data_benchmark_dots,examples/data_benchmark_dots_r_or_sql.R,,89,pass,sql;r
 broken_panel_letter_6pt,tests/broken/panel_letter_6pt.R,,89,blocked,
@@ -95,5 +96,8 @@ logic_slot_counting,examples/logic_slot_counting.R,,89,pass,
 byod_microscopy_plate_bin3,tests/byod/microscopy_plate_bin3.R,tests/byod/microscopy_plate/test_list_three_channels.csv;tests/byod/microscopy_plate/test_nuclei.png;tests/byod/microscopy_plate/test_filaments.png;tests/byod/microscopy_plate/test_puncta.png,89,pass,sql;r
 doc_byod_microscopy_plate_bin3,tests/byod/microscopy_plate_bin3_doc.R,tests/byod/microscopy_plate/test_list_three_channels.csv;tests/byod/microscopy_plate/test_nuclei.png;tests/byod/microscopy_plate/test_filaments.png;tests/byod/microscopy_plate/test_puncta.png,133.5,pass,sql;r
 byod_microscopy_plate_bin_frac,tests/byod/microscopy_plate_bin_frac.R,tests/byod/microscopy_plate/test_list_three_channels.csv;tests/byod/microscopy_plate/test_nuclei.png;tests/byod/microscopy_plate/test_filaments.png;tests/byod/microscopy_plate/test_puncta.png,,blocked,
+byod_band_overlay_force,tests/byod/band_overlay_force.R,tests/byod/band_overlay/test_pedal_force.csv,89,pass,sql;r
+doc_byod_band_overlay_force,tests/byod/band_overlay_force_doc.R,tests/byod/band_overlay/test_pedal_force.csv,133.5,pass,sql;r
+byod_band_overlay_five,tests/byod/band_overlay_five.R,tests/byod/band_overlay/test_five_curves.csv,,blocked,
 broken_no_arial,tests/broken/no_arial.R,,89,blocked,
 broken_no_arial_check_only,tests/broken/no_arial_check_only.R,,89,blocked,
