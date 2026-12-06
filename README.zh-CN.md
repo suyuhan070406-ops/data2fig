@@ -136,7 +136,7 @@ R 路径中的普通反斜杠会让脚本在任何检查运行之前就停止。
 ## 致谢
 
 - 图表规则：*Nature* 的图表指南。颜色：Okabe 和 Ito 配色方案，色觉模拟参照 Machado、Oliveira 和 Fernandes（2009）。演示数据集：每个示例在其文件头中注明的 R 包。
-- 由 Yuhan Su 创建。代码借助 Claude（Claude Code）编写。
+- 由 Yuhan Su 设计、制定规格并测试；代码借助 Claude Code 编写。
 
 ## 许可证
 

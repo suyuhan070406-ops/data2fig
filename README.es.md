@@ -183,7 +183,7 @@ de las políticas publicadas por Anthropic.
 - Reglas de figuras: la guía de figuras de *Nature*. Colores: la paleta de Okabe e Ito, con simulación de la visión
   del color según Machado, Oliveira y Fernandes (2009). Conjuntos de datos de demostración: los paquetes de R que cada
   ejemplo nombra en su encabezado.
-- Creado por Yuhan Su. Código escrito con Claude (Claude Code).
+- Diseñado, especificado y probado por Yuhan Su; código escrito con Claude Code.
 
 ## Licencia
 

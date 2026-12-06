@@ -171,7 +171,7 @@ R 경로에 백슬래시를 그대로 쓰면 어떤 검사도 실행되기 전�
 
 - 그림 규칙: *Nature*의 그림 가이드. 색: Okabe와 Ito 팔레트, 색각 시뮬레이션은 Machado, Oliveira, Fernandes (2009)를
   따름. 데모 데이터셋: 각 예제가 헤더에 명시한 R 패키지.
-- 제작: Yuhan Su. 코드는 Claude(Claude Code)로 작성.
+- 설계·사양 작성·테스트: Yuhan Su. 코드는 Claude Code로 작성.
 
 ## 라이선스
 

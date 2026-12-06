@@ -171,7 +171,7 @@ published policies are not known to this project.
 
 - Figure rules: *Nature*'s figure guide. Colours: the Okabe and Ito palette, with colour-vision simulation after
   Machado, Oliveira and Fernandes (2009). Demo datasets: the R packages each example names in its header.
-- Created by Yuhan Su. Code written with Claude (Claude Code).
+- Designed, specified and tested by Yuhan Su; code written with Claude Code.
 
 ## License
 
