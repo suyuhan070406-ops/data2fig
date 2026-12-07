@@ -20,6 +20,7 @@ that matches what that sentence does:
 | compares spectra or signals | [Spectra and signals](#spectra-and-signals) |
 | shows how species or sequences are related | [Trees and phylogenies](#trees-and-phylogenies) |
 | judges a model or classifier | [Evaluate a model](#evaluate-a-model) |
+| asks what shape many measurements form (loops, clusters, voids) | [Shape of the data](#shape-of-the-data) |
 | explains an algorithm, a structure, a process or a study design | [Diagrams of algorithms and logic](#diagrams-of-algorithms-and-logic) |
 | shows my own blot, micrograph, enrichment table or XRD pattern | [Bring your own data](#bring-your-own-data) |
 
@@ -131,6 +132,15 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 
 The benchmark figure under [Compare groups](#compare-groups) compares several models.
 
+## Shape of the data
+
+Topological data analysis: which loops, clusters or voids a cloud of points forms (cells in
+expression space, protein conformations, patients), at every scale at once.
+
+| Figure | Use it when | Your data | Ask like this |
+|---|---|---|---|
+| <img src="../gallery/tda_persistence.png" width="240"><br>**Persistent homology: barcode and persistence diagram** | many numeric measurements per sample, and the question is whether the samples form a loop (a cycle, a periodic process) or separate clusters, at which scale, and how robustly | one row per point with two or more numeric columns, optionally a group column | *Data: cells.csv (cell, phase, CCNE2, CCNB1, MKI67). Message: the cells form one loop, the cell cycle. R mode, 183 mm.* |
+
 ## Diagrams of algorithms and logic
 
 No data file is needed: describe the structure, and the script computes the layout
@@ -178,6 +188,6 @@ pictures here.
 
 **Not listed yet?** Ask anyway. The skill tells you the nearest figure type it can
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
-numbers. The menu has 57 figure types with demo data plus the four templates above;
+numbers. The menu has 58 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
 [figure-catalogue.md](figure-catalogue.md).
