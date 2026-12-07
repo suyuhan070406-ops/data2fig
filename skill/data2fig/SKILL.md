@@ -110,7 +110,7 @@ Assemble it in this order, exactly:
    nullclines, trajectories and separatrices, and optionally Lyapunov level curves with the sign of dV/dt,
    a highlighted trajectory, reference lines and forward-only trajectories for an initial value problem;
    `math_bifurcation.R` for dx/dt = F(x, mu): equilibria against a parameter, stability, bifurcation points
-   and bistable ranges;
+   and bistable ranges; `math_hopf.R` for a two-variable system that starts to oscillate (Hopf bifurcation, limit cycle);
    `math_epidemic.R` for an SIR or SEIR epidemic model (diagram and curves, R0, peak, final size; a model, not a
    forecast);
    `math_slope_field.R` for one equation dy/dt = F(t, y): slope field, solutions from initial values, and for an
