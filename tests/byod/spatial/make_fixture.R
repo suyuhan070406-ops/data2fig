@@ -9,3 +9,7 @@ d <- data.frame(cell = sprintf("c%03d", seq_len(nrow(pts))), x_um = round(pts[, 
 d$x_um[3] <- NA; d$y_um[17] <- NA
 write.csv(d, "test_clustered.csv", row.names = FALSE)
 write.csv(rbind(d, data.frame(cell = "out", x_um = 650, y_um = 10)), "test_outside.csv", row.names = FALSE)
+# full-precision coordinates (Voronoi areas must still be found) and points on one line (must stop)
+set.seed(20261208)
+write.csv(data.frame(x = runif(60, 0, 1), y = runif(60, 0, 1)), "test_precise.csv", row.names = FALSE)
+write.csv(data.frame(x = 1:12, y = 5), "test_line.csv", row.names = FALSE)

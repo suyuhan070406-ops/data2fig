@@ -1598,6 +1598,9 @@ if (MODE == "sql") {
   con <- duck_raw(if (demo) input, DATA_FILE)
   qi <- function(s) as.character(DBI::dbQuoteIdentifier(con, s))
   need_cols(names(DBI::dbGetQuery(con, "SELECT * FROM raw_data LIMIT 0")))
+  if (!demo) DBI::dbExecute(con, sprintf(                         # node names as written ("1.50" stays "1.50"), as in R mode
+    "CREATE OR REPLACE VIEW raw_data AS SELECT * FROM read_csv_auto('%s', nullstr = ['NA', ''], all_varchar = true)",
+    gsub("'", "''", normalizePath(DATA_FILE))))
   DBI::dbExecute(con, sprintf("CREATE VIEW obs AS SELECT CAST(%s AS VARCHAR) AS a, CAST(%s AS VARCHAR) AS b FROM raw_data",
                               qi(FROM_COL), qi(TO_COL)))
   cnt <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n_in, COUNT(*) FILTER (WHERE a IS NULL OR b IS NULL) AS n_na,
@@ -1671,12 +1674,16 @@ ks <- sort(unique(deg$degree)); ccdf <- vapply(ks, function(k) mean(deg$degree >
 dd <- data.frame(k = ks, p = ccdf)
 lb <- function(v) { b <- 10^(floor(log10(min(v))):ceiling(log10(max(v)))); b }
 bx <- lb(dd$k); by <- lb(dd$p); bx <- bx[bx <= max(dd$k) * 1.5 | bx == min(bx)]
-xlim_b <- c(min(bx), max(max(bx), max(dd$k) * 1.3))
+xlim_b <- c(min(c(bx, dd$k / 1.3)), max(max(bx), max(dd$k) * 1.3))
+by <- by[by >= min(dd$p) / 1.5 | by == max(by)]                   # no empty decade below the data
+ylim_b <- c(min(c(by, dd$p / 1.3)), max(by) * if (length(by) == 1) 1.3 else 1)
+if (length(bx) == 1) bx <- unique(c(bx, signif(xlim_b, 1)))       # one distinct degree: still a readable axis
+if (length(by) == 1) by <- unique(c(by / 10, by)); ylim_b[1] <- min(ylim_b[1], min(by))
 fmt10 <- function(b) format(b, big.mark = ",", scientific = FALSE, trim = TRUE, drop0trailing = TRUE)
 p_b <- ggplot(dd, aes(k, p)) +
   geom_point(size = 0.8, shape = 16, colour = nature_pal[["blue"]]) +
   scale_x_log10(breaks = bx, labels = fmt10(bx), limits = xlim_b, expand = c(0, 0)) +
-  scale_y_log10(breaks = by, labels = fmt10(by), limits = range(by), expand = c(0, 0)) +
+  scale_y_log10(breaks = by, labels = fmt10(by), limits = ylim_b, expand = c(0, 0)) +
   coord_cartesian(clip = "off") +
   labs(x = paste0("Degree, k (", EDGES_NOUN, ")"), y = "Fraction with degree \u2265 k") +
   theme_nature() + theme(plot.margin = margin(1, 3, 1, 2, "mm"))
@@ -1706,9 +1713,12 @@ write_source(dd, file.path("nature_figures", paste0(name, "_source_data_degree_d
 num <- function(v, d = 3) as.character(signif(v, d)); big_n <- function(v) format(v, big.mark = ",", trim = TRUE)
 legend_txt <- paste0("Fig. | Network of ", big_n(nrow(deg)), " ", NODES_NOUN, " joined by ", big_n(nrow(ed)), " ", EDGES_NOUN,
   " (undirected). ",
-  if (comp$no > 1) paste0("The largest connected component holds ", big_n(comp$csize[big]), " ", NODES_NOUN, "; ",
-                         comp$no - 1, " smaller components hold the rest. ") else "The network is connected. ",
-  "a, The ", nrow(dn), " most connected ", NODES_NOUN, " of the largest component and the ", EDGES_NOUN, " among them ",
+  if (comp$no > 1) paste0("It has ", comp$no, " connected components; ", if (sum(comp$csize == max(comp$csize)) > 1)
+    paste0(sum(comp$csize == max(comp$csize)), " of them share the largest size, ", big_n(max(comp$csize)), " ", NODES_NOUN, ", and the first is drawn")
+    else paste0("the largest holds ", big_n(comp$csize[big]), " ", NODES_NOUN), ". ") else "The network is connected. ",
+  "a, ", if (nrow(dn) == comp$csize[big]) paste0("All ", nrow(dn), " ", NODES_NOUN, " of the largest component") else
+    paste0("The ", nrow(dn), " ", NODES_NOUN, " that remain connected among the ", min(DRAW_MAX, comp$csize[big]),
+           " most connected of the largest component"), " and the ", EDGES_NOUN, " among them ",
   "(Fruchterman\u2013Reingold layout, fixed seed); node area is proportional to degree in the whole network, and colour gives the module. ",
   "Modules were found by greedy modularity optimisation on the whole network (igraph cluster_fast_greedy): ", max(deg$module),
   " modules, modularity Q = ", sprintf("%.2f", Q), "; the ", min(K, max(deg$module)), " largest are coloured (",
@@ -1718,8 +1728,8 @@ legend_txt <- paste0("Fig. | Network of ", big_n(nrow(deg)), " ", NODES_NOUN, " 
   sprintf("%.1f", mean(deg$degree)), ", median ", stats::median(deg$degree), ", maximum ", max(deg$degree), ". ",
   "c, The ", nrow(hubs), " most connected ", NODES_NOUN, ", coloured by module as in a. ",
   "Rows read: ", big_n(cnt$n_in), if (cnt$n_na + cnt$n_loop + n_dup > 0) paste0("; dropped: ",
-    paste(c(if (cnt$n_na) paste(cnt$n_na, "missing an end"), if (cnt$n_loop) paste(cnt$n_loop, "self-loops"),
-            if (n_dup) paste(big_n(n_dup), "repeated edges")), collapse = ", ")) else "", ". ",
+    paste(c(if (cnt$n_na) paste(cnt$n_na, "missing an end"), if (cnt$n_loop) paste(cnt$n_loop, if (cnt$n_loop == 1) "self-loop" else "self-loops"),
+            if (n_dup) paste(big_n(n_dup), if (n_dup == 1) "repeated edge" else "repeated edges")), collapse = ", ")) else "", ". ",
   "Degree is the number of distinct partners; no test of significance is made.",
   if (demo) " Data: yeast protein interactions, von Mering et al., Nature 417, 399\u2013403 (2002), from the R package igraphdata." else
     paste0(" Data: ", basename(DATA_FILE), "."))

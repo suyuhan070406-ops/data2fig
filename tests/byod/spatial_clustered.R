@@ -1642,6 +1642,8 @@ message(sprintf("[%s mode] rows read: %d; missing or non-numeric %s in %d, %s in
 if (n < 10) stop("Only ", n, " points with a position: a spatial analysis needs at least 10; nothing was saved.")
 if (anyDuplicated(d[, c("x", "y")])) message("Note: ", sum(duplicated(d[, c("x", "y")])), " points share a position with another.")
 win <- if (is.null(WINDOW)) c(range(d$x), range(d$y)) else WINDOW
+if (is.null(WINDOW) && (win[1] == win[2] || win[3] == win[4]))
+  stop("All points lie on one line, so the smallest rectangle holding them has no area; set WINDOW to the observed field; nothing was saved.")
 if (!is.numeric(win) || length(win) != 4 || win[1] >= win[2] || win[3] >= win[4])
   stop("WINDOW must be c(xmin, xmax, ymin, ymax) with xmin < xmax and ymin < ymax; nothing was saved.")
 outside <- sum(d$x < win[1] | d$x > win[2] | d$y < win[3] | d$y > win[4])
@@ -1701,7 +1703,9 @@ if (has_type) {
 # Voronoi tessellation clipped to the window
 vt <- deldir::deldir(d$x, d$y, rw = win, suppressMsge = TRUE)
 segs <- vt$dirsgs[, c("x1", "y1", "x2", "y2")]
-areas <- vt$summary$dir.area[match(paste(d$x, d$y), paste(vt$summary$x, vt$summary$y))]   # duplicates share a cell
+first <- match(paste(format(d$x, digits = 17), format(d$y, digits = 17)), paste(format(d$x, digits = 17), format(d$y, digits = 17)))
+kept_area <- setNames(vt$summary$dir.area, vt$ind.orig)            # deldir keeps the first of duplicated points
+areas <- unname(kept_area[as.character(first)]) / tabulate(first, nbins = n)[first]   # duplicates share their cell
 
 ## ---- 5c. Draw ---------------------------------------------------------------------------------
 doc <- fig_spec()$target == "document"
@@ -1717,7 +1721,7 @@ p_a <- ggplot() +
   scale_x_continuous(breaks = bx, labels = label_minus(), expand = c(0, 0)) +
   scale_y_continuous(breaks = by, labels = label_minus(), expand = c(0, 0)) +
   coord_equal(xlim = win[1:2] + c(-0.02, 0.02) * Wx, ylim = win[3:4] + c(-0.02, 0.02) * Wy, expand = FALSE, clip = "off") +
-  labs(x = paste0("x (", unit_txt, ")"), y = paste0("y (", unit_txt, ")")) +
+  labs(x = paste0("Horizontal position (", unit_txt, ")"), y = paste0("Vertical position (", unit_txt, ")")) +
   theme_nature() + theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), plot.margin = margin(1, 3, 1, 1, "mm"))
 env_plot <- function(e, ylab, col) {
   ay <- nice_axis(c(e$lo, e$hi, e$obs, 0))
@@ -1731,7 +1735,22 @@ env_plot <- function(e, ylab, col) {
     labs(x = paste0("Distance, r (", unit_txt, ")"), y = ylab) +
     theme_nature() + theme(plot.margin = margin(1, 3, 1, 2, "mm"))
 }
-p_b <- env_plot(env, paste0("L(r) \u2212 r (", unit_txt, ")"), nature_pal[["ink"]])
+p_b <- if (!has_type) env_plot(env, paste0("L(r) \u2212 r (", unit_txt, ")"), nature_pal[["ink"]]) else {
+  # each type against its own CSR envelope (tinted bands in the type's colour)
+  pe <- do.call(rbind, lapply(seq_along(types), function(i) data.frame(type = types[i], r = rs, obs = per_type[[i]]$L,
+          lo = apply(per_type[[i]]$sims, 1, min), hi = apply(per_type[[i]]$sims, 1, max))))
+  pe$type <- factor(pe$type, levels = types)
+  ay <- nice_axis(c(pe$lo, pe$hi, pe$obs, 0)); br <- pretty(c(0, rmax), 4); br <- br[br <= rmax * (1 + 1e-9)]
+  ggplot(pe) +
+    geom_ribbon(aes(r, ymin = lo, ymax = hi, fill = type), alpha = 0.25, colour = NA) +
+    annotate("segment", x = 0, xend = rmax, y = 0, yend = 0, colour = nature_pal[["grey_mid"]], linewidth = pt_line(0.25)) +
+    geom_line(aes(r, obs, colour = type), linewidth = pt_line(0.75)) +
+    scale_fill_manual(values = tcols, guide = "none") + scale_colour_manual(values = tcols, name = NULL) +
+    scale_x_continuous(breaks = br, limits = c(0, rmax), expand = c(0, 0)) +
+    scale_y_continuous(breaks = ay$breaks, limits = ay$limits, expand = c(0, 0), labels = label_minus()) +
+    labs(x = paste0("Distance, r (", unit_txt, ")"), y = paste0("L(r) \u2212 r (", unit_txt, ")")) +
+    theme_nature() + theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), plot.margin = margin(1, 3, 1, 2, "mm"))
+}
 p_c <- if (!is.null(cross)) env_plot(cross, paste0("Cross L(r) \u2212 r (", unit_txt, ")"), nature_pal[["ink"]]) else NULL
 pl <- Filter(Negate(is.null), list(p_a, p_b, p_c))
 fig <- (if (doc) p_a / (if (!is.null(p_c)) p_b + p_c else p_b) + plot_layout(heights = c(1.2, 1)) else
@@ -1749,22 +1768,23 @@ if (!is.null(cross)) write_source(cross, file.path("nature_figures", paste0(name
 num <- function(v) true_minus(as.character(signif(v, 3)))
 fmt_runs <- function(o, above, below) if (!nrow(o)) "inside the envelope at every distance" else
   paste0(paste0(ifelse(o$side == "above", above, below), " for r from ", num(o$from), " to ", num(o$to), " ", unit_txt), collapse = "; ")
-type_txt <- if (has_type) paste0(" (", paste0(vapply(seq_along(types), function(i) paste0(types[i], ", ", sum(d$type == types[i]), ", ",
-                                  c("blue", "orange", "purple")[i]), ""), collapse = "; "), ")") else ""
-per_txt <- if (has_type) paste0(" Each type on its own, against its own CSR envelope: ", paste0(vapply(seq_along(types), function(i) {
-  pt <- per_type[[i]]; paste0(types[i], " ", fmt_runs(runs_out(data.frame(r = rs, obs = pt$L, lo = apply(pt$sims, 1, min), hi = apply(pt$sims, 1, max))),
-                                                   "clustered", "regular"), " (P = ", fmt_p(mad_p(pt$L, pt$sims)), ")") }, ""), collapse = "; "), ".") else ""
+type_txt <- if (has_type) paste0(" of ", length(types), " types (", paste0(vapply(seq_along(types), function(i) paste0(types[i], ": ",
+                                  sum(d$type == types[i]), ", ", c("blue", "orange", "purple")[i]), ""), collapse = "; "), ")") else ""
+per_txt <- if (has_type) paste0(" Each type on its own, against its own CSR envelope (the coloured bands in b): ", paste0(vapply(seq_along(types), function(i) {
+  pt <- per_type[[i]]; paste0(types[i], ": ", fmt_runs(runs_out(data.frame(r = rs, obs = pt$L, lo = apply(pt$sims, 1, min), hi = apply(pt$sims, 1, max))),
+                                                   "clustered", "more regular than random"), " (P = ", fmt_p(mad_p(pt$L, pt$sims)), ")") }, ""), collapse = "; "), ".") else ""
 legend_txt <- paste0("Fig. | Spatial pattern of ", n, " ", POINTS_NOUN, type_txt, " in a ", num(Wx), " \u00d7 ", num(Wy), " ", unit_txt, " window",
   if (is.null(WINDOW)) " (the smallest rectangle holding the points; the true field of view was not given)" else "", ". ",
   "a, Positions and Voronoi tessellation (deldir): each grey cell holds the region closer to its point than to any other ",
   "(median cell area ", num(stats::median(areas)), " ", unit_txt, "\u00b2). ",
-  "b, Ripley's L function of all ", POINTS_NOUN, ", shown as L(r) \u2212 r (K with translation edge correction, L = \u221a(K/\u03c0)); ",
-  "grey band: the range of ", N_SIM, " patterns of complete spatial randomness with the same number of points. Above the band means ",
-  "clustering, below it regular spacing, at that distance. The pattern is ", fmt_runs(out_all, "clustered", "more regular than random"),
+  "b, Ripley's L function", if (has_type) " of each type" else paste0(" of all ", POINTS_NOUN),
+  ", shown as L(r) \u2212 r (K with translation edge correction, L = \u221a(K/\u03c0)); ",
+  if (has_type) "coloured bands" else "grey band", ": the range of ", N_SIM, " patterns of complete spatial randomness with the same number of points. ",
+  "Above the band means clustering, below it regular spacing, at that distance. ", if (has_type) "All types together " else "The pattern ", "is ", fmt_runs(out_all, "clustered", "more regular than random"),
   "; global maximum-deviation test against CSR, P = ", fmt_p(p_csr),
   if (p_csr >= 0.05) ", so over the whole range there is no evidence against complete spatial randomness" else "", ".", per_txt,
-  if (!is.null(cross)) paste0(" c, Cross-type L(r) \u2212 r of ", types[1], " and ", types[2], " ", POINTS_NOUN, "; grey band: ", N_SIM,
-    if (CROSS_NULL == "shift") paste0(" random shifts of the ", types[2], " ", POINTS_NOUN, " on a torus (each type keeps its own spacing; ",
+  if (!is.null(cross)) paste0(" c, Cross-type L(r) \u2212 r between the types ", types[1], " and ", types[2], "; grey band: ", N_SIM,
+    if (CROSS_NULL == "shift") paste0(" random shifts of the ", types[2], " type on a torus (each type keeps its own spacing; ",
       "the null model is that the two types are placed independently)") else
       " random relabellings of the types over the same positions (the null model is that types are assigned at random)",
     ". Above the band means the types attract, below that they avoid each other. ",

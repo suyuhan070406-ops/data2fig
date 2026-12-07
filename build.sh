@@ -107,22 +107,23 @@ for f in tda_two_loops tda_sphere_doc tda_one_feature tda_demo_doc; do
 done
 # bifurcation template on the normal forms (models, not data): pitchfork, transcritical, a subcritical
 # pitchfork with folds in document mode; a reversed range or no equilibrium must stop
-for f in bifurcation_pitchfork bifurcation_transcritical bifurcation_subcritical_doc bifurcation_bad_range bifurcation_none; do
+for f in bifurcation_pitchfork bifurcation_transcritical bifurcation_subcritical_doc bifurcation_bad_range bifurcation_none \
+         bifurcation_none_mu_x3; do
   cat src/bifurcation_header.R tests/byod/src/${f}_settings.R src/kit.R src/bifurcation_body.R > tests/byod/${f}.R
 done
 # network data template on a synthetic edge list (tests/byod/network/, "not data"): Nature and document
 # mode; wrong column names must stop
-for f in network_two_groups network_doc network_bad_cols; do
+for f in network_two_groups network_doc network_bad_cols network_cycle network_decimal_names; do
   cat src/network_header.R tests/byod/src/${f}_settings.R src/kit.R src/network_body.R > tests/byod/${f}.R
 done
 # Mapper data template on a synthetic circle (tests/byod/mapper/, "not data"): one loop; document mode;
 # a lens column that does not exist must stop
-for f in mapper_circle mapper_doc mapper_bad_lens; do
+for f in mapper_circle mapper_doc mapper_bad_lens mapper_two_clouds; do
   cat src/mapper_header.R tests/byod/src/${f}_settings.R src/kit.R src/mapper_body.R > tests/byod/${f}.R
 done
 # spatial data template: a synthetic clustered pattern (tests/byod/spatial/, "not data"); the demo with the
 # random-labelling null in document mode; a point outside WINDOW must stop
-for f in spatial_clustered spatial_labels_doc spatial_outside; do
+for f in spatial_clustered spatial_labels_doc spatial_outside spatial_precise spatial_line; do
   cat src/spatial_header.R tests/byod/src/${f}_settings.R src/kit.R src/spatial_body.R > tests/byod/${f}.R
 done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"

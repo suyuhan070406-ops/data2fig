@@ -161,3 +161,9 @@ data_spatial,examples/data_spatial_r_or_sql.R,,183,pass,sql;r
 byod_spatial_clustered,tests/byod/spatial_clustered.R,tests/byod/spatial/test_clustered.csv,183,pass,sql;r
 doc_byod_spatial_labels,tests/byod/spatial_labels_doc.R,,165,pass,sql;r
 byod_spatial_outside,tests/byod/spatial_outside.R,tests/byod/spatial/test_outside.csv,,blocked,
+byod_network_cycle,tests/byod/network_cycle.R,tests/byod/network/test_cycle.csv,183,pass,sql;r
+byod_network_decimal_names,tests/byod/network_decimal_names.R,tests/byod/network/test_decimal_names.csv,183,pass,sql;r
+byod_mapper_two_clouds,tests/byod/mapper_two_clouds.R,tests/byod/mapper/test_two_clouds.csv,183,pass,sql;r
+byod_spatial_precise,tests/byod/spatial_precise.R,tests/byod/spatial/test_precise.csv,183,pass,sql;r
+byod_spatial_line,tests/byod/spatial_line.R,tests/byod/spatial/test_line.csv,,blocked,
+byod_bifurcation_none_mu_x3,tests/byod/bifurcation_none_mu_x3.R,,89,pass,

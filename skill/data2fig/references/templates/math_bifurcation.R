@@ -58,7 +58,7 @@ ev <- function(x, mu) {
   v <- tryCatch(suppressWarnings(F_X(x, mu)), error = function(e) NULL)
   if (!is.null(v) && length(v) == n && n > 2L) {                 # spot-check three points one at a time
     k <- unique(c(1L, (n + 1L) %/% 2L, n))
-    ok <- vapply(k, function(i) { r <- tryCatch(as.numeric(F_X(x[i], mu[i])), error = function(e) NA_real_)
+    ok <- vapply(k, function(i) { r <- tryCatch(suppressWarnings(as.numeric(F_X(x[i], mu[i]))), error = function(e) NA_real_)
       length(r) == 1L && ((is.na(r) && is.na(v[i])) || isTRUE(all.equal(r, as.numeric(v[i])))) }, TRUE)
     if (!all(ok)) v <- NULL
   }
@@ -154,6 +154,10 @@ for (c0 in cand) {
   if (r[1] < x0 - 1e-9 * sx || r[1] > x0 + sx + 1e-9 * sx || r[2] < m0 - 1e-9 * sm || r[2] > m0 + sm + 1e-9 * sm) next
   if (nrow(bif) && min(abs(bif$x - r[1]) / sx + abs(bif$mu - r[2]) / sm) < 2e-3) next
   fm <- Fm(r[1], r[2]); fxx <- Fxx(r[1], r[2])
+  if (abs(fm) > 1e-3 * typ_fm) {                                 # a fold needs F_xx != 0 and creates or destroys a pair
+    dm <- 0.01 * sm; n_lo <- length(roots_at(r[2] - dm)); n_hi <- length(roots_at(r[2] + dm))
+    if (abs(fxx) <= 1e-3 * typ_fxx || n_lo == n_hi) next          # not a bifurcation (e.g. mu - x^3 at 0)
+  }
   type <- if (abs(fm) > 1e-3 * typ_fm) "saddle-node (fold)" else if (abs(fxx) > 1e-3 * typ_fxx) "transcritical" else "pitchfork"
   if (type == "pitchfork") {                                     # super- or subcritical: stability of the new branches
     fxxx <- (ev(r[1] + 2e3 * hx, r[2]) - 2 * ev(r[1] + 1e3 * hx, r[2]) + 2 * ev(r[1] - 1e3 * hx, r[2]) - ev(r[1] - 2e3 * hx, r[2])) / (2 * (1e3 * hx)^3)
@@ -176,13 +180,14 @@ if (isTRUE(SHOW_FLOW)) {                                          # grey arrows:
   fl <- expand.grid(mu = gm, x = gxs); fl$f <- ev(fl$x, fl$mu)
   d_e <- vapply(seq_len(nrow(fl)), function(k) { e <- eqs[abs(eqs$mu - fl$mu[k]) <= sm / (NMU - 1), ]
     if (nrow(e)) min(abs(e$x - fl$x[k])) else Inf }, 0)
-  fl <- fl[is.finite(fl$f) & fl$f != 0 & d_e > 0.05 * sx, ]                 # none on top of a branch
+  d_b <- vapply(seq_len(nrow(fl)), function(k) if (nrow(bif)) min(abs(bif$mu - fl$mu[k]) / sm + abs(bif$x - fl$x[k]) / sx) else Inf, 0)
+  fl <- fl[is.finite(fl$f) & fl$f != 0 & d_e > 0.05 * sx & d_b > 0.06, ]       # none on a branch or a bifurcation marker
   if (nrow(fl)) flow <- data.frame(mu = fl$mu, y0 = fl$x - sign(fl$f) * 0.025 * sx, y1 = fl$x + sign(fl$f) * 0.025 * sx)
 }
 brk <- function(r) { b <- pretty(r, 5); b[b >= r[1] - 1e-9 * diff(r) & b <= r[2] + 1e-9 * diff(r)] }
 lt <- c(stable = "solid", unstable = "22", neutral = "dotted")
 lab <- c(stable = "Stable equilibrium", unstable = "Unstable equilibrium", neutral = "Neutral (dF/dx = 0)")
-show_neutral <- sum(eqs$stab == "neutral") >= 3                 # single neutral points sit at bifurcation points
+nr <- rle(paste(eqs$branch, eqs$stab)); show_neutral <- any(grepl("neutral$", nr$values) & nr$lengths >= 2)   # lone points sit at bifurcations
 k_st <- intersect(names(lab), unique(eqs$stab[eqs$stab != "neutral" | show_neutral]))
 fig <- ggplot() +
   (if (!is.null(flow)) geom_segment(data = flow, aes(x = mu, xend = mu, y = y0, yend = y1), colour = nature_pal[["grey_mid"]],
@@ -225,10 +230,14 @@ if (is.null(EQUATION)) { e <- expr_text(F_X); EQUATION <- if (!is.null(e)) paste
 bif_txt <- if (nrow(bif)) paste0(if (nrow(bif) == 1) "Bifurcation point (open circle): " else "Bifurcation points (open circles): ",
   paste0(bif$type, " at ", MU_NAME, " = ", num(bif$mu), ", ", X_NAME, " = ", num(bif$x), collapse = "; "), ". ") else
   "No bifurcation point lies in the plotted range. "
+step <- sm / (NMU - 1)
+snap <- function(v) { if (!nrow(bif)) return(v); j <- which.min(abs(bif$mu - v)); if (abs(bif$mu[j] - v) <= 2.5 * step) bif$mu[j] else v }
+if (nrow(bistable)) { bistable$from <- vapply(bistable$from, snap, 0); bistable$to <- vapply(bistable$to, snap, 0) }
+fold_mu <- bif$mu[grepl("saddle-node", bif$type)]
+hyst <- nrow(bistable) && any(vapply(c(bistable$from, bistable$to), function(v) any(abs(fold_mu - v) <= 1e-9 * sm), TRUE))
 bis_txt <- if (nrow(bistable)) paste0("For ", paste0(num(bistable$from), " \u2264 ", MU_NAME, " \u2264 ", num(bistable$to), collapse = " and "),
   " two or more stable equilibria coexist (bistability): which one the system settles at depends on where it starts",
-  if (any(grepl("saddle-node", bif$type)))
-    ", so moving the parameter across the fold and back gives hysteresis" else "", ". ") else ""
+  if (hyst) ", so moving the parameter across the fold and back gives hysteresis" else "", ". ") else ""
 legend_txt <- paste0("Fig. | Bifurcation diagram of ", SYSTEM_OF, ". ", if (!is.null(EQUATION)) paste0(EQUATION, ". ") else "",
   "Blue lines: the equilibria (d", X_NAME, "/dt = 0) at each ", MU_NAME, "; solid where stable (\u2202F/\u2202", X_NAME, " < 0), dashed where ",
   "unstable (\u2202F/\u2202", X_NAME, " > 0)", if (show_neutral) "; dotted where \u2202F/\u2202x is 0 (the linear test cannot decide)" else "", ". ",

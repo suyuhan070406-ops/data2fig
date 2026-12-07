@@ -126,7 +126,9 @@ Assemble it in this order, exactly:
    the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`;
    a spatial point pattern with Voronoi cells, Ripley's L and cross-type L, `data_spatial_r_or_sql.R`: for two
    types use CROSS_NULL "shift" to ask whether they are placed independently, "labels" only when the question is
-   whether labels were assigned at random to fixed positions).
+   whether labels were assigned at random to fixed positions). The network, persistence, Mapper and spatial
+   templates are three-panel figures drawn 183 mm wide (110 mm in document mode, panels stacked); say so when the
+   user asked for 89 mm. For Mapper choose the lens from the question (see figure-types.md).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the
    `byod_*` templates (gel or western blot with densitometry, microscopy plate,
    enrichment dot plot, XRD with reference sticks): they stop and list the files they

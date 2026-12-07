@@ -1665,13 +1665,15 @@ DX <- as.matrix(stats::dist(X))
 lens <- switch(lens_kind, pc1 = P[, 1], eccentricity = signif(rowMeans(DX), 10), column = d[[paste0("x", match(lens_col, extra))]])
 colv <- if (!is.null(col_col)) d[[paste0("x", match(col_col, extra))]] else lens
 if (diff(range(lens)) == 0) stop("The lens has the same value for every point; choose another LENS; nothing was saved.")
+flat_lens <- diff(range(lens)) < 0.25 * stats::median(abs(lens))   # e.g. eccentricity on an evenly sampled circle
+if (flat_lens) message("Note: the lens varies little across the points, so its slices cut noise; try LENS = \"pc1\" or a column.")
 
 ## ---- 5b. Mapper -----------------------------------------------------------------------------
 a <- min(lens); b <- max(lens); len <- (b - a) / (INTERVALS - (INTERVALS - 1) * OVERLAP)
 lo <- a + (seq_len(INTERVALS) - 1) * len * (1 - OVERLAP); hi <- lo + len; hi[INTERVALS] <- b
 # one linkage distance for all intervals: twice the median distance from a point to its 5th nearest neighbour
 eps <- 2 * stats::median(apply(DX, 1, function(r) sort(r)[min(6, length(r))]))
-min_node <- max(3, ceiling(0.005 * n))
+min_node <- max(5, ceiling(0.01 * n))                            # smaller clusters are noise (sparse tails, outliers)
 nodes <- list(); node_int <- integer(0); noise <- integer(0)
 for (i in seq_len(INTERVALS)) {
   idx <- which(lens >= lo[i] - 1e-12 * (b - a) & lens <= hi[i] + 1e-12 * (b - a)); if (!length(idx)) next
@@ -1690,6 +1692,16 @@ gm <- igraph::make_empty_graph(nn, directed = FALSE)
 if (!is.null(E)) gm <- igraph::add_edges(gm, as.vector(t(E[, 1:2])))
 cm <- igraph::components(gm)
 cyc <- igraph::ecount(gm) - nn + cm$no                            # independent loops (cycle rank)
+# main structure: pieces holding at least 5 % of the points, and arms (from a tip to a branch point) of 3 or more nodes
+dg <- igraph::degree(gm); piece_pts <- vapply(seq_len(cm$no), function(c1) length(unique(unlist(nodes[cm$membership == c1]))), 0)
+main_piece <- piece_pts >= 0.05 * n
+arm_len <- vapply(which(dg == 1), function(v) { len <- 1; prev <- v; cur <- as.integer(igraph::neighbors(gm, v))
+  while (length(cur) == 1 && dg[cur] == 2) { nx <- setdiff(as.integer(igraph::neighbors(gm, cur)), prev); prev <- cur; cur <- nx; len <- len + 1 }
+  if (length(cur) == 1 && dg[cur] >= 3) len else NA_real_ }, 0)    # NA: a chain with no branch point
+arm_main <- sum(arm_len >= 3 & main_piece[cm$membership[which(dg == 1)]], na.rm = TRUE)
+chains <- sum(vapply(which(main_piece), function(c1) { vv <- which(cm$membership == c1); sum(dg[vv] >= 3) == 0 && any(dg[vv] == 1) }, TRUE))
+loops_main <- sum(vapply(which(main_piece), function(c1) { vv <- which(cm$membership == c1)
+  igraph::ecount(igraph::induced_subgraph(gm, vv)) - length(vv) + 1 }, 0))
 ends <- sum(igraph::degree(gm) == 1)                              # nodes with one neighbour: the tips of branches
 branch_nodes <- sum(igraph::degree(gm) >= 3)
 set.seed(20261207); Lm <- igraph::layout_with_fr(gm, niter = 2000)
@@ -1719,7 +1731,7 @@ p_b <- ggplot() +
              stroke = pt_stroke(0.25)) +
   scale_fill_viridis_c(direction = -1, end = 0.85, limits = cr, breaks = ck, guide = "none") +
   scale_size_area(max_size = 3.2, name = paste0("Node size (", POINTS_NOUN, ")"), breaks = function(l) { b <- pretty(l, 3); b[b > 0] }) +
-  coord_equal(clip = "off") +
+  coord_cartesian(clip = "off") +                                 # layout coordinates have no unit: fill the panel
   theme_void(base_size = NATURE$text_pt, base_family = FONT) +
   theme(legend.position = "bottom", legend.text = element_text(size = NATURE$small_pt), legend.title = element_text(size = NATURE$small_pt),
         legend.key.size = grid::unit(3, "mm"), legend.margin = margin(0, 0, 0, 0), plot.margin = margin(2, 2, 1, 2, "mm"))
@@ -1738,9 +1750,11 @@ if (!is.null(E)) write_source(data.frame(from = E[, 1], to = E[, 2], shared_poin
                               file.path("nature_figures", paste0(name, "_source_data_edges.csv")))
 num <- function(v) true_minus(as.character(signif(v, 3)))
 nw <- function(k, w, pl = paste0(w, "s")) paste(k, if (k == 1) w else pl)
-shape_txt <- paste0("The graph has ", nw(nn, "node"), " and ", nw(igraph::ecount(gm), "edge"), " in ", nw(cm$no, "connected piece"),
-  ", with ", nw(ends, "end", "ends"), " (nodes with one neighbour, the tips of branches), ", nw(branch_nodes, "branch point"),
-  " (nodes with three or more neighbours) and ", nw(cyc, "independent loop"), ". ")
+shape_txt <- paste0("The graph has ", nw(nn, "node"), " and ", nw(igraph::ecount(gm), "edge"), " in ", nw(cm$no, "connected piece"), ". ",
+  "Its main structure, ignoring spurs shorter than 3 nodes and pieces with fewer than 5% of the ", POINTS_NOUN, ": ",
+  nw(sum(main_piece), "piece"), if (arm_main) paste0(", ", nw(arm_main, "arm"), " (from a tip to a branch point, 3 or more nodes long)") else "",
+  if (chains) paste0(", ", nw(chains, "unbranched chain")) else "", ", ", nw(loops_main, "independent loop"), ". ",
+  if (flat_lens) "The lens varies little across the points, so the slices may cut noise rather than shape; another lens may be more telling. " else "")
 legend_txt <- paste0("Fig. | Mapper graph of ", n, " ", POINTS_NOUN, ". ",
   "a, The ", POINTS_NOUN, if (k > 1) paste0(" used (every ", k, "th of the ", n_ok, " complete rows)") else "",
   " on the first two principal components of the ", length(FEAT), " features (", paste(FEAT, collapse = ", "), "; ",
@@ -1749,7 +1763,7 @@ legend_txt <- paste0("Fig. | Mapper graph of ", n, " ", POINTS_NOUN, ". ",
     eccentricity = "eccentricity, each point's mean distance to all others", column = lens_col),
   ") was cut into ", INTERVALS, " intervals overlapping by ", round(100 * OVERLAP), "%; the ", POINTS_NOUN, " in each interval were ",
   "clustered by single linkage on Euclidean distance, cut at ", num(eps), " (twice the median distance to the 5th nearest neighbour)",
-  if (length(noise)) paste0("; clusters of fewer than ", min_node, " ", POINTS_NOUN, " were left out as noise (", length(noise), " ", POINTS_NOUN, ")") else "",
+  if (length(noise)) paste0("; clusters of fewer than ", min_node, " ", POINTS_NOUN, " were left out as noise (", nw(length(noise), sub("s$", "", POINTS_NOUN), POINTS_NOUN), ")") else "",
   "; ",
   "each cluster is a node (area proportional to the number of ", POINTS_NOUN, ", colour the mean ", tolower(COLOUR_NAME),
   "), and clusters that share ", POINTS_NOUN, " are joined. ", shape_txt,
