@@ -563,8 +563,8 @@ layout_circle <- function(n, cx, cy, radius, start = 90) {
 draw_graph <- function(nodes, edges, r = 3, directed = FALSE, accent = nature_pal[["blue"]],
                        label_pt = NATURE$text_pt, weight_pt = NATURE$small_pt) {
   ink <- nature_pal[["ink"]]; L <- list()
-  if (is.null(edges$highlight)) edges$highlight <- FALSE
-  if (is.null(edges$bend)) edges$bend <- 0
+  if (is.null(edges$highlight)) edges$highlight <- rep(FALSE, nrow(edges))   # rep: a graph may have no edges
+  if (is.null(edges$bend)) edges$bend <- rep(0, nrow(edges))
   pos <- function(id) nodes[match(id, nodes$id), c("x", "y")]
   ord <- order(edges$highlight)                       # highlighted edges on top
   for (k in ord) {

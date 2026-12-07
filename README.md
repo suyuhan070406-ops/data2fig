@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 62 figure types in 59 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 69 figure types in 66 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -94,7 +94,7 @@ they make no other pixel edits.
 
 ## Mathematics: differential equations and graphs
 
-Four templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
+Eight templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
 data file and no SQL mode.
 
 | Template | What it draws |
@@ -102,7 +102,12 @@ data file and no SQL mode.
 | [Phase portrait](examples/math_phase_portrait.R) | for dx/dt = f(x, y), dy/dt = g(x, y): direction arrows, nullclines, the equilibria with their type (node, spiral, saddle, centre) from the Jacobian's eigenvalues, trajectories and the separatrices of saddles. Optional: level curves of a Lyapunov function V with the sign of dV/dt, a highlighted trajectory, reference lines, trajectories only forwards in time |
 | [Slope field](examples/math_slope_field.R) | for dy/dt = F(t, y): the slope field and the solutions from your initial values; for an autonomous equation, its equilibrium solutions and phase line, each equilibrium stable, unstable or semi-stable |
 | [Bifurcation diagram](examples/math_bifurcation.R) | for dx/dt = F(x, μ): the equilibria against the parameter, stable solid and unstable dashed, the bifurcation points found and named (saddle-node, transcritical, pitchfork), and the parameter ranges with two stable states (bistability, hysteresis) |
+| [Hopf bifurcation](examples/math_hopf.R) | for dx/dt = f(x, y, μ), dy/dt = g(x, y, μ): when the system starts to oscillate as μ changes. The equilibrium against μ (stable solid, unstable dashed), the range of the stable limit cycle, the Hopf points with their frequency and type (supercritical or subcritical), the phase plane with the cycle, and the time course |
+| [Epidemic model](examples/math_epidemic.R) | SIR or SEIR: the compartment diagram with its rates and the share of the population in each compartment over time; R0, doubling time, peak, final size and herd-immunity threshold. A deterministic model, not a forecast |
 | [Graph properties](examples/math_graph_properties.R) | for a graph given as u-v edges: a maximum matching (and, when it fails, the set that breaks Hall's condition), an Euler circuit or trail numbered in order (or the odd-degree vertices that rule it out), a Hamiltonian cycle or path (or an exhaustive search showing none), the two sides of a bipartite graph (or a shortest odd cycle), cut vertices and bridges |
+| [Graph isomorphism](examples/math_isomorphism.R) | for two graphs given as u-v edges: whether they are the same graph. An isomorphism found by VF2 search, shown by redrawing one graph on the other's layout, or the invariant that proves they differ |
+| [Simplicial complex](examples/math_simplicial.R) | for triangles, edges and vertices given by name: the complex drawn in the plane, its Euler characteristic V − E + F and its Betti numbers (pieces, holes, cavities) from the boundary matrices over Z/2 |
+| [Power curve](examples/math_power.R) | for planning a study: power against sample size for a t-test (two groups or paired) or two proportions, one curve per assumed effect, with the sample size each needs for 80% power (exact noncentral t distribution) |
 
 Everything is computed (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid, augmenting
 paths, Hierholzer's and Tarjan's algorithms, backtracking search), and the legend says how and why the result holds.

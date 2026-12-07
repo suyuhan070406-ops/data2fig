@@ -61,6 +61,7 @@ colours, gridlines, labels crossing lines and so on. To reuse it later without A
 | <img src="../gallery/grouped_bars.png" width="240"><br>**Grouped bars with points** | two factors (e.g. wool type × tension), comparing means | one row per measurement: two group columns and a number column | *Data: looms.csv (wool, tension, breaks). Message: breaks fall as tension rises, most clearly for wool A. SQL mode, 89 mm.* |
 | <img src="../gallery/paired_slopes.png" width="240"><br>**Paired before–after** | the same subjects measured twice | subject id, condition, value | *Data: sleep.csv (id, drug, extra_hours). Message: drug 2 adds more sleep than drug 1 in the same patients. R mode.* |
 | <img src="../gallery/forest_plot.png" width="240"><br>**Forest plot** | an effect (hazard or odds ratio) with its confidence interval in each subgroup | one row per subject with outcome, time and subgroup columns, or a table of estimates | *Data: trial.csv (time, status, treatment, sex, age_group). Message: the treatment effect is similar across subgroups. R mode, 89 mm.* |
+| <img src="../gallery/power.png" width="240"><br>**Power curve (sample size)** | planning a study: how many per group a t-test or a comparison of two proportions needs for 80% power at each assumed effect | the test, the effect sizes and the significance level | *No data: power against sample size per group for d = 0.2, 0.5 and 0.8, two-sided 5%. 89 mm.* |
 | <img src="../gallery/coefficient_plot.png" width="240"><br>**Regression coefficients** | which predictors matter in one model, on a common scale | outcome and predictor columns | *Data: swiss.csv. Message: which social factors predict fertility, and in which direction. R mode.* |
 | <img src="../gallery/event_study.png" width="240"><br>**Event study (dynamic difference-in-differences)** | a policy or treatment starts at different times for different units, and the effect is followed year by year | a panel: unit id, year, outcome, year first treated (0 = never) | *Data: counties.csv (county, year, log_teen_emp, first_treated). Message: teen employment fell after minimum-wage increases. R mode.* |
 | <img src="../gallery/benchmark_dots.png" width="240"><br>**Method benchmark** | several methods compared over repeated runs or folds | method, repeat, score | *Data: cv_scores.csv (method, fold, accuracy). Message: method B beats the others in every fold. SQL mode.* |
@@ -130,6 +131,7 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 | Figure | Use it when | Your data | Ask like this |
 |---|---|---|---|
 | <img src="../gallery/ml_evaluation.png" width="240"><br>**Classifier evaluation (ROC, confusion matrix, probabilities)** | a yes/no prediction tested on held-out data | true class and predictor columns, or predicted probabilities | *Data: patients.csv (diabetes, glucose, bmi, age). Message: the model separates diabetic patients well on held-out data. R mode, 183 mm.* |
+| <img src="../gallery/calibration.png" width="240"><br>**Calibration of predicted risks** | whether a clinical prediction model's risks match what happened: observed against predicted risk by group, calibration intercept and slope, C statistic | one row per patient: predicted probability and the outcome (0 or 1) | *Data: validation.csv (predicted, outcome). Message: the model is well calibrated in new patients. R mode, 89 mm.* |
 | <img src="../gallery/learning_curves.png" width="240"><br>**Learning curves** | whether more training data would still help a model | outcome and predictor columns (the script resamples) | *Data: houses.csv (price, living_area, year_built, quality, ...). Message: test error levels off as the training set grows. R mode.* |
 
 The benchmark figure under [Compare groups](#compare-groups) compares several models.
@@ -198,6 +200,6 @@ pictures here.
 
 **Not listed yet?** Ask anyway. The skill tells you the nearest figure type it can
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
-numbers. The menu has 67 figure types with demo data plus the four templates above;
+numbers. The menu has 69 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
 [figure-catalogue.md](figure-catalogue.md).

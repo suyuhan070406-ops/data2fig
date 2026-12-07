@@ -9,7 +9,8 @@
 ## =========================================================================
 EDGES_G <- "0-1, 1-2, 2-3, 3-4, 4-0, 0-5, 1-6, 2-7, 3-8, 4-9, 5-7, 7-9, 9-6, 6-8, 8-5"
 EDGES_H <- "12-34, 12-35, 12-45, 13-24, 13-25, 13-45, 14-23, 14-25, 14-35, 15-23, 15-24, 15-34, 23-45, 24-35, 25-34"
-                       # edges as u-v pairs separated by commas (names without "-" or ",")
+                       # edges as u-v pairs separated by commas; names of up to 3 characters, without "-" or ",";
+                       # every vertex must be in an edge (isolated vertices are not supported); up to 20 vertices
 LAYOUT_G <- NULL       # data frame (vertex, x, y) for G; NULL = a circle (demo: pentagon and pentagram)
 LAYOUT_H <- NULL       # data frame (vertex, x, y) for H; NULL = a circle
 GRAPH_G  <- NULL       # names for the legend, e.g. "the Petersen graph"
@@ -557,8 +558,8 @@ layout_circle <- function(n, cx, cy, radius, start = 90) {
 draw_graph <- function(nodes, edges, r = 3, directed = FALSE, accent = nature_pal[["blue"]],
                        label_pt = NATURE$text_pt, weight_pt = NATURE$small_pt) {
   ink <- nature_pal[["ink"]]; L <- list()
-  if (is.null(edges$highlight)) edges$highlight <- FALSE
-  if (is.null(edges$bend)) edges$bend <- 0
+  if (is.null(edges$highlight)) edges$highlight <- rep(FALSE, nrow(edges))   # rep: a graph may have no edges
+  if (is.null(edges$bend)) edges$bend <- rep(0, nrow(edges))
   pos <- function(id) nodes[match(id, nodes$id), c("x", "y")]
   ord <- order(edges$highlight)                       # highlighted edges on top
   for (k in ord) {
@@ -1574,6 +1575,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = "https://cloud.r-project.org")
 parse_edges <- function(txt, nm) {
   parts <- trimws(unlist(strsplit(paste(txt, collapse = ","), ",", fixed = TRUE))); parts <- parts[nzchar(parts)]
+  if (!length(parts)) stop(nm, " has no edges; nothing was saved.")
   pr <- strsplit(parts, "-", fixed = TRUE)
   bad <- parts[vapply(pr, function(p) length(p) != 2 || any(!nzchar(trimws(p))), TRUE)]
   if (length(bad)) stop(nm, ": each edge must be written u-v; not: ", paste(bad, collapse = "; "), "; nothing was saved.")
@@ -1587,7 +1589,11 @@ demo <- is.null(GRAPH_G) && is.null(GRAPH_H) && identical(EDGES_G, "0-1, 1-2, 2-
 if (is.null(GRAPH_G)) GRAPH_G <- if (demo) "the Petersen graph" else "G"
 if (is.null(GRAPH_H)) GRAPH_H <- if (demo) "the Kneser graph K(5,2)" else "H"
 vg <- unique(c(rbind(eg$from, eg$to))); vh <- unique(c(rbind(eh$from, eh$to)))
-if (length(vg) > 30 || length(vh) > 30) stop("At most 30 vertices per graph can be drawn legibly here; nothing was saved.")
+if (length(vg) > 20 || length(vh) > 20) stop("At most 20 vertices per graph can be drawn legibly here; nothing was saved.")
+for (L in list(list(LAYOUT_G, vg, "LAYOUT_G"), list(LAYOUT_H, vh, "LAYOUT_H"))) if (!is.null(L[[1]]) && length(extra <- setdiff(L[[1]]$vertex, L[[2]])))
+  stop(L[[3]], " names vertices with no edge (", paste(extra, collapse = ", "), "); every vertex must be in an edge here, so isolated vertices cannot be compared; nothing was saved.")
+long <- c(vg, vh)[text_width_mm(c(vg, vh), NATURE$small_pt) > 2 * 3.2 - 0.8]
+if (length(long)) stop("Vertex names too wide for their circles: ", paste(unique(long), collapse = ", "), "; use names of up to 3 characters; nothing was saved.")
 g <- igraph::graph_from_data_frame(eg, directed = FALSE, vertices = data.frame(name = vg))
 h <- igraph::graph_from_data_frame(eh, directed = FALSE, vertices = data.frame(name = vh))
 
@@ -1606,7 +1612,7 @@ inv <- function(x) list(vertices = igraph::vcount(x), edges = igraph::ecount(x),
 ig <- inv(g); ih <- inv(h)
 first_diff <- if (iso) NULL else { d <- names(ig)[!mapply(identical, ig, ih)]; if (length(d)) d[1] else "none" }
 fmt_inv <- function(k, v) switch(k, degrees = paste(v, collapse = ", "), bipartite = if (v) "bipartite" else "not bipartite",
-                                 girth = if (is.infinite(v)) "no cycle" else v, v)
+                                 girth = if (is.infinite(v)) "none (no cycle)" else v, v)
 
 ## ---- 5b. Layouts and drawing on one canvas ------------------------------------------------------
 W <- 183; H <- 66; PW <- W / 3; R <- 3.2
@@ -1639,12 +1645,12 @@ write_source(data.frame(invariant = names(ig), G = vapply(names(ig), function(k)
                         H = vapply(names(ih), function(k) as.character(fmt_inv(k, ih[[k]])), "")),
              file.path("nature_figures", paste0(name, "_source_data_invariants.csv")))
 pairs_txt <- if (iso && nrow(map) <= 16) paste0(" The correspondence: ", paste0(map$G, " \u2192 ", map$H, collapse = ", "), ".") else ""
-legend_txt <- paste0("Fig. | ", if (iso) paste0(cap1 <- paste0(toupper(substring(GRAPH_H, 1, 1)), substring(GRAPH_H, 2)), " is ", GRAPH_G) else
+legend_txt <- paste0("Fig. | ", if (iso) paste0(cap1 <- paste0(toupper(substring(GRAPH_H, 1, 1)), substring(GRAPH_H, 2)), if (demo) " is " else " is isomorphic to ", GRAPH_G) else
     paste0(paste0(toupper(substring(GRAPH_G, 1, 1)), substring(GRAPH_G, 2)), " and ", GRAPH_H, " are not isomorphic"), ". ",
-  "a, ", paste0(toupper(substring(GRAPH_G, 1, 1)), substring(GRAPH_G, 2)), " (", ig$vertices, " vertices, ", ig$edges, " edges). b, ", paste0(toupper(substring(GRAPH_H, 1, 1)), substring(GRAPH_H, 2)), " (", ih$vertices, " vertices, ", ih$edges, " edges). ",
+  "a, ", paste0(toupper(substring(GRAPH_G, 1, 1)), substring(GRAPH_G, 2)), " (", ig$vertices, " vertices, ", ig$edges, if (ig$edges == 1) " edge" else " edges", "). b, ", paste0(toupper(substring(GRAPH_H, 1, 1)), substring(GRAPH_H, 2)), " (", ih$vertices, " vertices, ", ih$edges, if (ih$edges == 1) " edge" else " edges", "). ",
   if (iso) paste0("c, The same graph H, each vertex moved to the position of the vertex of G it corresponds to under an isomorphism ",
     "found by igraph's VF2 search: every edge of H then lies on an edge of G, so the two drawings coincide.", pairs_txt,
-    " Both have degree sequence ", fmt_inv("degrees", ig$degrees), ", ", ig$triangles, " triangles and girth ", fmt_inv("girth", ig$girth), ".") else
+    " Both have degree sequence (", fmt_inv("degrees", ig$degrees), "), ", ig$triangles, if (ig$triangles == 1) " triangle" else " triangles", " and girth ", fmt_inv("girth", ig$girth), ".") else
   if (first_diff != "none") paste0("They differ in ", first_diff, ": ", GRAPH_G, " ", fmt_inv(first_diff, ig[[first_diff]]), ", ",
     GRAPH_H, " ", fmt_inv(first_diff, ih[[first_diff]]), "; isomorphic graphs agree in every invariant, so no isomorphism exists.") else
     "They agree in vertex and edge count, degree sequence, components, bipartiteness, triangles and girth, yet igraph's exhaustive VF2 search finds no isomorphism.")

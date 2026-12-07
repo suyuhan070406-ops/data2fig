@@ -15,7 +15,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 62 tipos de figura en 59 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 69 tipos de figura en 66 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -102,7 +102,7 @@ visualización lineal a toda la imagen; no hacen ninguna otra edición de píxel
 
 ## Matemáticas: ecuaciones diferenciales y grafos
 
-Cuatro plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
+Ocho plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
 del script; no hay archivo de datos ni modo SQL.
 
 | Plantilla | Qué dibuja |
@@ -110,7 +110,12 @@ del script; no hay archivo de datos ni modo SQL.
 | [Retrato de fase](examples/math_phase_portrait.R) | para dx/dt = f(x, y), dy/dt = g(x, y): flechas de dirección, nulclinas, los equilibrios con su tipo (nodo, espiral, punto de silla, centro) según los valores propios del jacobiano, trayectorias y las separatrices de los puntos de silla. Opcional: curvas de nivel de una función de Lyapunov V con el signo de dV/dt, una trayectoria resaltada, rectas de referencia, trayectorias solo hacia adelante en el tiempo |
 | [Campo de pendientes](examples/math_slope_field.R) | para dy/dt = F(t, y): el campo de pendientes y las soluciones desde tus valores iniciales; para una ecuación autónoma, sus soluciones de equilibrio y su línea de fase, con cada equilibrio estable, inestable o semiestable |
 | [Diagrama de bifurcación](examples/math_bifurcation.R) | para dx/dt = F(x, μ): los equilibrios frente al parámetro, estables con línea continua e inestables con línea discontinua, los puntos de bifurcación localizados y nombrados (silla-nodo, transcrítica, horquilla) y los intervalos del parámetro con dos estados estables (biestabilidad, histéresis) |
+| [Bifurcación de Hopf](examples/math_hopf.R) | para dx/dt = f(x, y, μ), dy/dt = g(x, y, μ): cuándo empieza a oscilar el sistema al cambiar μ. El equilibrio frente a μ (estable con línea continua, inestable con línea discontinua), el rango del ciclo límite estable, los puntos de Hopf con su frecuencia y su tipo (supercrítico o subcrítico), el plano de fases con el ciclo y la evolución temporal |
+| [Modelo epidémico](examples/math_epidemic.R) | SIR o SEIR: el diagrama de compartimentos con sus tasas y la proporción de la población en cada compartimento a lo largo del tiempo; R0, tiempo de duplicación, pico, tamaño final y umbral de inmunidad de grupo. Un modelo determinista, no una predicción |
 | [Propiedades de grafos](examples/math_graph_properties.R) | para un grafo dado por aristas u-v: un emparejamiento máximo (y, si no cubre un lado, el conjunto que incumple la condición de Hall), un circuito o camino euleriano numerado en orden (o los vértices de grado impar que lo impiden), un ciclo o camino hamiltoniano (o una búsqueda exhaustiva que muestra que no existe), los dos lados de un grafo bipartito (o un ciclo impar más corto), vértices de corte y puentes |
+| [Isomorfismo de grafos](examples/math_isomorphism.R) | para dos grafos dados por aristas u-v: si son el mismo grafo. Un isomorfismo hallado con la búsqueda VF2, mostrado al redibujar un grafo con la disposición del otro, o el invariante que demuestra que son distintos |
+| [Complejo simplicial](examples/math_simplicial.R) | para triángulos, aristas y vértices dados por nombre: el complejo dibujado en el plano, su característica de Euler V − E + F y sus números de Betti (piezas, agujeros, cavidades) a partir de las matrices de borde sobre Z/2 |
+| [Curva de potencia](examples/math_power.R) | para planificar un estudio: la potencia frente al tamaño muestral de una prueba t (dos grupos o datos pareados) o de dos proporciones, una curva por efecto supuesto, con el tamaño que cada una necesita para un 80% de potencia (distribución t no central exacta) |
 
 Todo se calcula (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una malla, caminos
 aumentantes, algoritmos de Hierholzer y de Tarjan, búsqueda con retroceso) y la leyenda indica cómo y por qué se

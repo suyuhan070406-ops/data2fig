@@ -10,7 +10,7 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
   `nature_check()`, `nature_audit_pdf()`, `save_nature()`).
 - `src/*_header.R`, `src/*_body.R` — example figures. `build.sh` concatenates them into `examples/` and copies the
   kit and templates into `skill/data2fig/references/`. **Never edit `examples/` or `skill/data2fig/references/` by hand.**
-- `src/phase_portrait_*`, `src/slope_field_*`, `src/graph_properties_*`, `src/bifurcation_*`, `src/epidemic_*`, `src/isomorphism_*`, `src/simplicial_*`, `src/hopf_*` — the maths templates (`examples/math_*.R`): their header holds the
+- `src/phase_portrait_*`, `src/slope_field_*`, `src/graph_properties_*`, `src/bifurcation_*`, `src/epidemic_*`, `src/isomorphism_*`, `src/simplicial_*`, `src/hopf_*`, `src/power_*` — the maths templates (`examples/math_*.R`): their header holds the
   equations and ranges instead of `MODE` and `DATA_FILE`; there is no data file and no SQL mode.
 - `skill/data2fig/SKILL.md` — the skill itself.
 - `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,

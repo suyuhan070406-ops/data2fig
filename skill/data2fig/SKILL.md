@@ -50,7 +50,8 @@ same menu users see in the repository):
 - show a distribution: histogram with density
 - follow change over time: time course, time series with band, survival curves
 - grids, maps and matrices: colour map with contours, clustered heatmap
-- evaluate a model: ROC and confusion matrix, method benchmark, learning curves
+- evaluate a model: ROC and confusion matrix, calibration of predicted risks, method benchmark, learning curves
+- plan a study: power against sample size
 - explain an algorithm or process: recursion tree, state machine, DP table, graph
   algorithms, timeline
 
@@ -128,6 +129,9 @@ Assemble it in this order, exactly:
    the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`;
    pharmacokinetics after one oral dose (compartment diagram, concentration-time curves, AUC, Cmax, Tmax,
    half-life), `data_pk_r_or_sql.R`;
+   calibration of a clinical prediction model (observed against predicted risk by group, lowess, calibration
+   intercept and slope, C statistic, Brier score), `data_calibration_r_or_sql.R`; power against sample size for a
+   t-test or two proportions (no data), `math_power.R`;
    a spatial point pattern with Voronoi cells, Ripley's L and cross-type L, `data_spatial_r_or_sql.R`: for two
    types use CROSS_NULL "shift" to ask whether they are placed independently, "labels" only when the question is
    whether labels were assigned at random to fixed positions). The network, persistence, Mapper and spatial

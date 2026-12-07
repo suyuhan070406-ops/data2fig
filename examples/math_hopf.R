@@ -571,8 +571,8 @@ layout_circle <- function(n, cx, cy, radius, start = 90) {
 draw_graph <- function(nodes, edges, r = 3, directed = FALSE, accent = nature_pal[["blue"]],
                        label_pt = NATURE$text_pt, weight_pt = NATURE$small_pt) {
   ink <- nature_pal[["ink"]]; L <- list()
-  if (is.null(edges$highlight)) edges$highlight <- FALSE
-  if (is.null(edges$bend)) edges$bend <- 0
+  if (is.null(edges$highlight)) edges$highlight <- rep(FALSE, nrow(edges))   # rep: a graph may have no edges
+  if (is.null(edges$bend)) edges$bend <- rep(0, nrow(edges))
   pos <- function(id) nodes[match(id, nodes$id), c("x", "y")]
   ord <- order(edges$highlight)                       # highlighted edges on top
   for (k in ord) {
@@ -1715,6 +1715,10 @@ P <- matrix(NA_real_, n_c, 2)
 for (s in seq_len(n_c)) { r <- suppressWarnings(rk4(x, y, MU_SHOW, hc)); x <- r$x; y <- r$y; if (far(x, y)) break; P[s, ] <- c(x, y) }
 if (anyNA(P)) stop("The trajectory at MU_SHOW leaves the region (or the equations give NaN); nothing was saved.")
 tc <- rbind(tc, data.frame(t = keep * hc, x = P[keep, 1], y = P[keep, 2]))
+d_end <- sqrt(((es$x - P[n_c, 1]) / sx)^2 + ((es$y - P[n_c, 2]) / sy)^2); k_end <- which.min(d_end)
+end_txt <- if (d_end[k_end] < 0.01) { if (abs(es$x[k_end] - e0$x) < 1e-9 * sx && abs(es$y[k_end] - e0$y) < 1e-9 * sy) "returns to it" else
+  paste0("moves to the stable equilibrium at (", num(es$x[k_end]), ", ", num(es$y[k_end]), ")") } else
+  "keeps moving without settling within the time shown (no settled cycle was found here: a slow or stiff oscillation may need a longer run)"
 if (has_cycle) {                                                    # run on for 30 periods, then keep one
   for (s in seq_len(ceiling(30 * p_show / hc))) { r <- rk4(x, y, MU_SHOW, hc); x <- r$x; y <- r$y }
   n1 <- ceiling(p_show / hc) + 2; C <- matrix(NA_real_, n1, 2)
@@ -1755,8 +1759,8 @@ if (has_cycle) { kt <- which.max(loop$y); ia <- ((kt - 1 + 0:4) %% nrow(loop)) +
   p_b <- p_b + geom_path(data = loop, aes(x, y), colour = nature_pal[["ink"]], linewidth = pt_line(0.75)) +
     geom_path(data = loop[ia, ], aes(x, y), colour = nature_pal[["ink"]], linewidth = pt_line(0.75),
               arrow = grid::arrow(length = grid::unit(1.3, "mm"), type = "closed", angle = 25)) }
-p_b <- p_b + annotate("point", x = e0$x, y = e0$y, shape = 21, size = 1.6, stroke = pt_stroke(0.75), colour = nature_pal[["ink"]],
-                      fill = if (e0$stable) nature_pal[["ink"]] else "white") +
+p_b <- p_b + annotate("point", x = es$x, y = es$y, shape = 21, size = 1.6, stroke = pt_stroke(0.75), colour = nature_pal[["ink"]],
+                      fill = ifelse(es$stable, nature_pal[["ink"]], "white")) +
   scale_x_continuous(breaks = bx, labels = label_minus()) + scale_y_continuous(breaks = byy, labels = label_minus()) +
   coord_cartesian(xlim = X_RANGE, ylim = Y_RANGE, expand = FALSE) +
   labs(x = X_LABEL, y = Y_LABEL) + theme_nature() + theme(plot.margin = margin(1, 3, 1, 1, "mm"))
@@ -1785,21 +1789,21 @@ hopf_txt <- if (is.null(hopf)) paste0("No Hopf bifurcation lies in this range of
          "the equilibrium is stable for ", MU_NAME, if (hopf$stable_below[i]) " below" else " above", " this value and unstable just", if (hopf$stable_below[i]) " above" else " below", " it, ",
          switch(kind[i],
            super = paste0("where a stable limit cycle grows from zero amplitude (a supercritical Hopf bifurcation; period at onset 2\u03c0/\u03c9 = ", num(2 * pi / hopf$omega[i]), ")."),
-           sub = "but the stable cycle found next to it does not shrink towards zero amplitude, so the bifurcation is probably subcritical (oscillation starts at a finite amplitude).",
+           sub = "but the stable cycle found next to it (1% of the parameter range away) does not shrink towards zero amplitude: the bifurcation is subcritical (oscillation starts at a finite amplitude), or the cycle grows too steeply to resolve here (as in a canard explosion).",
            none = "and no stable cycle is found next to it on the unstable side, so the bifurcation is probably subcritical.",
            "and simulation next to it did not settle, so its type is not stated.")), ""), collapse = " "), " ")
-legend_txt <- paste0("Fig. | Hopf bifurcation in ", SYSTEM_OF, ", ", EQUATION, ". ",
+legend_txt <- paste0("Fig. | ", if (is.null(hopf)) "Stability of the equilibria of " else "Hopf bifurcation in ", SYSTEM_OF, ", ", EQUATION, ". ",
   "a, Equilibrium value of x against ", MU_NAME, " (solid, stable; dashed, unstable) and, where the equilibrium is unstable, the lowest and highest x on the ",
   "stable limit cycle (filled circles), from simulation; the dotted line marks ", MU_NAME, " = ", num(MU_SHOW), ", shown in b and c. ", hopf_txt,
-  "b, Phase plane at ", MU_NAME, " = ", num(MU_SHOW), ": nullclines dx/dt = 0 (blue) and dy/dt = 0 (orange), crossing at the equilibrium (",
-  if (e0$stable) "filled: stable" else "open: unstable", "); a trajectory started beside it (grey) ",
+  "b, Phase plane at ", MU_NAME, " = ", num(MU_SHOW), ": nullclines dx/dt = 0 (blue) and dy/dt = 0 (orange), crossing at the ", if (nrow(es) > 1) paste0(nrow(es), " equilibria") else "equilibrium", " (filled, stable; open, unstable); a trajectory started beside ",
+  if (nrow(es) > 1) paste0("the one at (", num(e0$x), ", ", num(e0$y), ")") else "it", " (grey) ",
   if (has_cycle) paste0("winds out onto the limit cycle (black; the arrow gives the direction of motion), of period ", num(cyc_show$period[1]),
-                        " with x from ", num(cyc_show$x_min[1]), " to ", num(cyc_show$x_max[1]), ". ") else "returns to the equilibrium. ",
-  "c, ", X_NAME, " (blue) and ", Y_NAME, " (orange) against time from the same start: ", if (has_cycle) "a sustained oscillation. " else "they settle to the steady state. ",
+                        " with x from ", num(cyc_show$x_min[1]), " to ", num(cyc_show$x_max[1]), ". ") else paste0(end_txt, ". "),
+  "c, ", X_NAME, " (blue) and ", Y_NAME, " (orange) against time from the same start: ", if (has_cycle) "a sustained oscillation. " else if (d_end[k_end] < 0.01) "they settle to a steady state. " else "they have not settled by the end. ",
   "Equilibria by Newton's method from a 7 \u00d7 7 grid of starts at each of 161 values of ", MU_NAME, ", stability from the eigenvalues of the Jacobian ",
   "(central differences); limit cycles by fourth-order Runge\u2013Kutta integration from beside each unstable equilibrium at ", length(mus_c), " values of ", MU_NAME,
   ", measured over the last quarter of the run", if (n_unsettled) paste0(" (", n_unsettled, if (n_unsettled == 1) " run" else " runs", " that had not settled left out)") else "",
-  ". Unstable limit cycles are not found this way.")
+  ". Equilibria are searched only inside the plotted ranges of x and y; unstable limit cycles are not found this way.")
 write_text(legend_txt, file.path("nature_figures", paste0(name, "_legend.txt")))
 message("Figure legend: ", legend_txt)
 if (interactive()) print(fig)

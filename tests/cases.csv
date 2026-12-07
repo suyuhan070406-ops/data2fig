@@ -187,3 +187,11 @@ math_hopf,examples/math_hopf.R,,183,pass,
 byod_hopf_subcritical,tests/byod/hopf_subcritical.R,,183,pass,
 doc_byod_hopf_supercritical,tests/byod/hopf_supercritical_doc.R,,165,pass,
 byod_hopf_bad_show,tests/byod/hopf_bad_show.R,,,blocked,
+math_power,examples/math_power.R,,89,pass,
+doc_byod_power_prop,tests/byod/power_prop_doc.R,,133.5,pass,
+byod_power_paired,tests/byod/power_paired.R,,89,pass,
+byod_power_bad,tests/byod/power_bad.R,,,blocked,
+data_calibration,examples/data_calibration_r_or_sql.R,,89,pass,sql;r
+byod_calibration_overfit,tests/byod/calibration_overfit.R,tests/byod/calibration/test_overfit.csv,89,pass,sql;r
+doc_byod_calibration,tests/byod/calibration_doc.R,,133.5,pass,sql;r
+byod_calibration_percent,tests/byod/calibration_percent.R,tests/byod/calibration/test_percent.csv,,blocked,

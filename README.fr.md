@@ -16,7 +16,7 @@ les thèses.
 |---|---|---|
 | ![Nuage de points avec droites ajustées](gallery/scatter_regression.png) | ![Courbes de survie](gallery/survival.png) | ![Coloration de graphe](gallery/graph_colouring.png) |
 
-**[Menu des figures : 62 types de figures dans 59 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
+**[Menu des figures : 69 types de figures dans 66 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
 
 ## Ce que vous obtenez
 
@@ -105,7 +105,7 @@ linéaire à toute l'image ; ils ne modifient aucun pixel autrement.
 
 ## Mathématiques : équations différentielles et graphes
 
-Quatre modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
+Huit modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
 script ; il n'y a ni fichier de données ni mode SQL.
 
 | Modèle | Ce qu'il trace |
@@ -113,7 +113,12 @@ script ; il n'y a ni fichier de données ni mode SQL.
 | [Portrait de phase](examples/math_phase_portrait.R) | pour dx/dt = f(x, y), dy/dt = g(x, y) : flèches de direction, isoclines nulles, les points d'équilibre avec leur type (nœud, foyer, col, centre) d'après les valeurs propres de la jacobienne, trajectoires et séparatrices des cols. En option : courbes de niveau d'une fonction de Lyapunov V avec le signe de dV/dt, une trajectoire mise en évidence, des droites de référence, des trajectoires seulement vers l'avant dans le temps |
 | [Champ de pentes](examples/math_slope_field.R) | pour dy/dt = F(t, y) : le champ de pentes et les solutions issues de vos valeurs initiales ; pour une équation autonome, ses solutions d'équilibre et sa ligne de phase, chaque équilibre étant stable, instable ou semi-stable |
 | [Diagramme de bifurcation](examples/math_bifurcation.R) | pour dx/dt = F(x, μ) : les équilibres en fonction du paramètre, stables en trait plein et instables en tirets, les points de bifurcation trouvés et nommés (nœud-col, transcritique, fourche) et les plages du paramètre avec deux états stables (bistabilité, hystérésis) |
+| [Bifurcation de Hopf](examples/math_hopf.R) | pour dx/dt = f(x, y, μ), dy/dt = g(x, y, μ) : quand le système se met à osciller lorsque μ varie. L'équilibre en fonction de μ (stable en trait plein, instable en tirets), l'étendue du cycle limite stable, les points de Hopf avec leur fréquence et leur type (supercritique ou sous-critique), le plan de phase avec le cycle et l'évolution dans le temps |
+| [Modèle épidémique](examples/math_epidemic.R) | SIR ou SEIR : le schéma des compartiments avec leurs taux et la part de la population dans chaque compartiment au cours du temps ; R0, temps de doublement, pic, taille finale et seuil d'immunité collective. Un modèle déterministe, pas une prévision |
 | [Propriétés d'un graphe](examples/math_graph_properties.R) | pour un graphe donné par des arêtes u-v : un couplage maximum (et, s'il ne couvre pas un côté, l'ensemble qui viole la condition de Hall), un circuit ou une chaîne eulérienne numérotés dans l'ordre (ou les sommets de degré impair qui l'excluent), un cycle ou une chaîne hamiltonienne (ou une recherche exhaustive qui montre qu'il n'y en a pas), les deux côtés d'un graphe biparti (ou un plus court cycle impair), les sommets d'articulation et les ponts |
+| [Isomorphisme de graphes](examples/math_isomorphism.R) | pour deux graphes donnés par des arêtes u-v : s'ils sont le même graphe. Un isomorphisme trouvé par la recherche VF2, montré en redessinant un graphe sur la disposition de l'autre, ou l'invariant qui prouve qu'ils diffèrent |
+| [Complexe simplicial](examples/math_simplicial.R) | pour des triangles, des arêtes et des sommets donnés par leur nom : le complexe dessiné dans le plan, sa caractéristique d'Euler V − E + F et ses nombres de Betti (morceaux, trous, cavités) à partir des matrices de bord sur Z/2 |
+| [Courbe de puissance](examples/math_power.R) | pour planifier une étude : la puissance en fonction de l'effectif pour un test t (deux groupes ou appariés) ou deux proportions, une courbe par effet supposé, avec l'effectif nécessaire à chacun pour 80 % de puissance (loi t non centrale exacte) |
 
 Tout est calculé (méthode de Newton, méthode de Runge–Kutta d'ordre quatre, courbes de niveau zéro sur une grille,
 chemins augmentants, algorithmes de Hierholzer et de Tarjan, recherche par retour sur trace) et la légende indique

@@ -15,9 +15,11 @@ key <- function(p) paste(p, collapse = "-")
 V <- sort(unique(unlist(smp)), method = "radix")
 E <- unique(unlist(lapply(smp, function(p) if (length(p) >= 2) lapply(utils::combn(p, 2, simplify = FALSE), key) else NULL)))
 Fc <- unique(vapply(Filter(function(p) length(p) == 3, smp), key, ""))
-E <- sort(E, method = "radix"); Fc <- sort(Fc, method = "radix")
+if (is.null(E)) E <- character(); E <- sort(E, method = "radix"); Fc <- sort(Fc, method = "radix")
 nV <- length(V); nE <- length(E); nF <- length(Fc)
 if (nV > 60) stop("At most 60 vertices can be drawn legibly here; nothing was saved.")
+long <- V[text_width_mm(V, NATURE$small_pt) > 2 * 2.4 - 0.6]
+if (length(long)) stop("Vertex names too wide for their circles: ", paste(long, collapse = ", "), "; use shorter names; nothing was saved.")
 demo <- is.null(COMPLEX_OF) && identical(SIMPLICES, "a-b-g, b-g-h, b-c-h, c-h-i, c-d-i, d-i-j, d-e-j, e-j-k, e-f-k, f-k-l, f-a-l, a-g-l")
 if (is.null(COMPLEX_OF)) COMPLEX_OF <- if (demo) "a triangulated annulus (ring)" else "the complex"
 

@@ -9,7 +9,7 @@ cat src/kit.R src/dp_table_body.R                                   > examples/l
 for f in graph_algorithms topological_order graph_colouring timeline binary_search_tree hasse_diagram logic_circuit sorting_network max_flow stars_and_bars set_partitions slot_counting; do
   cat src/kit.R src/${f}_body.R > examples/logic_${f}.R
 done
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration; do
   cat src/${f}_header.R src/kit.R src/${f}_body.R > examples/data_${f}_r_or_sql.R
 done
 cat src/dose_response_header.R src/kit.R src/dose_response_body.R   > examples/data_dose_response_r_or_sql.R
@@ -24,6 +24,7 @@ cat src/epidemic_header.R src/kit.R src/epidemic_body.R > examples/math_epidemic
 cat src/isomorphism_header.R src/kit.R src/isomorphism_body.R > examples/math_isomorphism.R
 cat src/simplicial_header.R src/kit.R src/simplicial_body.R > examples/math_simplicial.R
 cat src/hopf_header.R src/kit.R src/hopf_body.R > examples/math_hopf.R
+cat src/power_header.R src/kit.R src/power_body.R > examples/math_power.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -153,6 +154,14 @@ done
 for f in hopf_subcritical hopf_supercritical_doc hopf_bad_show; do
   cat src/hopf_header.R tests/byod/src/${f}_settings.R src/kit.R src/hopf_body.R > tests/byod/${f}.R
 done
+# power curve: two proportions one-sided (document mode), a paired t-test at 90%; a negative d must stop
+for f in power_prop_doc power_paired power_bad; do
+  cat src/power_header.R tests/byod/src/${f}_settings.R src/kit.R src/power_body.R > tests/byod/${f}.R
+done
+# calibration: synthetic overfitted score (tests/byod/calibration), the demo in document mode; percentages must stop
+for f in calibration_overfit calibration_doc calibration_percent; do
+  cat src/calibration_header.R tests/byod/src/${f}_settings.R src/kit.R src/calibration_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -161,7 +170,7 @@ cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
 cat src/dose_response_header.R src/dose_response_body.R > skill/data2fig/references/templates/data_dose_response_r_or_sql.R
 cat src/survival_header.R src/survival_body.R > skill/data2fig/references/templates/bio_survival_r_or_sql.R
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration; do
   cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
 done
 cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R
@@ -172,6 +181,7 @@ cat src/epidemic_header.R src/epidemic_body.R > skill/data2fig/references/templa
 cat src/isomorphism_header.R src/isomorphism_body.R > skill/data2fig/references/templates/math_isomorphism.R
 cat src/simplicial_header.R src/simplicial_body.R > skill/data2fig/references/templates/math_simplicial.R
 cat src/hopf_header.R src/hopf_body.R > skill/data2fig/references/templates/math_hopf.R
+cat src/power_header.R src/power_body.R > skill/data2fig/references/templates/math_power.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do
