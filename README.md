@@ -169,7 +169,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
 - document-mode figures, checked against the document bounds.
 
-Latest run: [results/results.md](results/results.md), 292 of 292 checks pass.
+Latest run: [results/results.md](results/results.md), 332 of 332 checks pass.
 
 ## Data notice
 
@@ -182,7 +182,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 292 of 292 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 332 of 332 checks (R 4.5.2, Apple silicon).
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences
