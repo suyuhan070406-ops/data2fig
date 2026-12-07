@@ -18,6 +18,7 @@ cat src/kit.R src/showcase_demo_body.R > examples/showcase_demo.R
 # maths diagram with settings at the top (two equations, no data file, so no SQL mode)
 cat src/phase_portrait_header.R src/kit.R src/phase_portrait_body.R > examples/math_phase_portrait.R
 cat src/slope_field_header.R src/kit.R src/slope_field_body.R > examples/math_slope_field.R
+cat src/graph_properties_header.R src/kit.R src/graph_properties_body.R > examples/math_graph_properties.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -90,6 +91,13 @@ for f in slope_field_linear slope_field_semistable_doc slope_field_bad_start slo
          slope_field_gompertz slope_field_pole slope_field_constant; do
   cat src/slope_field_header.R tests/byod/src/${f}_settings.R src/kit.R src/slope_field_body.R > tests/byod/${f}.R
 done
+# graph-properties template on other graphs: Konigsberg, the house with a cross (document mode), the
+# Petersen and cube graphs, an odd cycle, cut vertices; a loop or an unknown TASK must stop
+for f in graph_properties_konigsberg graph_properties_euler_doc graph_properties_petersen_hamilton \
+         graph_properties_cube_hamilton graph_properties_cube_bipartite graph_properties_odd_cycle \
+         graph_properties_cut graph_properties_petersen_matching graph_properties_loop graph_properties_bad_task; do
+  cat src/graph_properties_header.R tests/byod/src/${f}_settings.R src/kit.R src/graph_properties_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -103,6 +111,7 @@ for f in scatter_regression time_course field_map loglog_powerlaw coefficient_pl
 done
 cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R
 cat src/slope_field_header.R src/slope_field_body.R > skill/data2fig/references/templates/math_slope_field.R
+cat src/graph_properties_header.R src/graph_properties_body.R > skill/data2fig/references/templates/math_graph_properties.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do

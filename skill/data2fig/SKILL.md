@@ -111,7 +111,10 @@ Assemble it in this order, exactly:
    a highlighted trajectory, reference lines and forward-only trajectories for an initial value problem;
    `math_slope_field.R` for one equation dy/dt = F(t, y): slope field, solutions from initial values, and for an
    autonomous equation its equilibrium solutions and phase line; the user sets the equations and ranges, there
-   is no data file and no SQL mode), and data figures in R/SQL
+   is no data file and no SQL mode), graph theory (`math_graph_properties.R`: the user gives the edges as u-v
+   pairs and a TASK, "matching", "euler", "hamilton", "bipartite" or "cut"; it decides the property, highlights
+   the edges and vertices that show it and states the reason, e.g. the set breaking Hall's condition or the
+   odd-degree vertices), and data figures in R/SQL
    mode (dose–response with points, two-panel survival, scatter with fits, time course,
    up to four curves with bands overlaid in one panel, 2D field map, log–log power law, regression coefficients).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the
