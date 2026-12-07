@@ -171,3 +171,7 @@ math_epidemic,examples/math_epidemic.R,,89,pass,
 doc_byod_epidemic_sir,tests/byod/epidemic_sir_doc.R,,133.5,pass,
 byod_epidemic_immune,tests/byod/epidemic_immune.R,,89,pass,
 byod_epidemic_bad_model,tests/byod/epidemic_bad_model.R,,,blocked,
+data_pk,examples/data_pk_r_or_sql.R,,183,pass,sql;r
+byod_pk_oral,tests/byod/pk_oral.R,tests/byod/pk/test_oral.csv,183,pass,sql;r
+doc_byod_pk,tests/byod/pk_doc.R,,165,pass,sql;r
+byod_pk_bad_cols,tests/byod/pk_bad_cols.R,tests/byod/pk/test_oral.csv,,blocked,

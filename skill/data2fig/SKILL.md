@@ -111,6 +111,8 @@ Assemble it in this order, exactly:
    a highlighted trajectory, reference lines and forward-only trajectories for an initial value problem;
    `math_bifurcation.R` for dx/dt = F(x, mu): equilibria against a parameter, stability, bifurcation points
    and bistable ranges;
+   `math_epidemic.R` for an SIR or SEIR epidemic model (diagram and curves, R0, peak, final size; a model, not a
+   forecast);
    `math_slope_field.R` for one equation dy/dt = F(t, y): slope field, solutions from initial values, and for an
    autonomous equation its equilibrium solutions and phase line; the user sets the equations and ranges, there
    is no data file and no SQL mode), graph theory (`math_graph_properties.R`: the user gives the edges as u-v
@@ -124,6 +126,8 @@ Assemble it in this order, exactly:
    persistent homology of a point cloud: barcode and persistence diagram, `data_tda_persistence_r_or_sql.R`;
    a network from an edge list: modules, degree distribution and hubs, `data_network_r_or_sql.R`;
    the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`;
+   pharmacokinetics after one oral dose (compartment diagram, concentration-time curves, AUC, Cmax, Tmax,
+   half-life), `data_pk_r_or_sql.R`;
    a spatial point pattern with Voronoi cells, Ripley's L and cross-type L, `data_spatial_r_or_sql.R`: for two
    types use CROSS_NULL "shift" to ask whether they are placed independently, "labels" only when the question is
    whether labels were assigned at random to fixed positions). The network, persistence, Mapper and spatial
