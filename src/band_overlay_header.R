@@ -26,3 +26,7 @@ SERIES_NOUN  <- NULL  # the curves, plural, for the legend, e.g. "force componen
 IDS_NOUN     <- NULL  # the individuals, plural, e.g. "riders"
 Y_FROM_ZERO  <- NULL  # TRUE: y axis starts at 0 (amounts such as weights); FALSE: fitted to the
                       # data; NULL: TRUE when every value is positive and close to 0
+SHADE_X      <- NULL  # an x range shaded pale grey behind the curves, to point at the part the
+                      # message is about, e.g. c(180, 360) for the upstroke; NULL = no shading
+SHADE_LABEL  <- NULL  # the shaded range's name, written above the panel, e.g. "Upstroke";
+                      # NULL = no name (the legend still gives the range)

@@ -2,7 +2,7 @@
 ## To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below.
 ## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1575.
+## The figure itself (data step, drawing, legend) starts at line 1579.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -31,6 +31,10 @@ SERIES_NOUN  <- NULL  # the curves, plural, for the legend, e.g. "force componen
 IDS_NOUN     <- NULL  # the individuals, plural, e.g. "riders"
 Y_FROM_ZERO  <- NULL  # TRUE: y axis starts at 0 (amounts such as weights); FALSE: fitted to the
                       # data; NULL: TRUE when every value is positive and close to 0
+SHADE_X      <- NULL  # an x range shaded pale grey behind the curves, to point at the part the
+                      # message is about, e.g. c(180, 360) for the upstroke; NULL = no shading
+SHADE_LABEL  <- NULL  # the shaded range's name, written above the panel, e.g. "Upstroke";
+                      # NULL = no name (the legend still gives the range)
 ## =========================================================================
 ##  Nature figure kit for R  (v0.2, 2026-11-07)
 ##  The kit: rules, palette, theme, mm canvas, helpers and the two blocking checks.
@@ -1575,8 +1579,9 @@ save_nature <- function(plot, name, width_mm, height_mm,
 ## =========================================================================
 ##  5. The figure: up to four curves overlaid in one panel, each the mean at every
 ##     x with a translucent band (95 % CI, s.d. or s.e.m.), named at its right end
-##     (no key). A one-way ANOVA at one x is given only when the curves are
-##     independent groups of individuals.
+##     (no key); optionally one x range shaded and named (SHADE_X, SHADE_LABEL).
+##     A one-way ANOVA at one x is given only when the curves are independent
+##     groups of individuals.
 ##     Demo message: chicks on diet 3 grow fastest (four diets overlaid).
 ##                                                         (89 x 60 mm)
 ## =========================================================================
@@ -1736,6 +1741,18 @@ ax_y <- nice_axis(yv, include_zero = from_zero)
 if (max(ax_y$breaks) < max(yv) || min(ax_y$breaks) > min(yv))       # axis must end at a labelled tick
   ax_y <- nice_axis(yv, include_zero = from_zero, max_over = 0.2)
 cross0 <- min(ax_y$limits) < 0 && max(ax_y$limits) > 0               # thin zero line when values cross 0
+# Shaded x range: two numbers, smaller first, overlapping the data; drawn clipped to the axis
+shade <- NULL
+if (!is.null(SHADE_X)) {
+  if (!is.numeric(SHADE_X) || length(SHADE_X) != 2 || any(!is.finite(SHADE_X)) || SHADE_X[1] >= SHADE_X[2])
+    stop("SHADE_X must be two numbers, smaller first, e.g. SHADE_X <- c(180, 360); nothing was saved.")
+  xr <- range(pts$x)
+  if (SHADE_X[2] <= xr[1] || SHADE_X[1] >= xr[2])
+    stop("SHADE_X (", SHADE_X[1], " to ", SHADE_X[2], ") lies outside the data (", X_COL, " from ", xr[1],
+         " to ", xr[2], "); set a range inside it; nothing was saved.")
+  shade <- SHADE_X
+}
+has_shade_lab <- !is.null(shade) && !is.null(SHADE_LABEL) && nzchar(SHADE_LABEL)
 W <- 89; H <- 60
 cols <- setNames(unname(nature_pal[c("blue", "orange", "green", "purple")][seq_len(k)]), groups)
 col_word <- setNames(c("blue", "orange", "green", "purple")[seq_len(k)], groups)
@@ -1753,6 +1770,12 @@ make_fig <- function(ax_x, labs_df = NULL) {
   last_w <- text_width_mm(xlab_txt[length(xlab_txt)], NATURE$small_pt)
   right <- if (k > 1) max(lab_w) + 2.6 else max(1.5, last_w / 2 + 1)
   ggplot() +
+    (if (!is.null(shade)) annotate("rect", xmin = max(shade[1], ax_x$limits[1]), xmax = min(shade[2], ax_x$limits[2]),
+                                   ymin = ax_y$limits[1], ymax = ax_y$limits[2], fill = nature_pal[["grey_pale"]],
+                                   colour = NA)) +
+    (if (has_shade_lab) annotate("text", x = mean(c(max(shade[1], ax_x$limits[1]), min(shade[2], ax_x$limits[2]))),
+                                 y = ax_y$limits[2], label = SHADE_LABEL, vjust = -0.35, size = pt_text(lab_pt),
+                                 family = FONT, colour = nature_pal[["grey_dark"]])) +   # above the panel, off the data
     (if (cross0) geom_hline(yintercept = 0, colour = nature_pal[["grey_light"]], linewidth = pt_line(0.25))) +
     geom_ribbon(data = band, aes(x, ymin = lwr, ymax = upr, fill = grp), alpha = 0.2, colour = NA) +
     geom_line(data = summ, aes(x, mean, colour = grp), linewidth = pt_line(0.75)) +
@@ -1769,7 +1792,7 @@ make_fig <- function(ax_x, labs_df = NULL) {
     coord_cartesian(clip = "off") +
     labs(x = X_LABEL, y = Y_LABEL) +
     theme_nature() +
-    theme(plot.margin = margin(1.5, right, 1, 1, "mm"))
+    theme(plot.margin = margin(1.5 + if (has_shade_lab) lab_h + 0.6 else 0, right, 1, 1, "mm"))
 }
 for (max_int in 6:2) {
   ax_x <- x_axis(pts$x, max_int)
@@ -1863,6 +1886,8 @@ legend_txt <- paste0("Fig. | ", title, ". ",
                  else " Where there are fewer measurements, the mean is over those there.") else "",
   if (any(summ$n == 1)) " No band is drawn where only one was measured." else "",
   if (cross0) " The grey line marks 0." else "",
+  if (!is.null(shade)) paste0(" Grey shading: ", if (has_shade_lab) paste0(low1(SHADE_LABEL), " (") else "",
+                              X_NOUN, " ", num(shade[1]), " to ", num(shade[2]), if (has_shade_lab) ")" else "", ".") else "",
   test_txt, " ", miss_txt, " ",
   if (demo) "Data: R dataset ChickWeight (Crowder and Hand, Analysis of Repeated Measures; 1990)."
   else paste0("Data: ", basename(DATA_FILE), "."))

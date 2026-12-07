@@ -67,8 +67,8 @@ for f in microscopy_plate_bin3 microscopy_plate_bin3_doc microscopy_plate_bin_fr
   cat src/byod_microscopy_plate_header.R tests/byod/src/${f}_settings.R src/kit.R src/byod_microscopy_plate_body.R > tests/byod/${f}.R
 done
 # overlaid-bands data template on its synthetic fixture (tests/byod/band_overlay/, "not data"):
-# Nature and document mode, and five curves (must stop)
-for f in band_overlay_force band_overlay_force_doc band_overlay_five; do
+# Nature and document mode, and five curves or a shaded range outside the data (must stop)
+for f in band_overlay_force band_overlay_force_doc band_overlay_five band_overlay_shade_outside; do
   cat src/band_overlay_header.R tests/byod/src/${f}_settings.R src/kit.R src/band_overlay_body.R > tests/byod/${f}.R
 done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"

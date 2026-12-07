@@ -99,5 +99,6 @@ byod_microscopy_plate_bin_frac,tests/byod/microscopy_plate_bin_frac.R,tests/byod
 byod_band_overlay_force,tests/byod/band_overlay_force.R,tests/byod/band_overlay/test_pedal_force.csv,89,pass,sql;r
 doc_byod_band_overlay_force,tests/byod/band_overlay_force_doc.R,tests/byod/band_overlay/test_pedal_force.csv,133.5,pass,sql;r
 byod_band_overlay_five,tests/byod/band_overlay_five.R,tests/byod/band_overlay/test_five_curves.csv,,blocked,
+byod_band_overlay_shade_outside,tests/byod/band_overlay_shade_outside.R,tests/byod/band_overlay/test_pedal_force.csv,,blocked,
 broken_no_arial,tests/broken/no_arial.R,,89,blocked,
 broken_no_arial_check_only,tests/broken/no_arial_check_only.R,,89,blocked,

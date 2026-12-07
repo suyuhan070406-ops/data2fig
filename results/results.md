@@ -1,21 +1,21 @@
-# Test results (2026-12-06 17:33, R 4.5.2)
+# Test results (2026-12-06 18:07, R 4.5.2)
 
 
-192 of 192 checks pass.
+193 of 193 checks pass.
 
 | id | mode | expect | verdict | exit | seconds | non_ascii | width_mm | height_mm | sizes_pt | S2_size | S3_family | S4_embedded_truetype | S5_text_5_7pt | S6_no_overlap |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| logic_recursion_tree | - | pass | PASS |  0 | 1.8 |  0 |  89.0 |  50.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| logic_recursion_tree | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  50.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_dose_response | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_dose_response | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_dose_response | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_dose_response | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | bio_survival | sql | pass | PASS |  0 | 2.3 |  0 |  89.0 |  69.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| bio_survival | r | pass | PASS |  0 | 2.2 |  0 |  89.0 |  69.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| bio_survival | r | pass | PASS |  0 | 2.1 |  0 |  89.0 |  69.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | bio_survival | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| broken_tiny_text | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
-| broken_wrong_width | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
+| broken_tiny_text | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
+| broken_wrong_width | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_overlap | - | blocked | PASS (blocked) |  1 | 1.5 |  0 |  |  |  |  |  |  |  |  |
-| broken_cut_off_title | - | blocked | PASS (blocked) |  1 | 1.6 |  0 |  |  |  |  |  |  |  |  |
+| broken_cut_off_title | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | broken_off_page | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_superscript | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_symbol_font | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
@@ -23,10 +23,10 @@
 | broken_richtext_tiny | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
 | broken_clipped_label | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | broken_dropped_data | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
-| logic_state_machine | - | pass | PASS |  0 | 1.8 |  0 |  89.0 |  24.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| logic_dp_table | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  73.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_scatter_regression | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_scatter_regression | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| logic_state_machine | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  24.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| logic_dp_table | - | pass | PASS |  0 | 1.6 |  0 |  89.0 |  73.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_scatter_regression | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_scatter_regression | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_scatter_regression | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_time_course | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_time_course | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -38,7 +38,7 @@
 | data_loglog_powerlaw | r | pass | PASS |  0 | 2.2 |  0 |  89.0 |  70.0 | 5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_loglog_powerlaw | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_coefficient_plot | sql | pass | PASS |  0 | 1.7 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_coefficient_plot | r | pass | PASS |  0 | 1.7 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_coefficient_plot | r | pass | PASS |  0 | 1.6 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_coefficient_plot | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | logic_graph_algorithms | - | pass | PASS |  0 | 2.4 |  0 | 183.0 |  50.0 | 5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | logic_topological_order | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  26.0 | 5.5/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -47,22 +47,22 @@
 | data_box_points | r | pass | PASS |  0 | 1.7 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_box_points | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_histogram_density | sql | pass | PASS |  0 | 1.7 |  0 |  89.0 |  55.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_histogram_density | r | pass | PASS |  0 | 1.5 |  0 |  89.0 |  55.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_histogram_density | r | pass | PASS |  0 | 1.6 |  0 |  89.0 |  55.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_histogram_density | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_forest_plot | sql | pass | PASS |  0 | 2.3 |  0 |  89.0 |  63.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_forest_plot | r | pass | PASS |  0 | 2.2 |  0 |  89.0 |  63.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_forest_plot | sql | pass | PASS |  0 | 2.4 |  0 |  89.0 |  63.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_forest_plot | r | pass | PASS |  0 | 2.3 |  0 |  89.0 |  63.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_forest_plot | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_ml_evaluation | sql | pass | PASS |  0 | 2.3 |  0 | 183.0 |  62.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_ml_evaluation | sql | pass | PASS |  0 | 2.5 |  0 | 183.0 |  62.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_ml_evaluation | r | pass | PASS |  0 | 2.3 |  0 | 183.0 |  62.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_ml_evaluation | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_pca_scores | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  73.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_pca_scores | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  73.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_pca_scores | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  73.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_pca_scores | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_dose_response_4pl | sql | pass | PASS |  0 | 1.8 |  0 |  89.0 |  65.0 | 5/5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_dose_response_4pl | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  65.0 | 5/5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_dose_response_4pl | r | pass | PASS |  0 | 1.7 |  0 |  89.0 |  65.0 | 5/5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_dose_response_4pl | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_paired_slopes | sql | pass | PASS |  0 | 1.7 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_paired_slopes | r | pass | PASS |  0 | 1.6 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_paired_slopes | r | pass | PASS |  0 | 1.7 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_paired_slopes | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_grouped_bars | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_grouped_bars | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -70,11 +70,11 @@
 | data_timeseries_band | sql | pass | PASS |  0 | 2.1 |  0 |  89.0 |  55.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_timeseries_band | r | pass | PASS |  0 | 2.0 |  0 |  89.0 |  55.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_timeseries_band | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_band_overlay | sql | pass | PASS |  0 | 1.8 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_band_overlay | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_band_overlay | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_band_overlay | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_band_overlay | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_clustered_heatmap | sql | pass | PASS |  0 | 2.4 |  0 |  89.0 | 142.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_clustered_heatmap | r | pass | PASS |  0 | 2.3 |  0 |  89.0 | 142.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_clustered_heatmap | sql | pass | PASS |  0 | 2.5 |  0 |  89.0 | 142.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_clustered_heatmap | r | pass | PASS |  0 | 2.4 |  0 |  89.0 | 142.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_clustered_heatmap | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_benchmark_dots | sql | pass | PASS |  0 | 2.1 |  0 |  89.0 |  65.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_benchmark_dots | r | pass | PASS |  0 | 2.1 |  0 |  89.0 |  65.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -83,23 +83,23 @@
 | broken_gridlines | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_no_axis_line | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_rainbow | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
-| broken_red_green | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
+| broken_red_green | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_coloured_text | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | broken_redgreen_gradient | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
-| broken_rich_text_colour | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
-| broken_zero_ticks | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
+| broken_rich_text_colour | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
+| broken_zero_ticks | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
 | broken_flip_no_value_axis | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | edge_tricky_layouts | - | pass | PASS |  0 | 2.2 |  0 | 183.0 |  55.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| broken_orange_green | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
+| broken_orange_green | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
 | broken_title_letters | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
-| edge_tricky_real | - | pass | PASS |  0 | 2.0 |  0 | 183.0 |  55.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| edge_tricky_real | - | pass | PASS |  0 | 2.1 |  0 | 183.0 |  55.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | broken_text_on_line | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | edge_text_masks | - | pass | PASS |  0 | 2.1 |  0 | 183.0 |  55.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | broken_errorbar_through_text | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | broken_hyphen_minus | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | edge_marks_pass | - | pass | PASS |  0 | 2.1 |  0 | 183.0 |  55.0 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | logic_timeline | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  39.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_binned_scatter | sql | pass | PASS |  0 | 2.2 |  0 |  89.0 |  75.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_binned_scatter | sql | pass | PASS |  0 | 2.1 |  0 |  89.0 |  75.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_binned_scatter | r | pass | PASS |  0 | 2.0 |  0 |  89.0 |  75.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_binned_scatter | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_clausius_clapeyron | sql | pass | PASS |  0 | 2.3 |  0 |  89.0 | 100.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -112,19 +112,19 @@
 | data_learning_curves | r | pass | PASS |  0 | 3.2 |  0 |  89.0 |  62.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_learning_curves | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_michaelis_menten | sql | pass | PASS |  0 | 2.6 |  0 |  89.0 | 100.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_michaelis_menten | r | pass | PASS |  0 | 2.6 |  0 |  89.0 | 100.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_michaelis_menten | r | pass | PASS |  0 | 2.5 |  0 |  89.0 | 100.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_michaelis_menten | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_stacked_spectra | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  90.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_stacked_spectra | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  90.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_stacked_spectra | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_xy_errorbars | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_xy_errorbars | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_xy_errorbars | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_xy_errorbars | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_superplot | sql | pass | PASS |  0 | 1.9 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_superplot | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_superplot | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_superplot | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  72.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_superplot | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_volcano | sql | pass | PASS |  0 | 2.4 |  0 |  89.0 |  72.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_volcano | r | pass | PASS |  0 | 2.9 |  0 |  89.0 |  72.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_volcano | sql | pass | PASS |  0 | 2.5 |  0 |  89.0 |  72.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_volcano | r | pass | PASS |  0 | 2.6 |  0 |  89.0 |  72.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_volcano | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_phylo_tree | sql | pass | PASS |  0 | 1.8 |  0 |  89.0 |  79.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_phylo_tree | r | pass | PASS |  0 | 1.7 |  0 |  89.0 |  79.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -132,17 +132,17 @@
 | data_tsne_embedding | sql | pass | PASS |  0 | 3.2 |  0 | 183.0 |  55.3 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_tsne_embedding | r | pass | PASS |  0 | 3.0 |  0 | 183.0 |  55.3 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_tsne_embedding | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_marker_dotplot | sql | pass | PASS |  0 | 2.6 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_marker_dotplot | sql | pass | PASS |  0 | 2.7 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_marker_dotplot | r | pass | PASS |  0 | 2.8 |  0 |  89.0 |  50.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_marker_dotplot | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_qpcr_ddct | sql | pass | PASS |  0 | 2.7 |  0 |  89.0 |  75.0 | 5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_qpcr_ddct | sql | pass | PASS |  0 | 2.5 |  0 |  89.0 |  75.0 | 5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_qpcr_ddct | r | pass | PASS |  0 | 2.3 |  0 |  89.0 |  75.0 | 5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_qpcr_ddct | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_event_study | sql | pass | PASS |  0 | 2.2 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_event_study | r | pass | PASS |  0 | 2.0 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_event_study | r | pass | PASS |  0 | 2.1 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_event_study | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| data_anomaly_map | sql | pass | PASS |  0 | 3.0 |  0 | 183.0 |  77.0 | 6 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| data_anomaly_map | r | pass | PASS |  0 | 2.6 |  0 | 183.0 |  77.0 | 6 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_anomaly_map | sql | pass | PASS |  0 | 2.7 |  0 | 183.0 |  77.0 | 6 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| data_anomaly_map | r | pass | PASS |  0 | 2.5 |  0 | 183.0 |  77.0 | 6 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_anomaly_map | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | data_manhattan_qq | sql | pass | PASS |  0 | 4.0 |  0 | 183.0 |  70.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | data_manhattan_qq | r | pass | PASS |  0 | 3.9 |  0 | 183.0 |  70.0 | 5/5.5/6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
@@ -165,35 +165,36 @@
 | byod_microscopy_plate | r | pass | PASS |  0 | 2.4 |  0 |  89.0 |  77.6 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_microscopy_plate | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | byod_enrichment_noinput | - | needs_input | PASS (stops, asks for files) |  1 | 0.9 |  0 |  |  |  |  |  |  |  |  |
-| byod_enrichment | sql | pass | PASS |  0 | 2.4 |  0 |  89.0 | 115.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| byod_enrichment | sql | pass | PASS |  0 | 2.3 |  0 |  89.0 | 115.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_enrichment | r | pass | PASS |  0 | 2.2 |  0 |  89.0 | 115.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_enrichment | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | byod_xrd_noinput | - | needs_input | PASS (stops, asks for files) |  1 | 0.9 |  0 |  |  |  |  |  |  |  |  |
 | byod_xrd | sql | pass | PASS |  0 | 2.4 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_xrd | r | pass | PASS |  0 | 2.3 |  0 |  89.0 |  70.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_xrd | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| doc_diagram | - | pass | PASS |  0 | 2.1 |  0 | 156.0 |  63.0 | 9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| doc_diagram | - | pass | PASS |  0 | 2.0 |  0 | 156.0 |  63.0 | 9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | doc_plot | sql | pass | PASS |  0 | 2.3 |  0 | 165.0 |  78.0 | 8/9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | doc_plot | r | pass | PASS |  0 | 2.3 |  0 | 165.0 |  78.0 | 8/9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | doc_plot | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| doc_tiny_text | - | blocked | PASS (blocked) |  1 | 1.3 |  0 |  |  |  |  |  |  |  |  |
+| doc_tiny_text | - | blocked | PASS (blocked) |  1 | 1.2 |  0 |  |  |  |  |  |  |  |  |
 | doc_too_wide | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
 | logic_stars_and_bars | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  29.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | logic_set_partitions | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  36.0 | 5.5/6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | logic_slot_counting | - | pass | PASS |  0 | 1.7 |  0 |  89.0 |  43.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_microscopy_plate_bin3 | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  77.6 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| byod_microscopy_plate_bin3 | r | pass | PASS |  0 | 2.0 |  0 |  89.0 |  77.6 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| byod_microscopy_plate_bin3 | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  77.6 | 6/7/8 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_microscopy_plate_bin3 | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | doc_byod_microscopy_plate_bin3 | sql | pass | PASS |  0 | 2.2 |  0 | 133.5 | 116.4 | 9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| doc_byod_microscopy_plate_bin3 | r | pass | PASS |  0 | 2.2 |  0 | 133.5 | 116.4 | 9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| doc_byod_microscopy_plate_bin3 | r | pass | PASS |  0 | 2.1 |  0 | 133.5 | 116.4 | 9/10/11 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | doc_byod_microscopy_plate_bin3 | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | byod_microscopy_plate_bin_frac | - | blocked | PASS (blocked) |  1 | 0.9 |  0 |  |  |  |  |  |  |  |  |
 | byod_band_overlay_force | sql | pass | PASS |  0 | 2.0 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| byod_band_overlay_force | r | pass | PASS |  0 | 1.8 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| byod_band_overlay_force | r | pass | PASS |  0 | 1.9 |  0 |  89.0 |  60.0 | 6/7 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | byod_band_overlay_force | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
-| doc_byod_band_overlay_force | sql | pass | PASS |  0 | 2.2 |  0 | 133.5 |  90.0 | 9/10 | TRUE | TRUE | TRUE | TRUE | TRUE |
-| doc_byod_band_overlay_force | r | pass | PASS |  0 | 2.1 |  0 | 133.5 |  90.0 | 9/10 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| doc_byod_band_overlay_force | sql | pass | PASS |  0 | 2.3 |  0 | 133.5 |  90.0 | 9/10 | TRUE | TRUE | TRUE | TRUE | TRUE |
+| doc_byod_band_overlay_force | r | pass | PASS |  0 | 2.2 |  0 | 133.5 |  90.0 | 9/10 | TRUE | TRUE | TRUE | TRUE | TRUE |
 | doc_byod_band_overlay_force | sql = r | identical | PASS |  |  |  |  |  |  |  |  |  |  |  |
 | byod_band_overlay_five | - | blocked | PASS (blocked) |  1 | 0.9 |  0 |  |  |  |  |  |  |  |  |
+| byod_band_overlay_shade_outside | - | blocked | PASS (blocked) |  1 | 0.9 |  0 |  |  |  |  |  |  |  |  |
 | broken_no_arial | - | blocked | PASS (blocked) |  1 | 0.6 |  0 |  |  |  |  |  |  |  |  |
 | broken_no_arial_check_only | - | blocked | PASS (blocked) |  1 | 1.4 |  0 |  |  |  |  |  |  |  |  |
