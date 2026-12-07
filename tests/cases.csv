@@ -167,3 +167,7 @@ byod_mapper_two_clouds,tests/byod/mapper_two_clouds.R,tests/byod/mapper/test_two
 byod_spatial_precise,tests/byod/spatial_precise.R,tests/byod/spatial/test_precise.csv,183,pass,sql;r
 byod_spatial_line,tests/byod/spatial_line.R,tests/byod/spatial/test_line.csv,,blocked,
 byod_bifurcation_none_mu_x3,tests/byod/bifurcation_none_mu_x3.R,,89,pass,
+math_epidemic,examples/math_epidemic.R,,89,pass,
+doc_byod_epidemic_sir,tests/byod/epidemic_sir_doc.R,,133.5,pass,
+byod_epidemic_immune,tests/byod/epidemic_immune.R,,89,pass,
+byod_epidemic_bad_model,tests/byod/epidemic_bad_model.R,,,blocked,
