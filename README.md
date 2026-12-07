@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 58 figure types in 55 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 62 figure types in 59 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -94,26 +94,33 @@ they make no other pixel edits.
 
 ## Mathematics: differential equations and graphs
 
-Three templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
+Four templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
 data file and no SQL mode.
 
 | Template | What it draws |
 |---|---|
 | [Phase portrait](examples/math_phase_portrait.R) | for dx/dt = f(x, y), dy/dt = g(x, y): direction arrows, nullclines, the equilibria with their type (node, spiral, saddle, centre) from the Jacobian's eigenvalues, trajectories and the separatrices of saddles. Optional: level curves of a Lyapunov function V with the sign of dV/dt, a highlighted trajectory, reference lines, trajectories only forwards in time |
 | [Slope field](examples/math_slope_field.R) | for dy/dt = F(t, y): the slope field and the solutions from your initial values; for an autonomous equation, its equilibrium solutions and phase line, each equilibrium stable, unstable or semi-stable |
+| [Bifurcation diagram](examples/math_bifurcation.R) | for dx/dt = F(x, μ): the equilibria against the parameter, stable solid and unstable dashed, the bifurcation points found and named (saddle-node, transcritical, pitchfork), and the parameter ranges with two stable states (bistability, hysteresis) |
 | [Graph properties](examples/math_graph_properties.R) | for a graph given as u-v edges: a maximum matching (and, when it fails, the set that breaks Hall's condition), an Euler circuit or trail numbered in order (or the odd-degree vertices that rule it out), a Hamiltonian cycle or path (or an exhaustive search showing none), the two sides of a bipartite graph (or a shortest odd cycle), cut vertices and bridges |
 
 Everything is computed (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid, augmenting
 paths, Hierholzer's and Tarjan's algorithms, backtracking search), and the legend says how and why the result holds.
 A grid check of dV/dt supports a Lyapunov argument; it does not replace the proof.
 
-## Topological data analysis
+## Networks, topology and space
 
-[`examples/data_tda_persistence_r_or_sql.R`](examples/data_tda_persistence_r_or_sql.R) shows whether many
-measurements per sample (cells in gene-expression space, protein conformations, patients) form loops, clusters or
-voids: the points, the persistence barcode and the persistence diagram of the Vietoris–Rips filtration, computed with
-Ripser (R package ripserr), in R or SQL mode. The legend reports the most persistent features; it makes no test of
-significance.
+Four data templates (R or SQL mode) for questions about structure rather than differences between groups:
+
+| Template | What it shows |
+|---|---|
+| [Network](examples/data_network_r_or_sql.R) | from an edge list: the modules, the degree distribution and the hubs (demo: the yeast protein interaction network) |
+| [Persistent homology](examples/data_tda_persistence_r_or_sql.R) | whether many measurements per sample (cells, conformations, patients) form loops, clusters or voids: the points, the persistence barcode and the persistence diagram, computed with Ripser |
+| [Mapper graph](examples/data_mapper_r_or_sql.R) | the overall shape of a point cloud: whether a trajectory branches, loops back or splits into separate groups |
+| [Spatial point pattern](examples/data_spatial_r_or_sql.R) | positions of cells in a field: Voronoi cells, Ripley's L against complete spatial randomness, and whether two types are placed independently (demo: on and off amacrine cells in a rabbit retina) |
+
+The legends say what was computed and how. Persistence and Mapper describe shape and make no test of
+significance; the spatial template gives Monte Carlo tests.
 
 ## How each script checks itself
 
@@ -157,7 +164,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
 - document-mode figures, checked against the document bounds.
 
-Latest run: [results/results.md](results/results.md), 242 of 242 checks pass.
+Latest run: [results/results.md](results/results.md), 292 of 292 checks pass.
 
 ## Data notice
 
@@ -170,7 +177,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 242 of 242 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 292 of 292 checks (R 4.5.2, Apple silicon).
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences

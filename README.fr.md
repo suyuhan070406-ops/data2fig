@@ -16,7 +16,7 @@ les thèses.
 |---|---|---|
 | ![Nuage de points avec droites ajustées](gallery/scatter_regression.png) | ![Courbes de survie](gallery/survival.png) | ![Coloration de graphe](gallery/graph_colouring.png) |
 
-**[Menu des figures : 58 types de figures dans 55 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
+**[Menu des figures : 62 types de figures dans 59 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
 
 ## Ce que vous obtenez
 
@@ -105,13 +105,14 @@ linéaire à toute l'image ; ils ne modifient aucun pixel autrement.
 
 ## Mathématiques : équations différentielles et graphes
 
-Trois modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
+Quatre modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
 script ; il n'y a ni fichier de données ni mode SQL.
 
 | Modèle | Ce qu'il trace |
 |---|---|
 | [Portrait de phase](examples/math_phase_portrait.R) | pour dx/dt = f(x, y), dy/dt = g(x, y) : flèches de direction, isoclines nulles, les points d'équilibre avec leur type (nœud, foyer, col, centre) d'après les valeurs propres de la jacobienne, trajectoires et séparatrices des cols. En option : courbes de niveau d'une fonction de Lyapunov V avec le signe de dV/dt, une trajectoire mise en évidence, des droites de référence, des trajectoires seulement vers l'avant dans le temps |
 | [Champ de pentes](examples/math_slope_field.R) | pour dy/dt = F(t, y) : le champ de pentes et les solutions issues de vos valeurs initiales ; pour une équation autonome, ses solutions d'équilibre et sa ligne de phase, chaque équilibre étant stable, instable ou semi-stable |
+| [Diagramme de bifurcation](examples/math_bifurcation.R) | pour dx/dt = F(x, μ) : les équilibres en fonction du paramètre, stables en trait plein et instables en tirets, les points de bifurcation trouvés et nommés (nœud-col, transcritique, fourche) et les plages du paramètre avec deux états stables (bistabilité, hystérésis) |
 | [Propriétés d'un graphe](examples/math_graph_properties.R) | pour un graphe donné par des arêtes u-v : un couplage maximum (et, s'il ne couvre pas un côté, l'ensemble qui viole la condition de Hall), un circuit ou une chaîne eulérienne numérotés dans l'ordre (ou les sommets de degré impair qui l'excluent), un cycle ou une chaîne hamiltonienne (ou une recherche exhaustive qui montre qu'il n'y en a pas), les deux côtés d'un graphe biparti (ou un plus court cycle impair), les sommets d'articulation et les ponts |
 
 Tout est calculé (méthode de Newton, méthode de Runge–Kutta d'ordre quatre, courbes de niveau zéro sur une grille,
@@ -119,13 +120,19 @@ chemins augmentants, algorithmes de Hierholzer et de Tarjan, recherche par retou
 comment et pourquoi le résultat est vrai. Vérifier dV/dt sur une grille appuie un argument de Lyapunov, mais ne
 remplace pas la démonstration.
 
-## Analyse topologique des données
+## Réseaux, topologie et espace
 
-[`examples/data_tda_persistence_r_or_sql.R`](examples/data_tda_persistence_r_or_sql.R) montre si de nombreuses
-mesures par échantillon (cellules dans l'espace d'expression des gènes, conformations de protéines, patients) forment
-des boucles, des groupes ou des cavités : les points, le code-barres de persistance et le diagramme de persistance de
-la filtration de Vietoris–Rips, calculés avec Ripser (paquet R ripserr), en mode R ou SQL. La légende donne les
-caractéristiques les plus persistantes ; elle ne fait aucun test de significativité.
+Quatre modèles de données (mode R ou SQL) pour des questions de structure plutôt que de différences entre groupes :
+
+| Modèle | Ce qu'il montre |
+|---|---|
+| [Réseau](examples/data_network_r_or_sql.R) | à partir d'une liste d'arêtes : les modules, la distribution des degrés et les nœuds les plus connectés (exemple : le réseau d'interactions protéiques de la levure) |
+| [Homologie persistante](examples/data_tda_persistence_r_or_sql.R) | si de nombreuses mesures par échantillon (cellules, conformations, patients) forment des boucles, des groupes ou des cavités : les points, le code-barres de persistance et le diagramme de persistance, calculés avec Ripser |
+| [Graphe de Mapper](examples/data_mapper_r_or_sql.R) | la forme globale d'un nuage de points : une trajectoire se ramifie-t-elle, forme-t-elle une boucle ou se sépare-t-elle en groupes ? |
+| [Semis de points spatial](examples/data_spatial_r_or_sql.R) | positions de cellules dans un champ : cellules de Voronoï, fonction L de Ripley face au hasard spatial complet, et indépendance de deux types (exemple : cellules amacrines on et off d'une rétine de lapin) |
+
+Les légendes indiquent ce qui a été calculé et comment. La persistance et Mapper décrivent une forme et ne font aucun
+test de significativité ; le modèle spatial donne des tests de Monte-Carlo.
 
 ## Comment chaque script se vérifie lui-même
 
@@ -172,7 +179,7 @@ Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dan
   données » ;
 - des figures en mode document, vérifiées par rapport aux limites du mode document.
 
-Dernière exécution : [results/results.md](results/results.md), 242 vérifications sur 242 réussies.
+Dernière exécution : [results/results.md](results/results.md), 292 vérifications sur 292 réussies.
 
 ## Avis sur les données
 
@@ -186,7 +193,7 @@ détails de conservation que les politiques publiées par Anthropic.
 
 ## État et limites
 
-- **macOS :** la suite de tests passe, 242 vérifications sur 242 (R 4.5.2, Apple silicon).
+- **macOS :** la suite de tests passe, 292 vérifications sur 292 (R 4.5.2, Apple silicon).
 - **Windows :** un utilisateur a suivi les étapes et enregistré une figure ; la suite de tests n'a pas été exécutée
   sous Windows.
 - **Linux :** non testé. Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et

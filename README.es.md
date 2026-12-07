@@ -15,7 +15,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 58 tipos de figura en 55 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 62 tipos de figura en 59 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -102,26 +102,33 @@ visualización lineal a toda la imagen; no hacen ninguna otra edición de píxel
 
 ## Matemáticas: ecuaciones diferenciales y grafos
 
-Tres plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
+Cuatro plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
 del script; no hay archivo de datos ni modo SQL.
 
 | Plantilla | Qué dibuja |
 |---|---|
 | [Retrato de fase](examples/math_phase_portrait.R) | para dx/dt = f(x, y), dy/dt = g(x, y): flechas de dirección, nulclinas, los equilibrios con su tipo (nodo, espiral, punto de silla, centro) según los valores propios del jacobiano, trayectorias y las separatrices de los puntos de silla. Opcional: curvas de nivel de una función de Lyapunov V con el signo de dV/dt, una trayectoria resaltada, rectas de referencia, trayectorias solo hacia adelante en el tiempo |
 | [Campo de pendientes](examples/math_slope_field.R) | para dy/dt = F(t, y): el campo de pendientes y las soluciones desde tus valores iniciales; para una ecuación autónoma, sus soluciones de equilibrio y su línea de fase, con cada equilibrio estable, inestable o semiestable |
+| [Diagrama de bifurcación](examples/math_bifurcation.R) | para dx/dt = F(x, μ): los equilibrios frente al parámetro, estables con línea continua e inestables con línea discontinua, los puntos de bifurcación localizados y nombrados (silla-nodo, transcrítica, horquilla) y los intervalos del parámetro con dos estados estables (biestabilidad, histéresis) |
 | [Propiedades de grafos](examples/math_graph_properties.R) | para un grafo dado por aristas u-v: un emparejamiento máximo (y, si no cubre un lado, el conjunto que incumple la condición de Hall), un circuito o camino euleriano numerado en orden (o los vértices de grado impar que lo impiden), un ciclo o camino hamiltoniano (o una búsqueda exhaustiva que muestra que no existe), los dos lados de un grafo bipartito (o un ciclo impar más corto), vértices de corte y puentes |
 
 Todo se calcula (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una malla, caminos
 aumentantes, algoritmos de Hierholzer y de Tarjan, búsqueda con retroceso) y la leyenda indica cómo y por qué se
 cumple el resultado. Comprobar dV/dt en una malla apoya un argumento de Lyapunov, pero no sustituye a la demostración.
 
-## Análisis topológico de datos
+## Redes, topología y espacio
 
-[`examples/data_tda_persistence_r_or_sql.R`](examples/data_tda_persistence_r_or_sql.R) muestra si muchas medidas por
-muestra (células en el espacio de expresión génica, conformaciones de proteínas, pacientes) forman ciclos, grupos o
-cavidades: los puntos, el código de barras de persistencia y el diagrama de persistencia de la filtración de
-Vietoris–Rips, calculados con Ripser (paquete de R ripserr), en modo R o SQL. La leyenda informa de los rasgos más
-persistentes; no hace ninguna prueba de significación.
+Cuatro plantillas de datos (modo R o SQL) para preguntas sobre la estructura y no sobre diferencias entre grupos:
+
+| Plantilla | Qué muestra |
+|---|---|
+| [Red](examples/data_network_r_or_sql.R) | a partir de una lista de aristas: los módulos, la distribución de grados y los nodos más conectados (ejemplo: la red de interacción de proteínas de levadura) |
+| [Homología persistente](examples/data_tda_persistence_r_or_sql.R) | si muchas medidas por muestra (células, conformaciones, pacientes) forman ciclos, grupos o cavidades: los puntos, el código de barras de persistencia y el diagrama de persistencia, calculados con Ripser |
+| [Grafo de Mapper](examples/data_mapper_r_or_sql.R) | la forma global de una nube de puntos: si una trayectoria se ramifica, vuelve sobre sí misma o se divide en grupos separados |
+| [Patrón espacial de puntos](examples/data_spatial_r_or_sql.R) | posiciones de células en un campo: celdas de Voronoi, la función L de Ripley frente a la aleatoriedad espacial completa, y si dos tipos se sitúan de forma independiente (ejemplo: células amacrinas on y off de una retina de conejo) |
+
+Las leyendas indican qué se calculó y cómo. La persistencia y Mapper describen la forma y no hacen pruebas de
+significación; la plantilla espacial da pruebas de Monte Carlo.
 
 ## Cómo se comprueba cada script a sí mismo
 
@@ -168,7 +175,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
   "not data";
 - las figuras en modo documento, comprobadas con los límites del modo documento.
 
-Última ejecución: [results/results.md](results/results.md), 242 de 242 comprobaciones pasan.
+Última ejecución: [results/results.md](results/results.md), 292 de 292 comprobaciones pasan.
 
 ## Aviso sobre los datos
 
@@ -182,7 +189,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 242 de 242 comprobaciones (R 4.5.2, Apple silicon).
+- **macOS:** el conjunto de pruebas pasa, 292 de 292 comprobaciones (R 4.5.2, Apple silicon).
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.
