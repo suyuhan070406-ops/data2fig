@@ -1,6 +1,8 @@
 # data2fig
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md)
+
+*Traducción de la versión en inglés ([README.md](README.md)), que es la versión de referencia.*
 
 data2fig es una skill de Claude que convierte tus datos, o la descripción de un diagrama, en **un único script de R**.
 Pega el script en RStudio y presiona *Source*: dibuja una figura que cumple la norma de figuras de *Nature* (89 o
@@ -13,7 +15,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 55 tipos de figura en 52 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 56 tipos de figura en 53 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -98,6 +100,20 @@ superior del script, una plantilla se detiene antes de dibujar, enumera los arch
 Las plantillas de imagen recortan, disponen y etiquetan tus imágenes en bruto y aplican un único rango de
 visualización lineal a toda la imagen; no hacen ninguna otra edición de píxeles.
 
+## Ecuaciones diferenciales
+
+Dos plantillas dibujan a partir de ecuaciones en lugar de datos. Escribe las ecuaciones y los rangos al principio del
+script; no hay archivo de datos ni modo SQL.
+
+| Plantilla | Qué dibuja |
+|---|---|
+| [Retrato de fase](examples/math_phase_portrait.R) | para dx/dt = f(x, y), dy/dt = g(x, y): flechas de dirección, nulclinas, los equilibrios con su tipo (nodo, espiral, punto de silla, centro) según los valores propios del jacobiano, trayectorias y las separatrices de los puntos de silla. Opcional: curvas de nivel de una función de Lyapunov V con el signo de dV/dt, una trayectoria resaltada, rectas de referencia, trayectorias solo hacia adelante en el tiempo |
+| [Campo de pendientes](examples/math_slope_field.R) | para dy/dt = F(t, y): el campo de pendientes y las soluciones desde tus valores iniciales; para una ecuación autónoma, sus soluciones de equilibrio y su línea de fase, con cada equilibrio estable, inestable o semiestable |
+
+Todo se calcula numéricamente (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una
+malla) y la leyenda indica cómo. Comprobar dV/dt en una malla apoya un argumento de Lyapunov, pero no sustituye a la
+demostración.
+
 ## Cómo se comprueba cada script a sí mismo
 
 Cada script lleva el mismo kit, [`src/kit.R`](src/kit.R), y se comprueba en tres etapas:
@@ -143,7 +159,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
   "not data";
 - las figuras en modo documento, comprobadas con los límites del modo documento.
 
-Última ejecución: [results/results.md](results/results.md), 198 de 198 comprobaciones pasan.
+Última ejecución: [results/results.md](results/results.md), 215 de 215 comprobaciones pasan.
 
 ## Aviso sobre los datos
 
@@ -157,7 +173,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 198 de 198 comprobaciones (R 4.5.2, Apple silicon).
+- **macOS:** el conjunto de pruebas pasa, 215 de 215 comprobaciones (R 4.5.2, Apple silicon).
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.

@@ -1,6 +1,6 @@
 # data2fig
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md)
 
 data2fig is a Claude skill that turns your data, or a description of a diagram, into **one R script**. Paste the
 script into RStudio and press *Source*: it draws a figure that meets *Nature*'s figure standard (89 or 183 mm wide,
@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 55 figure types in 52 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 56 figure types in 53 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -92,6 +92,19 @@ files it needs and writes nothing.
 The image templates crop, lay out and label your raw images and apply one linear display range to the whole image;
 they make no other pixel edits.
 
+## Differential equations
+
+Two templates draw from equations instead of data. Set the equations and the ranges at the top of the script; there
+is no data file and no SQL mode.
+
+| Template | What it draws |
+|---|---|
+| [Phase portrait](examples/math_phase_portrait.R) | for dx/dt = f(x, y), dy/dt = g(x, y): direction arrows, nullclines, the equilibria with their type (node, spiral, saddle, centre) from the Jacobian's eigenvalues, trajectories and the separatrices of saddles. Optional: level curves of a Lyapunov function V with the sign of dV/dt, a highlighted trajectory, reference lines, trajectories only forwards in time |
+| [Slope field](examples/math_slope_field.R) | for dy/dt = F(t, y): the slope field and the solutions from your initial values; for an autonomous equation, its equilibrium solutions and phase line, each equilibrium stable, unstable or semi-stable |
+
+Everything is computed numerically (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid),
+and the legend says how. A grid check of dV/dt supports a Lyapunov argument; it does not replace the proof.
+
 ## How each script checks itself
 
 Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in three stages:
@@ -134,7 +147,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
 - document-mode figures, checked against the document bounds.
 
-Latest run: [results/results.md](results/results.md), 198 of 198 checks pass.
+Latest run: [results/results.md](results/results.md), 215 of 215 checks pass.
 
 ## Data notice
 
@@ -147,7 +160,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 198 of 198 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 215 of 215 checks (R 4.5.2, Apple silicon).
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences

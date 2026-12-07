@@ -1,0 +1,210 @@
+# data2fig
+
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md)
+
+*Traduction de la version anglaise ([README.md](README.md)), qui fait foi.*
+
+data2fig est une compétence (skill) Claude qui transforme vos données, ou la description d'un schéma, en **un seul
+script R**. Collez le script dans RStudio et cliquez sur *Source* : il trace une figure conforme aux normes de figures
+de *Nature* (89 ou 183 mm de large, Arial 5–7 pt, lettres de panneau en gras 8 pt, couleurs que les lecteurs
+daltoniens distinguent, PDF et SVG modifiables), vérifie la figure selon ces règles et **n'enregistre rien si une
+règle n'est pas respectée**. L'étape de préparation des données est écrite en R, ou en SQL DuckDB en mode SQL ; les
+deux donnent la même figure. Un mode document imprime la même figure en plus grand pour les devoirs, les rapports et
+les thèses.
+
+| Figure de données | Figure de biologie | Schéma d'algorithme |
+|---|---|---|
+| ![Nuage de points avec droites ajustées](gallery/scatter_regression.png) | ![Courbes de survie](gallery/survival.png) | ![Coloration de graphe](gallery/graph_colouring.png) |
+
+**[Menu des figures : 56 types de figures dans 53 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
+
+## Ce que vous obtenez
+
+- **Un script autonome :** installation des paquets, règles, vérifications, préparation des données et tracé dans un
+  seul fichier `.R`.
+- **Un tableau de vérification** dans la console : chaque règle avec PASS, WARN ou FAIL et la valeur mesurée. Un
+  seul FAIL arrête le script avant l'enregistrement.
+- **Quatre fichiers de figure** dans `nature_figures/` : PDF (vectoriel, Arial incorporée, texte modifiable ; le
+  fichier à soumettre), SVG, PNG (aperçu à 600 dpi) et TIFF (300 dpi, pour les Extended Data).
+- **Les données sources :** les valeurs tracées, en CSV.
+- **Une ébauche de légende** construite à partir des valeurs calculées : n, le test et la valeur exacte de P, les
+  intervalles de confiance à 95 % lorsqu'une estimation est donnée, et les lignes exclues pour valeurs manquantes.
+- **R = SQL :** changer `MODE` donne des données sources identiques à l'octet près ; les tests le vérifient pour
+  chaque exemple de données.
+
+## Comment l'utiliser
+
+1. **Ajoutez la compétence.** La compétence est le dossier [`skill/data2fig`](skill/data2fig). Dans Claude Code,
+   copiez-le dans `~/.claude/skills/`. Dans l'application Claude, importez-le comme compétence personnalisée (un
+   `.zip` du dossier).
+2. **Demandez en quatre lignes.** S'il manque quelque chose, ou si vous dites seulement « fais-moi une figure
+   Nature », la compétence affiche le menu des figures et demande le reste :
+   ```
+   Make a Nature figure with data2fig.
+   Data: tumours.csv (columns: mouse, group, day, volume_mm3)
+   Message: treated mice grow smaller tumours than controls.
+   Mode: SQL. Width: single column (89 mm).
+   ```
+   Quand elle peut lire votre fichier, la compétence le vérifie d'abord (colonnes, n par groupe, valeurs
+   manquantes). Elle indique quel type de figure elle a choisi et pourquoi, et n'invente jamais de données.
+3. **Ouvrez le script dans RStudio et cliquez sur *Source*.** La compétence le fournit sous forme d'un fichier `.R`
+   quand elle le peut, sinon sous forme d'un bloc de code à coller. Les fichiers apparaissent dans `nature_figures/`
+   dans le répertoire de travail de R ; si une règle n'est pas respectée, le script la nomme et n'enregistre rien.
+
+**Réutilisez-le sans IA.** Le script vous appartient. Faites pointer `DATA_FILE` vers un autre CSV avec les mêmes
+colonnes, ou changez `MODE`, puis cliquez de nouveau sur *Source*.
+
+## Essayez en deux minutes, sans IA
+
+Il vous faut R et RStudio. Les tests ont été exécutés avec R 4.5.2 ; les données de démonstration des manchots des
+étapes 2 à 4 sont fournies avec R 4.5 ou plus récent. Au premier lancement, les scripts installent depuis CRAN les
+paquets manquants, ce qui prend plus de temps ; [`setup.R`](setup.R) installe tout d'un coup et vérifie Arial et le
+périphérique PDF.
+
+1. **Un schéma :** ouvrez [`examples/logic_recursion_tree.R`](examples/logic_recursion_tree.R) et cliquez sur
+   *Source*.
+2. **Une figure de données, mode R :** ouvrez
+   [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R) et cliquez sur
+   *Source*. `DATA_FILE <- NULL` utilise les données de démonstration intégrées.
+3. **La même figure, mode SQL :** près du début, remplacez `MODE <- "r"` par `MODE <- "sql"` et cliquez de nouveau
+   sur *Source*. DuckDB prépare maintenant les données ; la figure et les données sources sont identiques.
+4. **Voyez-le refuser :** [`examples/showcase_demo.R`](examples/showcase_demo.R) enregistre une figure correcte,
+   puis la modifie avec des couleurs rouge–vert, du texte à 4 pt et un quadrillage. Le kit bloque la figure modifiée
+   et nomme chaque règle enfreinte.
+
+## Mode document
+
+Pour les devoirs, rapports et chapitres de thèse composés en 11–12 pt, ajoutez « taille document » à la demande. Le
+script fixe alors `TARGET <- "document"` et imprime le même dessin en plus grand ; toutes les autres vérifications
+s'appliquent sans changement.
+
+| | Nature (par défaut) | Document |
+|---|---|---|
+| Longueurs | telles que dessinées : 89 ou 183 mm de large | × 1,5 : un dessin de 89 mm s'imprime sur 133,5 mm |
+| Texte | 5–7 pt ; lettres de panneau 8 pt gras | + 3 pt : 8–10 pt ; lettres de panneau 11 pt gras |
+| Plus grande figure | 183 × 170 mm | 165 × 230 mm imprimés (`DOC_WIDTH_MM <- 160` pour l'A4 ; `DOC_HEIGHT_MM` laisse de la place pour une légende) |
+| Fichiers | PDF, SVG, PNG, TIFF | PDF, SVG, PNG à la taille imprimée : insérer à 100 % |
+
+Un dessin trop grand pour la page s'arrête avec un conseil, par exemple empiler les panneaux.
+
+## Utilisez vos propres données
+
+Un western blot, une micrographie, un résultat d'enrichissement ou un diagramme de diffraction ne s'inventent pas :
+ces quatre types de figures sont donc des modèles sans données de démonstration. Tant que vous n'avez pas indiqué vos
+fichiers en haut du script, un modèle s'arrête avant de tracer, liste les fichiers dont il a besoin et n'écrit rien.
+
+| Modèle | Vos fichiers |
+|---|---|
+| [Gel ou western blot avec densitométrie](examples/byod_gel_blot_r_or_sql.R) | l'image non recadrée (PNG ou TIFF), un tableau des pistes, les cadres des bandes en pixels, votre marqueur de taille |
+| [Planche de microscopie (canaux et superposition)](examples/byod_microscopy_plate_r_or_sql.R) | un CSV listant un fichier image par canal, et la taille du pixel en µm |
+| [Diagramme à points d'enrichissement](examples/byod_enrichment_r_or_sql.R) | le tableau de résultats écrit par votre outil d'enrichissement (le script n'effectue lui-même aucun test) |
+| [DRX sur poudre avec raies de référence](examples/byod_xrd_r_or_sql.R) | votre diagramme (`.xy` ou `.csv`) et une liste de pics ou un paramètre de maille cubique |
+
+Les modèles d'images recadrent, disposent et annotent vos images brutes et appliquent une seule plage d'affichage
+linéaire à toute l'image ; ils ne modifient aucun pixel autrement.
+
+## Équations différentielles
+
+Deux modèles tracent à partir d'équations plutôt que de données. Indiquez les équations et les intervalles en haut du
+script ; il n'y a ni fichier de données ni mode SQL.
+
+| Modèle | Ce qu'il trace |
+|---|---|
+| [Portrait de phase](examples/math_phase_portrait.R) | pour dx/dt = f(x, y), dy/dt = g(x, y) : flèches de direction, isoclines nulles, les points d'équilibre avec leur type (nœud, foyer, col, centre) d'après les valeurs propres de la jacobienne, trajectoires et séparatrices des cols. En option : courbes de niveau d'une fonction de Lyapunov V avec le signe de dV/dt, une trajectoire mise en évidence, des droites de référence, des trajectoires seulement vers l'avant dans le temps |
+| [Champ de pentes](examples/math_slope_field.R) | pour dy/dt = F(t, y) : le champ de pentes et les solutions issues de vos valeurs initiales ; pour une équation autonome, ses solutions d'équilibre et sa ligne de phase, chaque équilibre étant stable, instable ou semi-stable |
+
+Tout est calculé numériquement (méthode de Newton, méthode de Runge–Kutta d'ordre quatre, courbes de niveau zéro sur
+une grille) et la légende indique comment. Vérifier dV/dt sur une grille appuie un argument de Lyapunov, mais ne
+remplace pas la démonstration.
+
+## Comment chaque script se vérifie lui-même
+
+Chaque script contient le même kit, [`src/kit.R`](src/kit.R), et vérifie en trois étapes :
+
+| Étape | Ce qui est vérifié | En cas d'échec |
+|---|---|---|
+| Avant le tracé | la police que les périphériques utiliseront réellement : Arial ou Helvetica | arrêt, avec la marche à suivre pour installer Arial |
+| Le graphique, `nature_check()` | largeur et hauteur ; texte de 5–7 pt, exposants et indices compris ; lettres de panneau en minuscules grasses 8 pt ; pas de quadrillage ; lignes d'axe et graduations sur les axes continus ; pas de texte coloré ; paires rouge–vert qu'un lecteur daltonien ne distingue pas (simulation) ; échelles arc-en-ciel ; lignes retirées du graphique ; étiquettes hors de la figure | FAIL : rien n'est enregistré |
+| | épaisseurs de trait 0,25–1 pt ; titres d'axes avec majuscule initiale et unités ; palette Okabe–Ito ; taille des points | WARN : signalé, ne bloque pas |
+| Le PDF rendu, `save_nature()` | polices Arial ou Helvetica, incorporées en TrueType ; chaque mot entre 5 et 7 pt (lettres de panneau 8 pt) ; aucun mot superposé ; rien de coupé au bord ; aucun mot traversé par une ligne, une courbe, un point ou un cadre ; vrais signes moins, pas des traits d'union | rien n'est enregistré |
+
+Extrait de `showcase_demo.R` après les mauvaises modifications (les 12 autres lignes passent) :
+
+```
+Nature check: bad  (89 x 60 mm)
+ check           status  detail
+ Text floor      FAIL    smallest glyph 4.0 pt (min 5; plotmath scripts count at 70%)
+ Axes and grid   FAIL    gridlines drawn: panel.grid.major.x, panel.grid.major.y
+ Palette         WARN    outside Okabe-Ito and its tints: #E41A1C, #2CA02C
+ Red-green pair  FAIL    red/orange and green not distinguishable for colour-blind readers: #E41A1C/#2CA02C (colour-blind distance 5)
+BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
+```
+
+Les vérifications testent des règles mesurables. Elles ne peuvent pas dire si les statistiques sont justes, si la
+figure répond à votre question ni si elle est belle : regardez donc l'aperçu PNG. Règles et sources :
+[docs/nature-rules.md](docs/nature-rules.md).
+
+## Chemins sous Windows
+
+Une barre oblique inverse seule dans un chemin R arrête le script avant toute vérification. Utilisez des barres
+obliques, `"C:/data/my_file.csv"`, ou collez le chemin dans `r"( )"`, comme dans `r"(C:\data\my_file.csv)"`. Chaque
+script de données le rappelle dans son en-tête.
+
+## Tests
+
+Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dans un dossier vide avec
+`Rscript --vanilla` :
+
+- chaque exemple, dans les deux modes quand il les a, avec des données sources et un SVG identiques en R et en SQL ;
+- des figures volontairement défectueuses, qui doivent toutes être bloquées, et des figures délicates mais
+  correctes, qui doivent toutes passer ;
+- les modèles, qui doivent s'arrêter proprement sans entrée et passer sur des entrées synthétiques marquées « pas des
+  données » ;
+- des figures en mode document, vérifiées par rapport aux limites du mode document.
+
+Dernière exécution : [results/results.md](results/results.md), 215 vérifications sur 215 réussies.
+
+## Avis sur les données
+
+Les scripts s'exécutent sur votre ordinateur. Ils lisent les fichiers de données que vous indiquez (ou un jeu de
+démonstration intégré) et aucun autre, écrivent leurs résultats dans `nature_figures/` dans le répertoire de travail
+de R et n'envoient vos données nulle part. Au premier lancement, ils téléchargent depuis CRAN (`cloud.r-project.org`)
+les paquets R manquants ; CRAN voit ces demandes de téléchargement, pas vos données. Le mode SQL exécute DuckDB dans
+le processus R. Quand vous utilisez la compétence dans Claude, tout ce que vous lui donnez (données, noms de colonnes,
+messages) est envoyé à Anthropic selon les conditions de votre compte Claude ; ce projet ne connaît pas d'autres
+détails de conservation que les politiques publiées par Anthropic.
+
+## État et limites
+
+- **macOS :** la suite de tests passe, 215 vérifications sur 215 (R 4.5.2, Apple silicon).
+- **Windows :** un utilisateur a suivi les étapes et enregistré une figure ; la suite de tests n'a pas été exécutée
+  sous Windows.
+- **Linux :** non testé. Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et
+  explique comment l'installer.
+- **Non couvert :** graphiques interactifs ou web, autres langages de tracé, images générées par IA. Les séquences
+  d'acides aminés demandent une police à chasse fixe, que l'audit du PDF refuse.
+- **Autres types de figures :** [docs/figure-catalogue.md](docs/figure-catalogue.md) en liste 119, dont beaucoup ne
+  sont pas encore dans le menu. Demandez quand même : la compétence nomme le type le plus proche qu'elle sait tracer.
+
+## Plan du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| [`skill/data2fig/`](skill/data2fig) | La compétence Claude : `SKILL.md`, le kit et les modèles |
+| [`docs/`](docs) | Menu des figures, règles et sources, catalogue des figures |
+| [`examples/`](examples) | Un script à coller dans RStudio par figure, construit par [`build.sh`](build.sh) |
+| [`src/`](src) | Le kit et les sources des figures (modifiez-les, puis lancez `./build.sh`) |
+| [`gallery/`](gallery) | Figures rendues : aperçu PNG et PDF |
+| [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Cas de test, le programme qui les exécute et les derniers résultats |
+| [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Installation unique des paquets ; notes pour modifier le code avec Claude Code |
+
+## Crédits
+
+- Règles des figures : le guide des figures de *Nature*. Couleurs : la palette d'Okabe et Ito, avec la simulation de
+  la vision des couleurs de Machado, Oliveira et Fernandes (2009). Jeux de données de démonstration : les paquets R
+  que chaque exemple nomme dans son en-tête.
+- Conçu, spécifié et testé par Yuhan Su ; code écrit avec Claude Code.
+
+## Licence
+
+MIT : voir [LICENSE](LICENSE).

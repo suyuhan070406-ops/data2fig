@@ -1,6 +1,8 @@
 # data2fig
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md)
+
+*本文是英文版 [README.md](README.md) 的翻译；如有出入，以英文版为准。*
 
 data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的描述变成**一个 R 脚本**。把脚本粘贴到 RStudio 中并按 *Source*：它会画出一张符合 *Nature* 图表标准的图（宽 89 或 183 mm，5–7 pt Arial 字体，8 pt 粗体分图字母，色盲读者也能区分的颜色，可编辑的 PDF 和 SVG），按这些规则检查该图，并且**只要有任何一条规则不通过，就什么都不保存**。数据步骤用 R 编写，或在 SQL 模式下用 DuckDB SQL 编写；两者得到的图完全相同。文档模式会把同一张图放大输出，用于作业、报告和学位论文。
 
@@ -8,7 +10,7 @@ data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的
 |---|---|---|
 | ![带拟合线的散点图](gallery/scatter_regression.png) | ![生存曲线](gallery/survival.png) | ![图着色](gallery/graph_colouring.png) |
 
-**[图表菜单：52 个示例脚本中的 55 种图表类型，每种都附有一张图片和一段可复制的请求 →](docs/figure-menu.md)**
+**[图表菜单：53 个示例脚本中的 56 种图表类型，每种都附有一张图片和一段可复制的请求 →](docs/figure-menu.md)**
 
 ## 你会得到什么
 
@@ -69,6 +71,17 @@ data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的
 
 图像模板会对你的原始图像进行裁剪、排版和标注，并对整幅图像应用同一个线性显示范围；除此之外不做任何像素编辑。
 
+## 微分方程
+
+有两个模板从方程而不是数据出图。在脚本顶部写好方程和范围即可；不需要数据文件，也没有 SQL 模式。
+
+| 模板 | 画出什么 |
+|---|---|
+| [相图](examples/math_phase_portrait.R) | 对 dx/dt = f(x, y)、dy/dt = g(x, y)：方向箭头、零斜线、平衡点及其类型（结点、螺旋点、鞍点、中心，由雅可比矩阵的特征值判断）、轨线和鞍点的分界线。可选：Lyapunov 函数 V 的等值线及 dV/dt 的符号、高亮一条轨线、参考直线、只沿时间正向画轨线 |
+| [斜率场](examples/math_slope_field.R) | 对 dy/dt = F(t, y)：斜率场，以及从你给的初值出发的解曲线；若方程是自治的，还画出平衡解和相线，并标出每个平衡点是稳定、不稳定还是半稳定 |
+
+所有结果都是数值计算的（牛顿法、四阶 Runge–Kutta 法、网格上的零等值线），图注会写明方法。在网格上检查 dV/dt 可以辅助 Lyapunov 论证，但不能代替证明。
+
 ## 每个脚本如何自我检查
 
 每个脚本都带有同一个工具包 [`src/kit.R`](src/kit.R)，并分三个阶段进行检查：
@@ -107,7 +120,7 @@ R 路径中的普通反斜杠会让脚本在任何检查运行之前就停止。
 - 模板，在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过；
 - 文档模式的图，按文档模式的尺寸上限进行检查。
 
-最近一次运行：[results/results.md](results/results.md)，198 项检查中 198 项通过。
+最近一次运行：[results/results.md](results/results.md)，215 项检查中 215 项通过。
 
 ## 数据说明
 
@@ -115,7 +128,7 @@ R 路径中的普通反斜杠会让脚本在任何检查运行之前就停止。
 
 ## 状态与局限
 
-- **macOS**：测试套件通过，198 项检查中 198 项通过（R 4.5.2，Apple silicon）。
+- **macOS**：测试套件通过，215 项检查中 215 项通过（R 4.5.2，Apple silicon）。
 - **Windows**：一位用户按步骤操作并保存了一张图；测试套件尚未在 Windows 上运行。
 - **Linux**：未测试。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
 - **不支持**：交互式或网页图表、其他绘图语言、AI 生成的图像。氨基酸序列需要等宽字体，而 PDF 审核会拒绝这种字体。
