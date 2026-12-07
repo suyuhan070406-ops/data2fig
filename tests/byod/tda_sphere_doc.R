@@ -1665,10 +1665,10 @@ message(sprintf("[%s mode] rows read: %d; missing %s; %d rows excluded; %d compl
 for (f in fs) d[[f]] <- signif(d[[f]], 10)                       # SQL and R sum in different orders
 if (n_ok < 5) stop("Only ", n_ok, " complete rows: persistent homology needs more points; nothing was saved.")
 if (isTRUE(SCALE) && any(!is.finite(as.matrix(d[, fs]))))
-  stop("A feature has the same value in every row, so it cannot be standardised; drop it from FEATURES. Nothing was saved.")
+  stop("A feature has the same value in every row, so it cannot be standardised; drop it from FEATURES; nothing was saved.")
 X <- as.matrix(d[, fs]); n <- nrow(X)
 if (has_grp) { groups <- sort(unique(d$grp), method = "radix")
-  if (length(groups) > 6) stop("GROUP has ", length(groups), " values; at most 6 can be told apart by colour. Nothing was saved.") }
+  if (length(groups) > 6) stop("GROUP has ", length(groups), " values; at most 6 can be told apart by colour; nothing was saved.") }
 
 ## ---- 5b. Persistent homology (Ripser) and the projection for panel a ------------------
 ph <- as.data.frame(ripserr::vietoris_rips(X, max_dim = MAX_DIM))

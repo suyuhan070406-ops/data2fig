@@ -52,7 +52,7 @@ if (is.data.frame(EDGES)) {
   pr <- strsplit(parts, "-", fixed = TRUE)
   bad <- parts[lengths(pr) != 2 | vapply(pr, function(p) length(p) != 2 || any(!nzchar(trimws(p))), TRUE)]
   if (length(bad)) stop("Each edge must be written u-v (one hyphen, names on both sides); these are not: ",
-                        paste(bad, collapse = "; "), ". Nothing was saved.")
+                        paste(bad, collapse = "; "), "; nothing was saved.")
   ed <- data.frame(from = trimws(vapply(pr, `[`, "", 1)), to = trimws(vapply(pr, `[`, "", 2)))
 } else stop("EDGES must be text such as \"a-b, b-c\" or a data frame with columns from and to; nothing was saved.")
 if (!nrow(ed)) stop("EDGES has no edges; nothing was saved.")
@@ -197,7 +197,7 @@ if (TASK == "euler") {
   if (res$connected && length(odd) %in% c(0, 2)) {
     s <- if (!is.null(START)) match(START, vs) else if (length(odd)) odd[1] else which(used)[1]
     if (length(odd) == 2 && !s %in% odd)
-      stop("An Euler trail must start at an odd-degree vertex (", and_list(vs[odd]), "); START is ", vs[s], ". Nothing was saved.")
+      stop("An Euler trail must start at an odd-degree vertex (", and_list(vs[odd]), "); START is ", vs[s], "; nothing was saved.")
     if (deg[s] == 0) stop("START (", vs[s], ") has no edges; nothing was saved.")
     # Hierholzer's algorithm on the multigraph (edge ids, so parallel edges count separately)
     left_e <- rep(TRUE, m); stack_v <- s; stack_e <- 0L; trail_e <- integer(0); trail_v <- integer(0)
@@ -230,7 +230,7 @@ if (TASK == "hamilton") {
   steps <- 0; LIMIT <- 3e6
   ham <- function(path, vis, cycle) {
     steps <<- steps + 1; if (steps > LIMIT) stop("The exhaustive search for a Hamiltonian ", if (cycle) "cycle" else "path",
-      " passed ", LIMIT, " steps without finishing; this graph is too large for it. Nothing was saved.")
+      " passed ", LIMIT, " steps without finishing; this graph is too large for it; nothing was saved.")
     u <- path[length(path)]
     if (length(path) == n) return(if (!cycle || path[1] %in% adj[[u]]) path else NULL)
     for (w in adj[[u]]) if (!vis[w]) { vis[w] <- TRUE; r <- ham(c(path, w), vis, cycle); if (!is.null(r)) return(r); vis[w] <- FALSE }
@@ -288,13 +288,13 @@ if (is.data.frame(lay)) {
 } else {
   if (!is.character(lay) || length(lay) != 1 || !lay %in% c("auto", "circle", "two columns", "spring"))
     stop("LAYOUT must be \"auto\", \"circle\", \"two columns\", \"spring\" or a data frame (vertex, x, y); nothing was saved.")
-  if (lay == "two columns" && !bip) stop("LAYOUT \"two columns\" needs a bipartite graph; this one is not. Nothing was saved.")
+  if (lay == "two columns" && !bip) stop("LAYOUT \"two columns\" needs a bipartite graph; this one is not; nothing was saved.")
   asked <- lay
 }
 lab_w <- text_width_mm(vs, NATURE$text_pt)
 R <- max(2.6, max(lab_w) / 2 + 0.7)                            # node radius: the name fits inside
 if (R > 4.5) stop("Vertex names up to about 5 characters fit inside the circles; the longest here is \"",
-                  vs[which.max(lab_w)], "\". Use shorter names (a key can be given in the legend). Nothing was saved.")
+                  vs[which.max(lab_w)], "\". Use shorter names (a key can be given in the legend); nothing was saved.")
 W <- if (n > 18) 183 else 89; MARGIN <- 2
 sp_ <- fig_spec(); max_h <- if (sp_$target == "document") sp_$max_height_mm / sp_$zoom else NATURE$max_height_mm
 lay_kind <- asked
@@ -304,7 +304,7 @@ if (bip && (asked == "two columns" || (asked == "auto" && TASK %in% c("matching"
   if ((rows - 1) * gap + 2 * R + 2 * MARGIN + 7 > max_h) gap <- 2 * R + 1.5            # tighter rows
   if ((rows - 1) * gap + 2 * R + 2 * MARGIN + 7 > max_h) {
     if (asked == "two columns") stop(rows, " vertices on one side do not fit in two columns within the ", max_h,
-      " mm height limit; use LAYOUT \"spring\" or \"circle\". Nothing was saved.")
+      " mm height limit; use LAYOUT \"spring\" or \"circle\"; nothing was saved.")
     lay_kind <- "auto"                                         # fall back to the free layouts below
   } else lay_kind <- "two columns"
 }

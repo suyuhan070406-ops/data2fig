@@ -1641,9 +1641,9 @@ roots_at <- function(mu) {
 }
 eqs <- do.call(rbind, lapply(seq_along(mus), function(i) { r <- roots_at(mus[i])
   if (length(r)) data.frame(i = i, mu = mus[i], x = r) else NULL }))
-if (is.null(eqs) || !nrow(eqs)) stop("No equilibrium lies in X_RANGE for any mu in MU_RANGE; widen the ranges. Nothing was saved.")
+if (is.null(eqs) || !nrow(eqs)) stop("No equilibrium lies in X_RANGE for any mu in MU_RANGE; widen the ranges; nothing was saved.")
 if (max(table(eqs$i)) > 12) stop("More than 12 equilibria at one mu: they are probably not isolated (a whole interval of ",
-                                 "equilibria). Nothing was saved.")
+                                 "equilibria); nothing was saved.")
 eqs$fx <- Fx(eqs$x, eqs$mu)
 sx_tol <- 1e-6 * scale_f / sx
 eqs$stab <- ifelse(eqs$fx < -sx_tol, "stable", ifelse(eqs$fx > sx_tol, "unstable", "neutral"))
@@ -1736,7 +1736,7 @@ k_st <- intersect(names(lab), unique(eqs$stab[eqs$stab != "neutral" | show_neutr
 fig <- ggplot() +
   (if (!is.null(flow)) geom_segment(data = flow, aes(x = mu, xend = mu, y = y0, yend = y1), colour = nature_pal[["grey_mid"]],
      linewidth = pt_line(0.25), arrow = grid::arrow(length = grid::unit(0.7, "mm"), type = "closed", angle = 25))) +
-  geom_path(data = eqs, aes(mu, x, group = piece, linetype = stab), colour = nature_pal[["blue"]], linewidth = pt_line(0.75)) +
+  geom_path(data = eqs[eqs$stab != "neutral" | show_neutral, ], aes(mu, x, group = piece, linetype = stab), colour = nature_pal[["blue"]], linewidth = pt_line(0.75)) +
   (if (nrow(bif)) geom_point(data = transform(bif, what = "Bifurcation point"), aes(mu, x, shape = what), size = 1.6,
      fill = "white", colour = nature_pal[["ink"]], stroke = pt_stroke(0.5))) +
   scale_linetype_manual(values = lt[k_st], breaks = k_st, labels = lab[k_st], name = NULL) +
