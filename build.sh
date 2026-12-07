@@ -15,6 +15,8 @@ done
 cat src/dose_response_header.R src/kit.R src/dose_response_body.R   > examples/data_dose_response_r_or_sql.R
 cat src/survival_header.R src/kit.R src/survival_body.R             > examples/bio_survival_r_or_sql.R
 cat src/kit.R src/showcase_demo_body.R > examples/showcase_demo.R
+# maths diagram with settings at the top (two equations, no data file, so no SQL mode)
+cat src/phase_portrait_header.R src/kit.R src/phase_portrait_body.R > examples/math_phase_portrait.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -31,6 +33,8 @@ for f in examples/*.R; do
     *_r_or_sql) n=$(echo "$b" | sed 's/_r_or_sql$//; s/^data_//; s/^bio_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
        what="To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below."
        win=yes; nb=5;;
+    math_*) n=$(echo "$b" | sed 's/^math_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
+       what="To draw your own system, change only the equations, the ranges and the label settings just below.";;
     *) n=$(echo "$b" | sed 's/^logic_//'); hdr=0
        what="To draw your own structure, edit the input at the start of the figure section.";;
   esac
@@ -71,6 +75,11 @@ done
 for f in band_overlay_force band_overlay_force_doc band_overlay_five band_overlay_shade_outside; do
   cat src/band_overlay_header.R tests/byod/src/${f}_settings.R src/kit.R src/band_overlay_body.R > tests/byod/${f}.R
 done
+# phase-portrait template on other systems (models, not data): a damped pendulum, the Van der
+# Pol oscillator in document mode, and a reversed range or equations with no finite value (must stop)
+for f in phase_portrait_pendulum phase_portrait_vdp_doc phase_portrait_bad_range phase_portrait_nonfinite; do
+  cat src/phase_portrait_header.R tests/byod/src/${f}_settings.R src/kit.R src/phase_portrait_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -82,6 +91,7 @@ cat src/survival_header.R src/survival_body.R > skill/data2fig/references/templa
 for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay; do
   cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
 done
+cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do

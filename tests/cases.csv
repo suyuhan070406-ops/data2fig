@@ -102,3 +102,8 @@ byod_band_overlay_five,tests/byod/band_overlay_five.R,tests/byod/band_overlay/te
 byod_band_overlay_shade_outside,tests/byod/band_overlay_shade_outside.R,tests/byod/band_overlay/test_pedal_force.csv,,blocked,
 broken_no_arial,tests/broken/no_arial.R,,89,blocked,
 broken_no_arial_check_only,tests/broken/no_arial_check_only.R,,89,blocked,
+math_phase_portrait,examples/math_phase_portrait.R,,89,pass,
+byod_phase_portrait_pendulum,tests/byod/phase_portrait_pendulum.R,,89,pass,
+doc_byod_phase_portrait_vdp,tests/byod/phase_portrait_vdp_doc.R,,133.5,pass,
+byod_phase_portrait_bad_range,tests/byod/phase_portrait_bad_range.R,,,blocked,
+byod_phase_portrait_nonfinite,tests/byod/phase_portrait_nonfinite.R,,,blocked,
