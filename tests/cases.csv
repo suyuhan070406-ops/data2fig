@@ -157,3 +157,7 @@ data_mapper,examples/data_mapper_r_or_sql.R,,183,pass,sql;r
 byod_mapper_circle,tests/byod/mapper_circle.R,tests/byod/mapper/test_circle.csv,183,pass,sql;r
 doc_byod_mapper,tests/byod/mapper_doc.R,tests/byod/mapper/test_circle.csv,165,pass,sql;r
 byod_mapper_bad_lens,tests/byod/mapper_bad_lens.R,tests/byod/mapper/test_circle.csv,,blocked,
+data_spatial,examples/data_spatial_r_or_sql.R,,183,pass,sql;r
+byod_spatial_clustered,tests/byod/spatial_clustered.R,tests/byod/spatial/test_clustered.csv,183,pass,sql;r
+doc_byod_spatial_labels,tests/byod/spatial_labels_doc.R,,165,pass,sql;r
+byod_spatial_outside,tests/byod/spatial_outside.R,tests/byod/spatial/test_outside.csv,,blocked,

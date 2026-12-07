@@ -123,7 +123,10 @@ Assemble it in this order, exactly:
    up to four curves with bands overlaid in one panel, 2D field map, log–log power law, regression coefficients,
    persistent homology of a point cloud: barcode and persistence diagram, `data_tda_persistence_r_or_sql.R`;
    a network from an edge list: modules, degree distribution and hubs, `data_network_r_or_sql.R`;
-   the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`).
+   the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`;
+   a spatial point pattern with Voronoi cells, Ripley's L and cross-type L, `data_spatial_r_or_sql.R`: for two
+   types use CROSS_NULL "shift" to ask whether they are placed independently, "labels" only when the question is
+   whether labels were assigned at random to fixed positions).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the
    `byod_*` templates (gel or western blot with densitometry, microscopy plate,
    enrichment dot plot, XRD with reference sticks): they stop and list the files they

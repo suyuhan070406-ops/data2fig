@@ -119,6 +119,7 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 
 | Figure | Use it when | Your data | Ask like this |
 |---|---|---|---|
+| <img src="../gallery/spatial.png" width="240"><br>**Spatial point pattern: Voronoi, Ripley's L and cross-type L** | positions of cells (or other objects) in a field: are they clustered, regularly spaced or random, and do two types attract, avoid or ignore each other? | one row per point: x, y and optionally a type; the field's rectangle if known | *Data: cells.csv (x_um, y_um, cell_type), field 1060 × 662 µm. Message: each type is regularly spaced and the two types are independent. R mode, 183 mm.* |
 | <img src="../gallery/field_map.png" width="240"><br>**Colour map with contours** | a value over a 2D grid (elevation, temperature, intensity) | x, y, value on a grid | *Data: grid.csv (x_m, y_m, elevation_m). Message: where the crater lies relative to the summit. R mode.* |
 | <img src="../gallery/clustered_heatmap.png" width="240"><br>**Clustered heatmap** | many samples × many variables; which group together? | one row per sample, numeric columns | *Data: cars.csv. Message: cars split into a heavy, powerful cluster and a light, efficient one. R mode, 89 mm.* |
 | <img src="../gallery/anomaly_map.png" width="240"><br>**Global anomaly map with projection** | a value over the globe, shown as departures from a reference, on an equal-area map | longitude, latitude, value (a regular grid) | *Data: temp500.csv (lon, lat, air_K). Message: where 500 hPa temperature departs most from its zonal mean. SQL mode, 183 mm.* |
@@ -192,6 +193,6 @@ pictures here.
 
 **Not listed yet?** Ask anyway. The skill tells you the nearest figure type it can
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
-numbers. The menu has 61 figure types with demo data plus the four templates above;
+numbers. The menu has 62 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
 [figure-catalogue.md](figure-catalogue.md).
