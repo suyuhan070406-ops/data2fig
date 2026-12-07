@@ -149,3 +149,7 @@ byod_bifurcation_transcritical,tests/byod/bifurcation_transcritical.R,,89,pass,
 doc_byod_bifurcation_subcritical,tests/byod/bifurcation_subcritical_doc.R,,133.5,pass,
 byod_bifurcation_bad_range,tests/byod/bifurcation_bad_range.R,,,blocked,
 byod_bifurcation_none,tests/byod/bifurcation_none.R,,,blocked,
+data_network,examples/data_network_r_or_sql.R,,183,pass,sql;r
+byod_network_two_groups,tests/byod/network_two_groups.R,tests/byod/network/test_edges.csv,183,pass,sql;r
+doc_byod_network,tests/byod/network_doc.R,tests/byod/network/test_edges.csv,165,pass,sql;r
+byod_network_bad_cols,tests/byod/network_bad_cols.R,tests/byod/network/test_edges.csv,,blocked,
