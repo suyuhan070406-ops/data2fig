@@ -21,6 +21,7 @@ cat src/slope_field_header.R src/kit.R src/slope_field_body.R > examples/math_sl
 cat src/graph_properties_header.R src/kit.R src/graph_properties_body.R > examples/math_graph_properties.R
 cat src/bifurcation_header.R src/kit.R src/bifurcation_body.R > examples/math_bifurcation.R
 cat src/epidemic_header.R src/kit.R src/epidemic_body.R > examples/math_epidemic.R
+cat src/isomorphism_header.R src/kit.R src/isomorphism_body.R > examples/math_isomorphism.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -137,6 +138,11 @@ done
 for f in pk_oral pk_doc pk_bad_cols; do
   cat src/pk_header.R tests/byod/src/${f}_settings.R src/kit.R src/pk_body.R > tests/byod/${f}.R
 done
+# graph-isomorphism template: Petersen against the prism and a 6-cycle against two triangles (not isomorphic);
+# a repeated edge must stop
+for f in isomorphism_prism isomorphism_cycles isomorphism_bad; do
+  cat src/isomorphism_header.R tests/byod/src/${f}_settings.R src/kit.R src/isomorphism_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -153,6 +159,7 @@ cat src/slope_field_header.R src/slope_field_body.R > skill/data2fig/references/
 cat src/graph_properties_header.R src/graph_properties_body.R > skill/data2fig/references/templates/math_graph_properties.R
 cat src/bifurcation_header.R src/bifurcation_body.R > skill/data2fig/references/templates/math_bifurcation.R
 cat src/epidemic_header.R src/epidemic_body.R > skill/data2fig/references/templates/math_epidemic.R
+cat src/isomorphism_header.R src/isomorphism_body.R > skill/data2fig/references/templates/math_isomorphism.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do

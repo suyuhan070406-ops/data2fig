@@ -175,3 +175,7 @@ data_pk,examples/data_pk_r_or_sql.R,,183,pass,sql;r
 byod_pk_oral,tests/byod/pk_oral.R,tests/byod/pk/test_oral.csv,183,pass,sql;r
 doc_byod_pk,tests/byod/pk_doc.R,,165,pass,sql;r
 byod_pk_bad_cols,tests/byod/pk_bad_cols.R,tests/byod/pk/test_oral.csv,,blocked,
+math_isomorphism,examples/math_isomorphism.R,,183,pass,
+byod_isomorphism_prism,tests/byod/isomorphism_prism.R,,183,pass,
+byod_isomorphism_cycles,tests/byod/isomorphism_cycles.R,,183,pass,
+byod_isomorphism_bad,tests/byod/isomorphism_bad.R,,,blocked,

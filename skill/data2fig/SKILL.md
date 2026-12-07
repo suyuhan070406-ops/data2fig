@@ -118,7 +118,7 @@ Assemble it in this order, exactly:
    is no data file and no SQL mode), graph theory (`math_graph_properties.R`: the user gives the edges as u-v
    pairs and a TASK, "matching", "euler", "hamilton", "bipartite" or "cut"; it decides the property, highlights
    the edges and vertices that show it and states the reason, e.g. the set breaking Hall's condition or the
-   odd-degree vertices; for a well-known graph give its standard drawing as a LAYOUT data frame, e.g. the
+   odd-degree vertices; `math_isomorphism.R` for whether two graphs are isomorphic; for a well-known graph give its standard drawing as a LAYOUT data frame, e.g. the
    Petersen graph as a pentagon around a pentagram, a cube as two nested squares, a grid as a grid, and set SIDES
    when the two sides of a bipartite graph are named groups such as students and projects), and data figures in R/SQL
    mode (dose–response with points, two-panel survival, scatter with fits, time course,
