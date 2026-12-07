@@ -1,0 +1,39 @@
+
+Nature check: fig  (89 x 70 mm)
+ check                status
+ Width                PASS  
+ Height               PASS  
+ Font                 PASS  
+ Text floor           PASS  
+ Text ceiling         PASS  
+ Line weights         PASS  
+ Axis labels          PASS  
+ One typeface         PASS  
+ Axes and grid        PASS  
+ Text colour          PASS  
+ Palette              PASS  
+ Red-green pair       PASS  
+ No rainbow scale     PASS  
+ Light marks          PASS  
+ No data dropped      FAIL  
+ Labels inside figure PASS  
+ detail                                                                                      
+ 89.0 mm (Nature: 89 single / 183 double column)                                             
+ 70.0 mm (max 170)                                                                           
+ Arial (the PDF embeds ArialMT, Arial-BoldMT)                                                
+ smallest glyph 6.0 pt (min 5; plotmath scripts count at 70%)                                
+ largest ordinary text 7.0 pt (max 7)                                                        
+ 0.25-0.75 pt (kit range 0.25-1 pt)                                                          
+ sentence case, no full stop                                                                 
+ all text set in Arial                                                                       
+ no gridlines; continuous axes have lines and ticks                                          
+ all text in ink, grey or white                                                              
+ Okabe-Ito hues, tints and greys only                                                        
+ no red-green pair                                                                           
+ no rainbow colour scale                                                                     
+ largest point 1.6 mm (aim 1-1.5, max 2); heaviest outline 0.50 pt (max 0.5, the axis weight)
+ Removed 1 row containing missing values or values outside the scale range\n(`geom_path()`). 
+ all labels fit                                                                              
+错误于nature_check(fig, W, H): 
+  Figure fails the Nature spec: fix the FAIL rows above before saving.
+停止执行

@@ -19,6 +19,7 @@ cat src/kit.R src/showcase_demo_body.R > examples/showcase_demo.R
 cat src/phase_portrait_header.R src/kit.R src/phase_portrait_body.R > examples/math_phase_portrait.R
 cat src/slope_field_header.R src/kit.R src/slope_field_body.R > examples/math_slope_field.R
 cat src/graph_properties_header.R src/kit.R src/graph_properties_body.R > examples/math_graph_properties.R
+cat src/bifurcation_header.R src/kit.R src/bifurcation_body.R > examples/math_bifurcation.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -104,6 +105,11 @@ done
 for f in tda_two_loops tda_sphere_doc tda_one_feature tda_demo_doc; do
   cat src/tda_persistence_header.R tests/byod/src/${f}_settings.R src/kit.R src/tda_persistence_body.R > tests/byod/${f}.R
 done
+# bifurcation template on the normal forms (models, not data): pitchfork, transcritical, a subcritical
+# pitchfork with folds in document mode; a reversed range or no equilibrium must stop
+for f in bifurcation_pitchfork bifurcation_transcritical bifurcation_subcritical_doc bifurcation_bad_range bifurcation_none; do
+  cat src/bifurcation_header.R tests/byod/src/${f}_settings.R src/kit.R src/bifurcation_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -118,6 +124,7 @@ done
 cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R
 cat src/slope_field_header.R src/slope_field_body.R > skill/data2fig/references/templates/math_slope_field.R
 cat src/graph_properties_header.R src/graph_properties_body.R > skill/data2fig/references/templates/math_graph_properties.R
+cat src/bifurcation_header.R src/bifurcation_body.R > skill/data2fig/references/templates/math_bifurcation.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do

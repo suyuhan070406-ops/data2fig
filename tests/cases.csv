@@ -143,3 +143,9 @@ byod_graph_properties_dodecahedron,tests/byod/graph_properties_dodecahedron.R,,1
 byod_graph_properties_blossom,tests/byod/graph_properties_blossom.R,,183,pass,
 byod_graph_properties_components,tests/byod/graph_properties_components.R,,89,pass,
 doc_byod_tda_demo,tests/byod/tda_demo_doc.R,,165,pass,sql;r
+math_bifurcation,examples/math_bifurcation.R,,89,pass,
+byod_bifurcation_pitchfork,tests/byod/bifurcation_pitchfork.R,,89,pass,
+byod_bifurcation_transcritical,tests/byod/bifurcation_transcritical.R,,89,pass,
+doc_byod_bifurcation_subcritical,tests/byod/bifurcation_subcritical_doc.R,,133.5,pass,
+byod_bifurcation_bad_range,tests/byod/bifurcation_bad_range.R,,,blocked,
+byod_bifurcation_none,tests/byod/bifurcation_none.R,,,blocked,

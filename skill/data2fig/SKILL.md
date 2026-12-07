@@ -109,6 +109,8 @@ Assemble it in this order, exactly:
    (`math_phase_portrait.R` for two equations dx/dt, dy/dt: it finds and classifies the equilibria and draws
    nullclines, trajectories and separatrices, and optionally Lyapunov level curves with the sign of dV/dt,
    a highlighted trajectory, reference lines and forward-only trajectories for an initial value problem;
+   `math_bifurcation.R` for dx/dt = F(x, mu): equilibria against a parameter, stability, bifurcation points
+   and bistable ranges;
    `math_slope_field.R` for one equation dy/dt = F(t, y): slope field, solutions from initial values, and for an
    autonomous equation its equilibrium solutions and phase line; the user sets the equations and ranges, there
    is no data file and no SQL mode), graph theory (`math_graph_properties.R`: the user gives the edges as u-v

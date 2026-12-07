@@ -1657,6 +1657,7 @@ zeros_at <- function(tk) {
     if (o$objective <= 1e-8 * big) roots <- c(roots, o$minimum)
   }
   roots <- roots[vapply(roots, function(r) { v <- f1(r); is.finite(v) && abs(v) <= 1e-6 * big }, TRUE)]
+  if (!length(roots)) return(numeric(0))                       # (an empty vector indexed by TRUE gives NA)
   roots <- sort(roots); roots[c(TRUE, diff(roots) > 1e-6 * sy)]
 }
 eqs <- data.frame(y = numeric(), type = character())
