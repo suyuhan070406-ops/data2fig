@@ -22,6 +22,7 @@ cat src/graph_properties_header.R src/kit.R src/graph_properties_body.R > exampl
 cat src/bifurcation_header.R src/kit.R src/bifurcation_body.R > examples/math_bifurcation.R
 cat src/epidemic_header.R src/kit.R src/epidemic_body.R > examples/math_epidemic.R
 cat src/isomorphism_header.R src/kit.R src/isomorphism_body.R > examples/math_isomorphism.R
+cat src/simplicial_header.R src/kit.R src/simplicial_body.R > examples/math_simplicial.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -143,6 +144,10 @@ done
 for f in isomorphism_prism isomorphism_cycles isomorphism_bad; do
   cat src/isomorphism_header.R tests/byod/src/${f}_settings.R src/kit.R src/isomorphism_body.R > tests/byod/${f}.R
 done
+# simplicial-complex template: a hollow tetrahedron (b2 = 1), three pieces with a hole; a 3-simplex must stop
+for f in simplicial_sphere simplicial_mixed simplicial_bad; do
+  cat src/simplicial_header.R tests/byod/src/${f}_settings.R src/kit.R src/simplicial_body.R > tests/byod/${f}.R
+done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
@@ -160,6 +165,7 @@ cat src/graph_properties_header.R src/graph_properties_body.R > skill/data2fig/r
 cat src/bifurcation_header.R src/bifurcation_body.R > skill/data2fig/references/templates/math_bifurcation.R
 cat src/epidemic_header.R src/epidemic_body.R > skill/data2fig/references/templates/math_epidemic.R
 cat src/isomorphism_header.R src/isomorphism_body.R > skill/data2fig/references/templates/math_isomorphism.R
+cat src/simplicial_header.R src/simplicial_body.R > skill/data2fig/references/templates/math_simplicial.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do
