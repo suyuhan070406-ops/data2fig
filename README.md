@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 56 figure types in 53 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 58 figure types in 55 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -92,18 +92,28 @@ files it needs and writes nothing.
 The image templates crop, lay out and label your raw images and apply one linear display range to the whole image;
 they make no other pixel edits.
 
-## Differential equations
+## Mathematics: differential equations and graphs
 
-Two templates draw from equations instead of data. Set the equations and the ranges at the top of the script; there
-is no data file and no SQL mode.
+Three templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
+data file and no SQL mode.
 
 | Template | What it draws |
 |---|---|
 | [Phase portrait](examples/math_phase_portrait.R) | for dx/dt = f(x, y), dy/dt = g(x, y): direction arrows, nullclines, the equilibria with their type (node, spiral, saddle, centre) from the Jacobian's eigenvalues, trajectories and the separatrices of saddles. Optional: level curves of a Lyapunov function V with the sign of dV/dt, a highlighted trajectory, reference lines, trajectories only forwards in time |
 | [Slope field](examples/math_slope_field.R) | for dy/dt = F(t, y): the slope field and the solutions from your initial values; for an autonomous equation, its equilibrium solutions and phase line, each equilibrium stable, unstable or semi-stable |
+| [Graph properties](examples/math_graph_properties.R) | for a graph given as u-v edges: a maximum matching (and, when it fails, the set that breaks Hall's condition), an Euler circuit or trail numbered in order (or the odd-degree vertices that rule it out), a Hamiltonian cycle or path (or an exhaustive search showing none), the two sides of a bipartite graph (or a shortest odd cycle), cut vertices and bridges |
 
-Everything is computed numerically (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid),
-and the legend says how. A grid check of dV/dt supports a Lyapunov argument; it does not replace the proof.
+Everything is computed (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid, augmenting
+paths, Hierholzer's and Tarjan's algorithms, backtracking search), and the legend says how and why the result holds.
+A grid check of dV/dt supports a Lyapunov argument; it does not replace the proof.
+
+## Topological data analysis
+
+[`examples/data_tda_persistence_r_or_sql.R`](examples/data_tda_persistence_r_or_sql.R) shows whether many
+measurements per sample (cells in gene-expression space, protein conformations, patients) form loops, clusters or
+voids: the points, the persistence barcode and the persistence diagram of the Vietoris–Rips filtration, computed with
+Ripser (R package ripserr), in R or SQL mode. The legend reports the most persistent features; it makes no test of
+significance.
 
 ## How each script checks itself
 
@@ -147,7 +157,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
 - document-mode figures, checked against the document bounds.
 
-Latest run: [results/results.md](results/results.md), 215 of 215 checks pass.
+Latest run: [results/results.md](results/results.md), 242 of 242 checks pass.
 
 ## Data notice
 
@@ -160,7 +170,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 215 of 215 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 242 of 242 checks (R 4.5.2, Apple silicon).
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences

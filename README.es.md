@@ -15,7 +15,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 56 tipos de figura en 53 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 58 tipos de figura en 55 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -100,19 +100,28 @@ superior del script, una plantilla se detiene antes de dibujar, enumera los arch
 Las plantillas de imagen recortan, disponen y etiquetan tus imágenes en bruto y aplican un único rango de
 visualización lineal a toda la imagen; no hacen ninguna otra edición de píxeles.
 
-## Ecuaciones diferenciales
+## Matemáticas: ecuaciones diferenciales y grafos
 
-Dos plantillas dibujan a partir de ecuaciones en lugar de datos. Escribe las ecuaciones y los rangos al principio del
-script; no hay archivo de datos ni modo SQL.
+Tres plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
+del script; no hay archivo de datos ni modo SQL.
 
 | Plantilla | Qué dibuja |
 |---|---|
 | [Retrato de fase](examples/math_phase_portrait.R) | para dx/dt = f(x, y), dy/dt = g(x, y): flechas de dirección, nulclinas, los equilibrios con su tipo (nodo, espiral, punto de silla, centro) según los valores propios del jacobiano, trayectorias y las separatrices de los puntos de silla. Opcional: curvas de nivel de una función de Lyapunov V con el signo de dV/dt, una trayectoria resaltada, rectas de referencia, trayectorias solo hacia adelante en el tiempo |
 | [Campo de pendientes](examples/math_slope_field.R) | para dy/dt = F(t, y): el campo de pendientes y las soluciones desde tus valores iniciales; para una ecuación autónoma, sus soluciones de equilibrio y su línea de fase, con cada equilibrio estable, inestable o semiestable |
+| [Propiedades de grafos](examples/math_graph_properties.R) | para un grafo dado por aristas u-v: un emparejamiento máximo (y, si no cubre un lado, el conjunto que incumple la condición de Hall), un circuito o camino euleriano numerado en orden (o los vértices de grado impar que lo impiden), un ciclo o camino hamiltoniano (o una búsqueda exhaustiva que muestra que no existe), los dos lados de un grafo bipartito (o un ciclo impar más corto), vértices de corte y puentes |
 
-Todo se calcula numéricamente (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una
-malla) y la leyenda indica cómo. Comprobar dV/dt en una malla apoya un argumento de Lyapunov, pero no sustituye a la
-demostración.
+Todo se calcula (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una malla, caminos
+aumentantes, algoritmos de Hierholzer y de Tarjan, búsqueda con retroceso) y la leyenda indica cómo y por qué se
+cumple el resultado. Comprobar dV/dt en una malla apoya un argumento de Lyapunov, pero no sustituye a la demostración.
+
+## Análisis topológico de datos
+
+[`examples/data_tda_persistence_r_or_sql.R`](examples/data_tda_persistence_r_or_sql.R) muestra si muchas medidas por
+muestra (células en el espacio de expresión génica, conformaciones de proteínas, pacientes) forman ciclos, grupos o
+cavidades: los puntos, el código de barras de persistencia y el diagrama de persistencia de la filtración de
+Vietoris–Rips, calculados con Ripser (paquete de R ripserr), en modo R o SQL. La leyenda informa de los rasgos más
+persistentes; no hace ninguna prueba de significación.
 
 ## Cómo se comprueba cada script a sí mismo
 
@@ -159,7 +168,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
   "not data";
 - las figuras en modo documento, comprobadas con los límites del modo documento.
 
-Última ejecución: [results/results.md](results/results.md), 215 de 215 comprobaciones pasan.
+Última ejecución: [results/results.md](results/results.md), 242 de 242 comprobaciones pasan.
 
 ## Aviso sobre los datos
 
@@ -173,7 +182,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 215 de 215 comprobaciones (R 4.5.2, Apple silicon).
+- **macOS:** el conjunto de pruebas pasa, 242 de 242 comprobaciones (R 4.5.2, Apple silicon).
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.
