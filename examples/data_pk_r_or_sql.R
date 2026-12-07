@@ -2,7 +2,7 @@
 ## To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below.
 ## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1568.
+## The figure itself (data step, drawing, legend) starts at line 1573.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -360,7 +360,7 @@ mm_rich <- function(x, y, label, pt = NATURE$text_pt, hjust = 0.5, vjust = 0.5,
 
 # Rounded rectangles as polygons (no extra package needed).
 round_boxes <- function(x, y, w, h, r = 0.7, n = 8) {
-  w <- rep_len(w, length(x)); h <- rep_len(h, length(x))
+  y <- rep_len(y, length(x)); w <- rep_len(w, length(x)); h <- rep_len(h, length(x))
   a <- seq(0, pi / 2, length.out = n)
   do.call(rbind, lapply(seq_along(x), function(i) {
     cx <- x[i] + c(1, -1, -1, 1) * (w[i] / 2 - r)
@@ -916,6 +916,11 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     label_na <- sum(vapply(p$layers, function(l)
       if (inherits(l$geom, text_geoms)) na_labels(l, p$data) else 0, numeric(1)))
     b <- catch_drop(ggplot_build(p))
+    for (i in seq_along(b$data)) {          # a polygon with an NA corner is silently not drawn (no warning from ggplot2)
+      d <- b$data[[i]]
+      if (inherits(p$layers[[i]]$geom, "GeomPolygon") && all(c("x", "y") %in% names(d)) && any(is.na(d$x) | is.na(d$y)))
+        dropped <- c(dropped, sprintf("A polygon layer has %d corners with a missing coordinate; it is not drawn.", sum(is.na(d$x) | is.na(d$y))))
+    }
     ragg::agg_png(tempfile(fileext = ".png")); catch_drop(ggplotGrob(p)); grDevices::dev.off()
     th <- p$theme
     if (!isTRUE(attr(th, "complete"))) th <- theme_get() + th
@@ -1568,7 +1573,8 @@ save_nature <- function(plot, name, width_mm, height_mm,
 ## =========================================================================
 ##  5. The figure: pharmacokinetics of an oral dose.
 ##     Non-compartmental analysis per subject (the only part that differs by MODE):
-##     AUC from 0 to the last sample by the linear trapezoidal rule, Cmax and Tmax.
+##     AUC from 0 to the last measurable (above zero) sample by the linear trapezoidal
+##     rule, Cmax and Tmax.
 ##     Then, the same in both modes: terminal rate lambda_z from a log-linear fit to the
 ##     last three samples, half-life ln2 / lambda_z, AUC to infinity; and a pooled fit of
 ##     the one-compartment model with first-order absorption (R's SSfol, nls).
@@ -1604,9 +1610,9 @@ if (MODE == "sql") {
   nca <- DBI::dbGetQuery(con, "
     WITH o AS (SELECT id, t, c, dose FROM obs WHERE id IS NOT NULL AND t IS NOT NULL AND c IS NOT NULL AND dose IS NOT NULL),
          s AS (SELECT id, t, c, dose, LAG(t) OVER (PARTITION BY id ORDER BY t) AS t0, LAG(c) OVER (PARTITION BY id ORDER BY t) AS c0 FROM o),
-         m AS (SELECT id, MAX(c) AS cmax FROM o GROUP BY id)
-    SELECT s.id, MAX(s.dose) AS dose, SUM(CASE WHEN t0 IS NULL THEN 0 ELSE (t - t0) * (c + c0) / 2 END) AS auc_0_t,
-           MAX(m.cmax) AS cmax, MIN(CASE WHEN s.c = m.cmax THEN s.t END) AS tmax, MAX(s.t) AS tlast, COUNT(*) AS n_samples
+         m AS (SELECT id, MAX(c) AS cmax, MAX(CASE WHEN c > 0 THEN t END) AS tlast FROM o GROUP BY id)
+    SELECT s.id, MAX(s.dose) AS dose, SUM(CASE WHEN t0 IS NULL OR s.t > m.tlast THEN 0 ELSE (t - t0) * (c + c0) / 2 END) AS auc_0_t,
+           MAX(m.cmax) AS cmax, MIN(CASE WHEN s.c = m.cmax THEN s.t END) AS tmax, MAX(m.tlast) AS tlast, COUNT(*) AS n_samples
     FROM s JOIN m USING (id) GROUP BY s.id ORDER BY s.id")
   DBI::dbDisconnect(con, shutdown = TRUE)
 } else {
@@ -1615,15 +1621,18 @@ if (MODE == "sql") {
   pts <- data.frame(id = as.character(raw[[SUBJECT_COL]]), t = suppressWarnings(as.numeric(raw[[TIME_COL]])),
                     c = suppressWarnings(as.numeric(raw[[CONC_COL]])), dose = suppressWarnings(as.numeric(raw[[DOSE_COL]])))
   pts <- pts[complete.cases(pts), ]; pts <- pts[order(pts$id, pts$t, method = "radix"), ]
-  nca <- do.call(rbind, lapply(split(pts, pts$id), function(p) data.frame(id = p$id[1], dose = max(p$dose),
-    auc_0_t = sum(diff(p$t) * (head(p$c, -1) + tail(p$c, -1)) / 2), cmax = max(p$c), tmax = min(p$t[p$c == max(p$c)]),
-    tlast = max(p$t), n_samples = nrow(p))))
+  nca <- do.call(rbind, lapply(split(pts, pts$id), function(p) { tl <- if (any(p$c > 0)) max(p$t[p$c > 0]) else NA_real_
+    q <- p[!is.na(tl) & p$t <= tl, ]                              # AUC to the last measurable concentration
+    data.frame(id = p$id[1], dose = max(p$dose), auc_0_t = if (nrow(q) > 1) sum(diff(q$t) * (head(q$c, -1) + tail(q$c, -1)) / 2) else 0,
+      cmax = max(p$c), tmax = min(p$t[p$c == max(p$c)]), tlast = tl, n_samples = nrow(p)) }))
   nca <- nca[order(nca$id, method = "radix"), ]
 }
 rownames(pts) <- NULL; rownames(nca) <- NULL
 for (v in c("auc_0_t", "cmax", "tmax", "tlast")) nca[[v]] <- signif(nca[[v]], 10)
 message(sprintf("[%s mode] rows read: %d; %d complete samples from %d subjects", toupper(MODE), n_in, nrow(pts), nrow(nca)))
 if (nrow(nca) < 1 || nrow(pts) < 4) stop("Too few complete samples for a pharmacokinetic analysis; nothing was saved.")
+dup <- duplicated(pts[c("id", "t")])
+if (any(dup)) stop("Two samples of subject ", pts$id[dup][1], " have the same time (", pts$t[dup][1], "); average or remove them; nothing was saved.")
 if (any(pts$c < 0)) stop("Negative concentrations found; check CONC_COL; nothing was saved.")
 if (any(tapply(pts$dose, pts$id, function(d) length(unique(d)) > 1))) stop("A subject has more than one dose value; the template expects one oral dose per subject; nothing was saved.")
 
@@ -1633,7 +1642,7 @@ lz <- t(vapply(nca$id, function(i) { p <- pts[pts$id == i & pts$c > 0, ]; p <- p
   c(-unname(stats::coef(f)[2]), summary(f)$r.squared) }, c(0, 0)))
 nca$lambda_z <- signif(lz[, 1], 10); nca$r2_lambda_z <- signif(lz[, 2], 10); nca$lambda_z[!is.finite(nca$lambda_z) | nca$lambda_z <= 0] <- NA
 nca$half_life <- log(2) / nca$lambda_z
-clast <- vapply(nca$id, function(i) { p <- pts[pts$id == i, ]; p$c[which.max(p$t)] }, 0)
+clast <- vapply(seq_len(nrow(nca)), function(k) { p <- pts[pts$id == nca$id[k] & pts$t == nca$tlast[k], ]; if (nrow(p)) p$c[1] else NA_real_ }, 0)
 nca$auc_0_inf <- nca$auc_0_t + clast / nca$lambda_z
 nca$pct_extrapolated <- 100 * (nca$auc_0_inf - nca$auc_0_t) / nca$auc_0_inf
 fit <- tryCatch(stats::nls(c ~ stats::SSfol(dose, t, lKe, lKa, lCl), data = pts), error = function(e) NULL)
@@ -1643,11 +1652,20 @@ dose_med <- stats::median(nca$dose); tg <- seq(0, max(pts$t), length.out = 400)
 curve <- data.frame(t = tg, c = dose_med * ka * ke / (CL * (ka - ke)) * (exp(-ke * tg) - exp(-ka * tg)))
 auc_curve <- dose_med * ka * ke / (CL * (ka - ke)) * ((1 - exp(-ke * max(tg))) / ke - (1 - exp(-ka * max(tg))) / ka)
 
+## ---- units of the volume and clearance: litres when the dose and concentration units allow it --------
+mass_g <- function(u) { u <- sub("^\u00b5|^\u03bc", "u", trimws(u)); c(g = 1, mg = 1e-3, ug = 1e-6, mcg = 1e-6, ng = 1e-9, pg = 1e-12)[u] }
+vol_l <- function(u) c(L = 1, l = 1, dL = 0.1, dl = 0.1, mL = 1e-3, ml = 1e-3, uL = 1e-6)[trimws(u)]
+per_kg <- grepl("/ *kg$", DOSE_UNIT); dm <- mass_g(sub("/ *kg$", "", DOSE_UNIT)); cu <- strsplit(CONC_UNIT, "/", fixed = TRUE)[[1]]
+v_fac <- if (!is.na(dm) && length(cu) == 2 && !is.na(mass_g(cu[1])) && !is.na(vol_l(cu[2]))) unname(dm / (mass_g(cu[1]) / vol_l(cu[2]))) else NA
+V_out <- if (is.na(v_fac)) V else V * v_fac; CL_out <- if (is.na(v_fac)) CL else CL * v_fac
+v_unit <- if (is.na(v_fac)) paste0(DOSE_UNIT, " per ", CONC_UNIT) else if (per_kg) "L/kg" else "L"
+cl_unit <- if (is.na(v_fac)) paste0(DOSE_UNIT, " per ", CONC_UNIT, " per ", TIME_UNIT) else paste0("L/", TIME_UNIT, if (per_kg) "/kg" else "")
+
 ## ---- 5c. Draw -------------------------------------------------------------------------------------
 doc <- fig_spec()$target == "document"
 W <- if (doc) 110 else 183; H <- if (doc) 150 else 70
 pt <- NATURE$small_pt; num <- function(v, d = 3) as.character(signif(v, d))
-lab <- c("Dose (by mouth)", "Gut", paste0("Central, V = ", num(V), " L/kg"), "Eliminated")
+lab <- c("Dose (by mouth)", "Gut", paste0("Central, V/F = ", num(V_out), " ", v_unit), "Eliminated")
 bw <- text_width_mm(lab, pt) * 1.25 + 6; WA <- if (doc) 100 else 52
 by <- c(42, 28, 14, 2) + 2; bx <- rep(WA / 2, 4); bh <- 7
 boxes <- round_boxes(bx[2:3], by[2:3], bw[2:3], bh)
@@ -1673,7 +1691,10 @@ p_b <- ggplot() +
   scale_y_continuous(breaks = ax_c$breaks, limits = ax_c$limits, expand = c(0, 0)) +
   labs(x = xl, y = yl) + theme_nature() + theme(plot.margin = margin(1, 3, 1, 2, "mm"))
 pl <- pts[pts$c > 0, ]; cl <- curve[curve$c > 0 & curve$t > 0, ]
-yb <- 10^(floor(log10(min(pl$c))):ceiling(log10(max(pl$c, cl$c)))); yb <- yb[yb >= min(pl$c) / 10]
+cand <- sort(as.vector(outer(c(1, 2, 5), 10^(floor(log10(min(pl$c))):ceiling(log10(max(pl$c, cl$c)))))))
+y_top <- min(cand[cand >= max(pl$c, cl$c) * (1 - 1e-9)]); y_bot <- max(cand[cand <= min(pl$c) * (1 + 1e-9)])
+yb <- cand[cand >= y_bot & cand <= y_top]; dec <- yb[abs(log10(yb) - round(log10(yb))) < 1e-9]
+if (length(dec) >= 2) yb <- sort(unique(c(y_bot, dec, y_top)))
 p_c <- ggplot() +
   geom_line(data = pl, aes(t, c, group = id), colour = nature_pal[["grey_light"]], linewidth = pt_line(0.25)) +
   geom_point(data = pl, aes(t, c), colour = nature_pal[["grey_mid"]], size = 0.4, shape = 16) +
@@ -1690,23 +1711,32 @@ nature_check(list(p_a, p_b, p_c), W, H)
 save_nature(fig, name, W, H)
 write_source(pts, file.path("nature_figures", paste0(name, "_source_data_samples.csv")))
 write_source(nca, file.path("nature_figures", paste0(name, "_source_data_nca.csv")))
-write_source(data.frame(parameter = c("ka", "ke", "CL", "V"), estimate = c(ka, ke, CL, V),
-                        unit = c(paste0("per ", TIME_UNIT), paste0("per ", TIME_UNIT), paste0("dose unit x ", CONC_UNIT, "^-1 per ", TIME_UNIT), "dose unit / conc unit")),
+write_source(data.frame(parameter = c("ka", "ke", "CL/F", "V/F"), estimate = c(ka, ke, CL_out, V_out),
+                        unit = c(paste0("per ", TIME_UNIT), paste0("per ", TIME_UNIT), cl_unit, v_unit)),
              file.path("nature_figures", paste0(name, "_source_data_model.csv")))
-mi <- function(v) { v <- v[is.finite(v)]; paste0(num(stats::median(v)), " (", num(min(v)), "\u2013", num(max(v)), ")") }
-legend_txt <- paste0("Fig. | Pharmacokinetics of ", DRUG, " after one oral dose in ", nrow(nca), " subjects. ",
+mi <- function(v) { v <- v[is.finite(v)]; if (length(v) == 1) return(num(v)); paste0(num(stats::median(v)), " (", num(min(v)), "\u2013", num(max(v)), ")") }
+ns <- nrow(nca); subj <- function(k) paste(k, if (k == 1) "subject" else "subjects")
+early <- sum(nca$tmax <= vapply(nca$id, function(i) min(pts$t[pts$id == i]), 0))
+big_ex <- sum(nca$pct_extrapolated > 20, na.rm = TRUE)
+at0 <- length(unique(pts$id[pts$t == 0 & pts$c > 0.5 * nca$cmax[match(pts$id, nca$id)]]))   # an oral dose cannot be near its peak at once
+legend_txt <- paste0("Fig. | Pharmacokinetics of ", DRUG, " after one oral dose in ", subj(ns), ". ",
   "a, One-compartment model with first-order absorption, fitted to all ", nrow(pts), " samples together (naive pooling; R's SSfol by ",
   "nonlinear least squares): absorption rate ka = ", num(ka), " per ", TIME_UNIT, ", elimination rate ke = ", num(ke), " per ", TIME_UNIT,
-  ", clearance ", num(CL), " and volume V = CL/ke = ", num(V), " (per dose unit, ", DOSE_UNIT, "). ",
+  ", apparent clearance CL/F = ", num(CL_out), " ", cl_unit, " and apparent volume V/F = CL/ke = ", num(V_out), " ", v_unit,
+  " (F, the share of the dose absorbed, is not known from oral data). ",
   "b, Concentration against time for each subject (grey) and the fitted curve for the median dose, ", num(dose_med), " ", DOSE_UNIT,
-  " (blue); the shaded area is its AUC from 0 to ", num(max(tg)), " ", TIME_UNIT, ", ", num(auc_curve), " ", CONC_UNIT, "\u00b7", TIME_UNIT, ". ",
+  " (blue)", if (length(unique(nca$dose)) > 1) "; the doses differ between subjects and the grey curves are not dose-normalised" else "",
+  "; the shaded area is its AUC from 0 to ", num(max(tg)), " ", TIME_UNIT, ", ", num(auc_curve), " ", CONC_UNIT, "\u00b7", TIME_UNIT, ". ",
   "c, The same on a log scale, where elimination at a constant rate is a straight line. ",
   "Non-compartmental summaries per subject, median (range): Cmax ", mi(nca$cmax), " ", CONC_UNIT, "; Tmax ", mi(nca$tmax), " ", TIME_UNIT,
-  "; AUC from 0 to the last sample (linear trapezoidal rule) ", mi(nca$auc_0_t), " ", CONC_UNIT, "\u00b7", TIME_UNIT,
+  "; AUC from 0 to the last measurable concentration (linear trapezoidal rule) ", mi(nca$auc_0_t), " ", CONC_UNIT, "\u00b7", TIME_UNIT,
   "; terminal half-life (log-linear fit to the last three samples) ", mi(nca$half_life), " ", TIME_UNIT,
   "; AUC to infinity ", mi(nca$auc_0_inf), " ", CONC_UNIT, "\u00b7", TIME_UNIT, ", of which ", mi(nca$pct_extrapolated), "% extrapolated",
-  if (any(is.na(nca$lambda_z))) paste0("; no terminal rate for ", sum(is.na(nca$lambda_z)), " subject(s) (fewer than three falling samples)") else "", ". ",
-  if (n_in > nrow(pts)) paste0(n_in - nrow(pts), " of ", n_in, " rows were excluded for a missing value. ") else "No values were missing. ",
+  if (any(is.na(nca$lambda_z))) paste0("; no terminal rate for ", subj(sum(is.na(nca$lambda_z))), " (fewer than three falling samples)") else "", ". ",
+  if (big_ex) paste0("For ", subj(big_ex), " more than 20% of the AUC to infinity is extrapolated, so that value is unreliable there. ") else "",
+  if (at0) paste0("In ", subj(at0), " the concentration is already above half its peak at time 0, which does not fit one oral dose given at time 0. ") else "",
+  if (early > ns / 2) paste0("Cmax is at the first sample in ", subj(early), ": the absorption phase is not captured, so ka is poorly determined (or the dose was not oral). ") else "",
+  if (n_in > nrow(pts)) paste0(n_in - nrow(pts), " of ", n_in, if (n_in - nrow(pts) == 1) " rows was" else " rows were", " excluded for a missing value. ") else "No values were missing. ",
   if (demo) "Data: R dataset Theoph (Boeckmann, Sheiner and Beal, NONMEM Users Guide, 1994)." else paste0("Data: ", basename(DATA_FILE), "."))
 write_text(legend_txt, file.path("nature_figures", paste0(name, "_legend.txt")))
 message("Figure legend: ", legend_txt)

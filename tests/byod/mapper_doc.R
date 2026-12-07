@@ -366,7 +366,7 @@ mm_rich <- function(x, y, label, pt = NATURE$text_pt, hjust = 0.5, vjust = 0.5,
 
 # Rounded rectangles as polygons (no extra package needed).
 round_boxes <- function(x, y, w, h, r = 0.7, n = 8) {
-  w <- rep_len(w, length(x)); h <- rep_len(h, length(x))
+  y <- rep_len(y, length(x)); w <- rep_len(w, length(x)); h <- rep_len(h, length(x))
   a <- seq(0, pi / 2, length.out = n)
   do.call(rbind, lapply(seq_along(x), function(i) {
     cx <- x[i] + c(1, -1, -1, 1) * (w[i] / 2 - r)
@@ -922,6 +922,11 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     label_na <- sum(vapply(p$layers, function(l)
       if (inherits(l$geom, text_geoms)) na_labels(l, p$data) else 0, numeric(1)))
     b <- catch_drop(ggplot_build(p))
+    for (i in seq_along(b$data)) {          # a polygon with an NA corner is silently not drawn (no warning from ggplot2)
+      d <- b$data[[i]]
+      if (inherits(p$layers[[i]]$geom, "GeomPolygon") && all(c("x", "y") %in% names(d)) && any(is.na(d$x) | is.na(d$y)))
+        dropped <- c(dropped, sprintf("A polygon layer has %d corners with a missing coordinate; it is not drawn.", sum(is.na(d$x) | is.na(d$y))))
+    }
     ragg::agg_png(tempfile(fileext = ".png")); catch_drop(ggplotGrob(p)); grDevices::dev.off()
     th <- p$theme
     if (!isTRUE(attr(th, "complete"))) th <- theme_get() + th
