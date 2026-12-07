@@ -1613,10 +1613,27 @@ pad <- 0.03; P_X <- X_RANGE + c(-1, 1) * pad * sx; P_Y <- Y_RANGE + c(-1, 1) * p
 
 ## ---- 5a. Evaluate the equations (vectorised if they allow it, else point by point)
 ev <- function(f, x, y, nm) {
-  v <- tryCatch(suppressWarnings(f(x, y)), error = function(e)
-    stop(nm, " gives an error: ", conditionMessage(e), ". Check the equation at the top of the script; nothing was saved."))
-  if (length(v) == 1L && length(x) > 1L) v <- rep(v, length(x))           # a constant
-  if (length(v) != length(x)) v <- mapply(function(a, b) suppressWarnings(f(a, b))[1], x, y)
+  one <- function(a, b) {                                   # one point
+    r <- tryCatch(suppressWarnings(f(a, b)), error = function(e)
+      stop(nm, " gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
+           ". Check the equation at the top of the script; nothing was saved."))
+    if (length(r) != 1L) stop(nm, " must give one number for one point; it gave ", length(r), "; nothing was saved.")
+    r
+  }
+  v <- tryCatch(suppressWarnings(f(x, y)), error = function(e) NULL)
+  # not vectorised (it uses if(), min(), max() ..., or gives one number for many points): one point at a time
+  if (!is.null(v) && length(v) == length(x) && length(x) > 2L) {
+    # a function such as min(1, x) - y returns the right length but is not taken point by point:
+    # spot-check three points one at a time
+    k <- unique(c(1L, (length(x) + 1L) %/% 2L, length(x)))
+    vk <- suppressWarnings(as.numeric(v[k])); ok1 <- vapply(k, function(i) {
+      r <- tryCatch(suppressWarnings(as.numeric(f(x[i], y[i]))), error = function(e) NA_real_)
+      length(r) == 1L && ((is.na(r) && is.na(vk[match(i, k)])) || isTRUE(all.equal(r, vk[match(i, k)])))
+    }, TRUE)
+    if (!all(ok1)) v <- NULL
+  }
+  if (is.null(v) || length(v) != length(x) || (length(x) > 1L && !is.numeric(v) && !is.logical(v)))
+    v <- mapply(one, x, y)
   v <- suppressWarnings(as.numeric(v)); v[!is.finite(v)] <- NA; v
 }
 vel <- function(x, y) cbind(ev(F_X, x, y, "F_X"), ev(F_Y, x, y, "F_Y"))
@@ -1633,11 +1650,13 @@ if (all(bad_g[inside_g]))
   stop("F_X or F_Y gives no finite value anywhere in X_RANGE x Y_RANGE; nothing was saved.")
 n_bad <- sum(bad_g); n_in_g <- sum(inside_g)
 
+typ_speed <- stats::median(sqrt((gv[inside_g, 1] / sx)^2 + (gv[inside_g, 2] / sy)^2), na.rm = TRUE)
+if (!is.finite(typ_speed) || typ_speed == 0) typ_speed <- 1
 # Direction of motion in panel-scaled coordinates (q = position / range), unit length
 to_q <- function(x, y) cbind((x - x0) / sx, (y - y0) / sy)
 dir_q <- function(q) {
   v <- vel(x0 + q[1] * sx, y0 + q[2] * sy); d <- c(v[1] / sx, v[2] / sy); s <- sqrt(sum(d^2))
-  if (!is.finite(s) || s < 1e-14) return(NULL); d / s
+  if (!is.finite(s) || s < 1e-12 * typ_speed) return(NULL); d / s
 }
 
 ## ---- 5b. Equilibria: Newton's method from a 12 x 12 grid, then the Jacobian ----
@@ -1646,8 +1665,6 @@ jac <- function(x, y) {
   v <- vel(c(x + hx, x - hx, x, x), c(y, y, y + hy, y - hy))
   cbind((v[1, ] - v[2, ]) / (2 * hx), (v[3, ] - v[4, ]) / (2 * hy))       # rows F_X, F_Y; columns d/dx, d/dy
 }
-typ_speed <- stats::median(sqrt((gv[inside_g, 1] / sx)^2 + (gv[inside_g, 2] / sy)^2), na.rm = TRUE)
-if (!is.finite(typ_speed) || typ_speed == 0) typ_speed <- 1
 newton <- function(x, y) {
   for (it in 1:60) {
     f <- vel(x, y); if (anyNA(f)) return(NULL)
@@ -1661,14 +1678,20 @@ newton <- function(x, y) {
   f <- vel(x, y); if (!anyNA(f) && sqrt((f[1] / sx)^2 + (f[2] / sy)^2) < 1e-9 * typ_speed) c(x, y) else NULL
 }
 cen <- (seq_len(12) - 0.5) / 12
-eqs <- matrix(numeric(), 0, 2)
+found <- matrix(numeric(), 0, 3)
 for (a in cen) for (b in cen) {
   r <- newton(x0 + a * sx, y0 + b * sy)
   if (is.null(r)) next
   q <- to_q(r[1], r[2])
   if (any(q < -1e-7) || any(q > 1 + 1e-7)) next                         # only equilibria in the region
-  if (nrow(eqs) && min(sqrt(((eqs[, 1] - r[1]) / sx)^2 + ((eqs[, 2] - r[2]) / sy)^2)) < 1e-5) next
-  eqs <- rbind(eqs, r)
+  f <- vel(r[1], r[2]); found <- rbind(found, c(r, sqrt((f[1] / sx)^2 + (f[2] / sy)^2)))
+}
+# Newton stops short of a degenerate root at slightly different points from different starts, so roots
+# closer than 0.1 % of the panel are one equilibrium (the most accurate one is kept)
+eqs <- matrix(numeric(), 0, 2)
+for (i in order(found[, 3])) {
+  if (nrow(eqs) && min(sqrt(((eqs[, 1] - found[i, 1]) / sx)^2 + ((eqs[, 2] - found[i, 2]) / sy)^2)) < 1e-3) next
+  eqs <- rbind(eqs, found[i, 1:2])
 }
 if (nrow(eqs) > 25)
   stop(nrow(eqs), " equilibria found in the region: they are probably not isolated (a whole curve of them). ",
@@ -1679,15 +1702,29 @@ eqs <- eqs[order(eqs[, 1], eqs[, 2]), , drop = FALSE]
 Jt <- lapply(list(c(0.21, 0.37), c(0.73, 0.18), c(0.46, 0.81)), function(q) jac(x0 + q[1] * sx, y0 + q[2] * sy))
 linear_sys <- !any(vapply(Jt, anyNA, TRUE)) &&
   all(vapply(Jt[-1], function(J) max(abs(J - Jt[[1]])) <= 1e-6 * max(abs(Jt[[1]]), 1e-12), TRUE))
+J_scale <- stats::median(vapply(Jt, function(J) max(abs(J)), 0), na.rm = TRUE)   # the system's own rate scale
+if (!is.finite(J_scale) || J_scale == 0) J_scale <- 1
+# An eigenvalue below 0.1 % of that scale counts as zero: the root of a degenerate equilibrium is only
+# accurate to about that, and the linear test cannot decide such an equilibrium anyway
+# eigen() loses accuracy on very small matrices (rates near 1e-15): scale to 1 first
+eig <- function(J) { m <- max(abs(J)); if (!is.finite(m) || m == 0) return(eigen(J)); e <- eigen(J / m); e$values <- e$values * m; e }
 classify <- function(J) {
   s <- max(abs(J)); tr <- sum(diag(J)); dt <- det(J); disc <- tr^2 - 4 * dt
-  if (s == 0 || abs(dt) < 1e-6 * s^2) return("degenerate")
+  if (s == 0 || min(Mod(eig(J)$values)) < 1e-3 * max(J_scale, s)) return("degenerate")
   if (dt < 0) return("saddle")
   if (abs(tr) < 1e-6 * s) return(if (linear_sys) "linear centre" else "centre")
   paste(if (tr < 0) "stable" else "unstable", if (disc >= -1e-9 * s^2) "node" else "spiral")
 }
+for (i in seq_len(nrow(eqs))) if (classify(jac(eqs[i, 1], eqs[i, 2])) == "degenerate") {   # snap to a round value
+  for (k in 1:2) { sp <- c(sx, sy)[k]; v <- eqs[i, k]; rr <- round(v / (1e-3 * sp)) * 1e-3 * sp
+    if (abs(v) < 1e-3 * sp) eqs[i, k] <- 0 else if (abs(v - rr) < 1e-4 * sp) eqs[i, k] <- signif(rr, 6) }
+}
+n_deg <- sum(vapply(seq_len(nrow(eqs)), function(i) classify(jac(eqs[i, 1], eqs[i, 2])) == "degenerate", TRUE))
+if (n_deg >= 3)
+  stop(n_deg, " degenerate equilibria (a zero eigenvalue) found in the region: they probably form a whole curve or ",
+       "line of equilibria, which a phase portrait cannot show as isolated points; nothing was saved.")
 eq_df <- do.call(rbind, lapply(seq_len(nrow(eqs)), function(i) {
-  J <- jac(eqs[i, 1], eqs[i, 2]); e <- eigen(J); type <- classify(J)
+  J <- jac(eqs[i, 1], eqs[i, 2]); e <- eig(J); type <- classify(J)
   data.frame(x = eqs[i, 1], y = eqs[i, 2], type = type, trace = sum(diag(J)), determinant = det(J),
              eig1_re = Re(e$values[1]), eig1_im = Im(e$values[1]), eig2_re = Re(e$values[2]), eig2_im = Im(e$values[2]))
 }))
@@ -1698,9 +1735,12 @@ eq_df$cls <- ifelse(grepl("^stable", eq_df$type), "stable", ifelse(grepl("^unsta
 eq_q <- if (nrow(eq_df)) to_q(eq_df$x, eq_df$y) else matrix(numeric(), 0, 2)
 
 ## ---- 5c. Trajectories (RK4 along the unit direction, steps of 0.4 % of the panel)
-h <- 0.004; r_eq <- 0.012; box <- c(-pad - 0.01, 1 + pad + 0.01); max_turns <- 8; n_wound <- 0
-flow <- function(q, sgn, max_n = 4000) {                 # path in q, in the order of integration
+h <- 0.004; r_eq <- 0.012; box <- c(-pad - 0.01, 1 + pad + 0.01); max_turns <- 8; n_wound <- 0; n_jump <- 0
+# A path stops at an equilibrium only where it can end: forwards at a stable (or undecided) one,
+# backwards at an unstable (or undecided) one; it passes saddles (a separatrix may end at one)
+flow <- function(q, sgn, max_n = 4000, saddles = FALSE) {  # path in q, in the order of integration
   out <- matrix(NA_real_, max_n + 1, 2); out[1, ] <- q; n <- 1
+  ends <- eq_df$cls %in% c(if (sgn > 0) "stable" else "unstable", "undecided", if (saddles) "saddle")
   d0 <- if (nrow(eq_q)) sqrt(colSums((t(eq_q) - q)^2)) else numeric()
   home <- which(d0 < r_eq); left <- !length(home)
   f <- function(p) { d <- dir_q(p); if (is.null(d)) NULL else sgn * d }
@@ -1710,12 +1750,17 @@ flow <- function(q, sgn, max_n = 4000) {                 # path in q, in the ord
     k2 <- f(q + h / 2 * k1);   if (is.null(k2)) break
     k3 <- f(q + h / 2 * k2);   if (is.null(k3)) break
     k4 <- f(q + h * k3);       if (is.null(k4)) break
+    if (sum(k1 * k4) < 0) {                                 # the direction flips within one step:
+      v <- vel(x0 + q[1] * sx, y0 + q[2] * sy)               # at a pole if the motion is fast there,
+      if (all(is.finite(v)) && sqrt((v[1] / sx)^2 + (v[2] / sy)^2) > 10 * typ_speed) n_jump <<- n_jump + 1
+      break                                                  # else at an equilibrium the curve has reached
+    }
     q <- q + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); n <- n + 1; out[n, ] <- q
     if (any(q < box[1]) || any(q > box[2])) break
     if (nrow(eq_q)) {
       d <- sqrt(colSums((t(eq_q) - q)^2))
       if (!left && all(d[home] > 2 * r_eq)) left <- TRUE
-      hit <- which(d < r_eq & (left | !seq_along(d) %in% home))
+      hit <- which(d < r_eq & ends & (left | !seq_along(d) %in% home))
       if (length(hit)) { n <- n + 1; out[n, ] <- eq_q[hit[1], ]; break }
       j <- which.min(d); a <- atan2(q[2] - eq_q[j, 2], q[1] - eq_q[j, 1])  # turns around the nearest equilibrium
       wind <- if (j == prev_j) wind + ((a - prev_a + pi) %% (2 * pi) - pi) else 0; prev_j <- j; prev_a <- a
@@ -1733,7 +1778,7 @@ if (!is.data.frame(starts) || !all(c("x", "y") %in% names(starts)) || !nrow(star
 sq <- to_q(starts$x, starts$y)
 if (any(sq < 0 | sq > 1))
   stop("Every point in STARTS must lie inside X_RANGE and Y_RANGE; ", sum(rowSums(sq < 0 | sq > 1) > 0),
-       " do not. Nothing was saved.")
+       " do not; nothing was saved.")
 hl <- HIGHLIGHT
 if (!is.null(hl) && (!is.numeric(hl) || any(hl != round(hl)) || any(hl < 1 | hl > nrow(starts))))
   stop("HIGHLIGHT must give row numbers of STARTS (1 to ", nrow(starts), "); nothing was saved.")
@@ -1745,12 +1790,12 @@ for (i in seq_len(nrow(sq))) {
 }
 n_sad <- sum(eq_df$type == "saddle")
 if (isTRUE(SEPARATRICES)) for (i in which(eq_df$type == "saddle")) {
-  e <- eigen(jac(eq_df$x[i], eq_df$y[i]))
+  e <- eig(jac(eq_df$x[i], eq_df$y[i]))
   for (j in 1:2) {
     v <- Re(e$vectors[, j]); v <- c(v[1] / sx, v[2] / sy); v <- v / sqrt(sum(v^2))
     stab <- Re(e$values[j]) < 0
     for (s in c(1, -1)) {
-      p <- flow(eq_q[i, ] + s * 0.004 * v, if (stab) -1 else 1)
+      p <- flow(eq_q[i, ] + s * 0.004 * v, if (stab) -1 else 1, saddles = TRUE)
       p <- rbind(eq_q[i, ], p)
       if (stab) p <- p[nrow(p):1, , drop = FALSE]                         # time order: into the saddle
       paths[[length(paths) + 1]] <- list(kind = "sep", id = sprintf("saddle (%s, %s) %s", signif(eq_df$x[i], 3),
@@ -1795,10 +1840,17 @@ arr_t <- if (length(arrows_t)) do.call(rbind, arrows_t) else NULL
 
 ## ---- 5d. Nullclines: zero contours of dx/dt and dy/dt on the 240 x 240 grid ----
 null_rows <- list(); edge_nc <- list()
-num <- function(v, d = 3) true_minus(as.character(signif(ifelse(abs(v) < 1e-9, 0, v), d)))
+num <- function(v, d = 3, scale = 1) true_minus(as.character(signif(ifelse(abs(v) < 1e-9 * scale, 0, v), d)))
+n_pole <- 0
 for (w in c("nx", "ny")) {
-  cl <- grDevices::contourLines(gx, gy, if (w == "nx") zx else zy, levels = 0)
+  zz <- if (w == "nx") zx else zy; fw_ <- if (w == "nx") F_X else F_Y
+  med_abs <- stats::median(abs(zz[matrix(inside_g, ng, ng)]), na.rm = TRUE)
+  cl <- grDevices::contourLines(gx, gy, zz, levels = 0)
   for (c1 in cl) for (pc in clip_poly(to_q(c1$x, c1$y))) {
+    # a contour where the function jumps from - to + (a pole, 1/x) is not a zero: the function is far
+    # from 0 on it; those segments are left out
+    fz <- ev(fw_, x0 + pc[, 1] * sx, y0 + pc[, 2] * sy, if (w == "nx") "F_X" else "F_Y")
+    far <- !is.finite(fz) | abs(fz) > 0.05 * max(med_abs, 1e-300)
     # segments lying along a panel edge would hide under the axis line: leave them out,
     # note which edge they were on, and keep the rest of the contour as separate pieces
     # (a run of such segments counts only if it runs at least 2 % of the panel along the
@@ -1806,6 +1858,7 @@ for (w in c("nx", "ny")) {
     on_e <- cbind(abs(pc[, 1] + pad) < 1e-3, abs(pc[, 1] - 1 - pad) < 1e-3, abs(pc[, 2] + pad) < 1e-3, abs(pc[, 2] - 1 - pad) < 1e-3)
     seg_e <- on_e[-nrow(pc), , drop = FALSE] & on_e[-1, , drop = FALSE]
     drop_seg <- rowSums(seg_e) > 0
+    pole_seg <- far[-nrow(pc)] | far[-1]; if (any(pole_seg)) n_pole <- n_pole + 1
     seg_len <- sqrt(rowSums(diff(pc)^2)); rr <- cumsum(c(TRUE, diff(drop_seg) != 0))
     for (r in unique(rr[drop_seg])) if (sum(seg_len[rr == r]) < 0.02) { drop_seg[rr == r] <- FALSE; seg_e[rr == r, ] <- FALSE }
     if (any(drop_seg)) {
@@ -1813,6 +1866,7 @@ for (w in c("nx", "ny")) {
                 paste0(Y_NAME, " = ", num(P_Y[1])), paste0(Y_NAME, " = ", num(P_Y[2])))[colSums(seg_e) > 0]
       for (a in e_at) edge_nc[[length(edge_nc) + 1]] <- data.frame(kind = w, at = a)
     }
+    drop_seg <- drop_seg | pole_seg
     run <- cumsum(c(TRUE, diff(drop_seg) != 0))            # runs of kept segments become pieces
     for (r in unique(run[!drop_seg])) {
       sg <- which(run == r); pc2 <- pc[c(sg, max(sg) + 1), , drop = FALSE]
@@ -1859,12 +1913,14 @@ if (!is.null(LYAPUNOV)) {
     pid <- pid + 1; lr[[length(lr) + 1]] <- data.frame(piece = pid, kind = "lyap", level = c1$level,
                                                        x = x0 + pc[, 1] * sx, y = y0 + pc[, 2] * sy) }
   if (length(lr)) lyap <- do.call(rbind, lr)
-  # dV/dt = V_x dx/dt + V_y dy/dt at the interior grid points in the region (central differences)
-  ii <- 2:(ng - 1)
-  vx <- (zv[ii + 1, ii] - zv[ii - 1, ii]) / (gx[3] - gx[1]); vy <- (zv[ii, ii + 1] - zv[ii, ii - 1]) / (gy[3] - gy[1])
-  fx_i <- zx[ii, ii]; fy_i <- zy[ii, ii]; ins <- matrix(inside_g, ng, ng)[ii, ii]
-  vd <- (vx * fx_i + vy * fy_i)[ins]; sc <- stats::median((abs(vx * fx_i) + abs(vy * fy_i))[ins], na.rm = TRUE)
-  vd <- vd[is.finite(vd)]; tol <- 1e-4 * max(sc, 1e-300)
+  # dV/dt = V_x dx/dt + V_y dy/dt at the grid points in the region, V_x and V_y by central
+  # differences with steps of 1e-5 of the range (accurate to about 1e-10, far below the 1e-6 tolerance)
+  gxi <- rep(gx, ng)[inside_g]; gyi <- rep(gy, each = ng)[inside_g]; hx <- 1e-5 * sx; hy <- 1e-5 * sy
+  vx <- (ev(LYAPUNOV, gxi + hx, gyi, "LYAPUNOV") - ev(LYAPUNOV, gxi - hx, gyi, "LYAPUNOV")) / (2 * hx)
+  vy <- (ev(LYAPUNOV, gxi, gyi + hy, "LYAPUNOV") - ev(LYAPUNOV, gxi, gyi - hy, "LYAPUNOV")) / (2 * hy)
+  fx_i <- gv[inside_g, 1]; fy_i <- gv[inside_g, 2]
+  vd <- vx * fx_i + vy * fy_i; sc <- stats::median(abs(vx * fx_i) + abs(vy * fy_i), na.rm = TRUE)
+  vd <- vd[is.finite(vd)]; tol <- 1e-6 * max(sc, 1e-300)
   vdot <- list(min = min(vd), max = max(vd), n = length(vd),
                sign = if (all(abs(vd) <= tol)) "zero" else if (all(vd <= tol)) "nonpositive" else
                       if (all(vd >= -tol)) "nonnegative" else "both")
@@ -1891,6 +1947,7 @@ eq_fill <- c(stable = nature_pal[["ink"]], unstable = "white", saddle = nature_p
              undecided = "white")
 eq_shape <- c(stable = 21, unstable = 21, saddle = 21, centre = 23, undecided = 22)
 k_eq <- intersect(names(eq_lab), unique(eq_df$cls))
+right_mm <- 2.5
 brk <- function(r) { b <- pretty(r, 5); b[b >= r[1] - 1e-9 * diff(r) & b <= r[2] + 1e-9 * diff(r)] }
 make_fig <- function(field = NULL) {
   ggplot() +
@@ -1929,8 +1986,11 @@ make_fig <- function(field = NULL) {
           legend.box.spacing = grid::unit(1, "mm"), legend.spacing.y = grid::unit(0.3, "mm"),
           legend.key.width = grid::unit(4, "mm"), legend.key.height = grid::unit(2.6, "mm"),
           legend.justification = "left", legend.box.just = "left",
-          plot.margin = margin(1, 2.5, 1, 1, "mm"))
+          plot.margin = margin(1, right_mm, 1, 1, "mm"))
 }
+bx <- brk(X_RANGE); xl <- format(bx, trim = TRUE)
+over <- text_width_mm(xl[length(xl)], NATURE$small_pt) / 2 - (P_X[2] - bx[length(bx)]) / diff(P_X) * 70
+right_mm <- max(2.5, over + 0.8)                           # the last x tick label must fit (70 mm: a lower bound of the panel width)
 fig <- make_fig()
 ps <- panel_size_mm(fig, W, H); pw <- ps$width_mm[1]; ph <- ps$height_mm[1]
 nax <- max(6, round(pw / 5)); nay <- max(6, round(ph / 5)); L_mm <- 2.4   # one arrow per ~5 mm, 2.4 mm long
@@ -1963,11 +2023,12 @@ expr_text <- function(f) {
   b <- body(f)
   if (is.call(b) && identical(b[[1]], as.name("{"))) return(NULL)
   s <- body_txt(f)
-  s <- gsub("([0-9.]+) \\* ([A-Za-z(])", "\\1\\2", s)          # 2 * y -> 2y
+  s <- gsub("\\^2(?![0-9.])", "\u00b2", s, perl = TRUE); s <- gsub("\\^3(?![0-9.])", "\u00b3", s, perl = TRUE)
+  s <- gsub("([0-9.]+) \\* ([A-Za-z(])", "\\1\\2", s)
+  s <- gsub("([\u00b2\u00b3]) \\* ([A-Za-z(])", "\\1\\2", s)     # x^2 * y -> x2y with a superscript          # 2 * y -> 2y
   s <- gsub("\\b([A-Za-z]) \\* \\(", "\\1(", s, perl = TRUE)   # x * ( -> x(
   s <- gsub("\\) \\* \\(", ")(", s); s <- gsub("\\) \\* ([A-Za-z])", ")\\1", s)
   s <- gsub(" \\* ", " \u00b7 ", s)
-  s <- gsub("\\^2\\b", "\u00b2", s, perl = TRUE); s <- gsub("\\^3\\b", "\u00b3", s, perl = TRUE)
   s <- gsub(" - ", " \u2212 ", s); s <- gsub("(^|\\()-", "\\1\u2212", s)
   s <- gsub("(?<![A-Za-z_.])x(?![A-Za-z_0-9.])", X_NAME, s, perl = TRUE)     # also in "2x"
   s <- gsub("(?<![A-Za-z_.])y(?![A-Za-z_0-9.])", Y_NAME, s, perl = TRUE)
@@ -1979,16 +2040,17 @@ if (is.null(EQUATIONS)) {
   EQUATIONS <- if (!is.null(e1) && !is.null(e2)) paste0(e1, ", ", e2) else NULL
 }
 eig_txt <- function(i) {
-  r <- eq_df[i, ]
-  if (abs(r$eig1_im) > 1e-9 * max(1, abs(r$eig1_re)))
-    paste0(num(r$eig1_re), " \u00b1 ", num(abs(r$eig1_im)), "i") else
-    paste0(num(r$eig1_re), " and ", num(r$eig2_re))
+  r <- eq_df[i, ]; m <- max(abs(c(r$eig1_re, r$eig1_im, r$eig2_re, r$eig2_im)), 1e-300)
+  if (r$type == "degenerate") m <- max(m, 1e4 * J_scale)   # below 1e-5 of the system's rate scale is 0 (rounding)
+  if (abs(r$eig1_im) > 1e-9 * m)
+    paste0(num(r$eig1_re, scale = m), " \u00b1 ", num(abs(r$eig1_im), scale = m), "i") else
+    paste0(num(r$eig1_re, scale = m), " and ", num(r$eig2_re, scale = m))
 }
 type_word <- c("stable node" = "stable node", "unstable node" = "unstable node", "stable spiral" = "stable spiral",
                "unstable spiral" = "unstable spiral", saddle = "saddle",
                centre = "centre of the linearisation (the linear test cannot decide)",
                "linear centre" = "centre (the system is linear: stable, not asymptotically stable)",
-               degenerate = "degenerate (a zero eigenvalue; the linear test cannot decide)")
+               degenerate = "degenerate (an eigenvalue of 0, or near it; the linear test cannot decide)")
 eq_list <- if (nrow(eq_df)) paste0(vapply(seq_len(nrow(eq_df)), function(i)
   paste0("(", num(eq_df$x[i]), ", ", num(eq_df$y[i]), "), ", type_word[[eq_df$type[i]]], " (eigenvalues ", eig_txt(i), ")"),
   ""), collapse = "; ") else ""
@@ -2008,9 +2070,12 @@ legend_txt <- paste0("Fig. | Phase portrait of ", SYSTEM_OF, ". ",
   if (nrow(edge_df)) paste0("Also nullclines, not drawn over the axis line", if (nrow(edge_df) > 1) "s" else "",
     ": the panel edge", if (nrow(edge_df) > 1) "s " else " ",
     and_list(paste0(edge_df$at, " (d", ifelse(edge_df$kind == "nx", X_NAME, Y_NAME), "/dt = 0)")), ". ") else "",
-  "Black curves: trajectories ", if (TRAJ_TIME == "forward") "from " else "through ", n_traj, " chosen point",
-  if (n_traj > 1) "s" else "", if (TRAJ_TIME == "forward") ", followed forwards in time" else
-  ", followed forwards and backwards in time", " until they leave the region or reach an equilibrium; ",
+  if (n_traj > 1) "Black curves: trajectories " else "Black curve: the trajectory ",
+  if (TRAJ_TIME == "forward") "from " else "through ",
+  if (n_traj <= 8) and_list(paste0("(", num(starts$x), ", ", num(starts$y), ")")) else paste0(n_traj, " chosen points"),
+  if (TRAJ_TIME == "forward") ", followed forwards in time" else
+  ", followed forwards and backwards in time",
+  if (n_traj > 1) " until they leave the region or reach an equilibrium; " else " until it leaves the region or reaches an equilibrium; ",
   "arrowheads point forwards in time. ",
   if (length(hl)) paste0("Thick vermillion: the trajector", if (length(hl) > 1) "ies" else "y", " from (",
     paste0(num(starts$x[hl]), ", ", num(starts$y[hl]), collapse = "), ("), ")",
@@ -2024,7 +2089,11 @@ legend_txt <- paste0("Fig. | Phase portrait of ", SYSTEM_OF, ". ",
            nonpositive = "is \u2264 0 at every point in the region", nonnegative = "is \u2265 0 at every point in the region",
            both = paste0("takes both signs in the region (from ", num(vdot$min), " to ", num(vdot$max), ")")),
     " (a numerical check, not a proof). ") else "",
-  if (n_wound) paste0("Curves that keep circling an equilibrium are stopped after ", max_turns, " turns. ") else "",
+  if (n_pole) paste0("Where d", X_NAME, "/dt or d", Y_NAME, "/dt jumps from \u2212\u221e to +\u221e (a pole), no nullcline is ",
+                     "drawn. ") else "",
+  if (n_jump) "Curves stop where the direction of motion jumps (at a pole of the equations). " else "",
+  if (n_wound) paste0("Curves still circling an equilibrium after ", max_turns, " turns are cut there for clarity; ",
+                      "they continue to circle (a cut end is not an end point or a cycle). ") else "",
   if (isTRUE(SEPARATRICES) && n_sad) paste0("Purple curves: the separatrices of the saddle", if (n_sad > 1) "s" else "",
     ", the trajectories that run into a saddle (its stable manifold) and out of it (its unstable manifold). ") else "",
   if (nrow(eq_df)) paste0(if (nrow(eq_df) == 1) "Equilibrium" else paste0(nrow(eq_df), " equilibria"),

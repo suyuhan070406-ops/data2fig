@@ -79,12 +79,15 @@ done
 # phase-portrait template on other systems (models, not data): a damped pendulum, the Van der
 # Pol oscillator in document mode, and a reversed range or equations with no finite value (must stop)
 for f in phase_portrait_pendulum phase_portrait_vdp_doc phase_portrait_bad_range phase_portrait_nonfinite \
-         phase_portrait_lyapunov phase_portrait_options phase_portrait_linear_centre phase_portrait_bad_highlight; do
+         phase_portrait_lyapunov phase_portrait_options phase_portrait_linear_centre phase_portrait_bad_highlight \
+         phase_portrait_bad_start phase_portrait_not_vectorised phase_portrait_saddle_node \
+         phase_portrait_line_eq phase_portrait_pole; do
   cat src/phase_portrait_header.R tests/byod/src/${f}_settings.R src/kit.R src/phase_portrait_body.R > tests/byod/${f}.R
 done
 # slope-field template on other equations (models, not data): dy/dt = t - y, a semi-stable equilibrium
 # in document mode, and an initial value outside the region or dy/dt = 0 everywhere (must stop)
-for f in slope_field_linear slope_field_semistable_doc slope_field_bad_start slope_field_zero; do
+for f in slope_field_linear slope_field_semistable_doc slope_field_bad_start slope_field_zero \
+         slope_field_gompertz slope_field_pole slope_field_constant; do
   cat src/slope_field_header.R tests/byod/src/${f}_settings.R src/kit.R src/slope_field_body.R > tests/byod/${f}.R
 done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"

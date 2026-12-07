@@ -13,8 +13,8 @@ T_RANGE <- c(0, 4)       # the horizontal axis: from, to
 Y_RANGE <- c(0, 4)       # the vertical axis: from, to (equilibria are searched inside it)
 STARTS  <- data.frame(   # initial values (t0, y0) of the drawn solutions
   t = 0, y = c(0.3, 0.8, 0.95, 1.05, 1.3, 2, 3.9))   # NULL = 7 values of y at the left edge
-SOL_TIME <- "both"       # "both": each solution followed backwards and forwards in t from its
-                         # initial value; "forward": only forwards (t >= t0)
+SOL_TIME <- "forward"    # "forward": each solution followed forwards in t from its initial value
+                         # (t >= t0); "both": also backwards (for initial values inside the panel)
 PHASE_LINE <- TRUE       # for an autonomous equation: draw its phase line beside the panel
 ## Wording on the axes and in the legend (NULL = the demo wording, or plain t and y)
 X_LABEL     <- NULL  # horizontal axis title, unit in parentheses, e.g. "Time, t (years)"

@@ -13,8 +13,8 @@ T_RANGE <- c(0, 4)       # the horizontal axis: from, to
 Y_RANGE <- c(0, 4)       # the vertical axis: from, to (equilibria are searched inside it)
 STARTS  <- data.frame(   # initial values (t0, y0) of the drawn solutions
   t = 0, y = c(0.3, 0.8, 0.95, 1.05, 1.3, 2, 3.9))   # NULL = 7 values of y at the left edge
-SOL_TIME <- "both"       # "both": each solution followed backwards and forwards in t from its
-                         # initial value; "forward": only forwards (t >= t0)
+SOL_TIME <- "forward"    # "forward": each solution followed forwards in t from its initial value
+                         # (t >= t0); "both": also backwards (for initial values inside the panel)
 PHASE_LINE <- TRUE       # for an autonomous equation: draw its phase line beside the panel
 ## Wording on the axes and in the legend (NULL = the demo wording, or plain t and y)
 X_LABEL     <- NULL  # horizontal axis title, unit in parentheses, e.g. "Time, t (years)"
@@ -1607,10 +1607,27 @@ pad <- 0.03; P_T <- T_RANGE + c(-1, 1) * pad * st; P_Y <- Y_RANGE + c(-1, 1) * p
 
 ## ---- 5a. Evaluate the equation (vectorised if it allows it, else point by point) -
 ev <- function(f, t, y) {
-  v <- tryCatch(suppressWarnings(f(t, y)), error = function(e)
-    stop("F_Y gives an error: ", conditionMessage(e), ". Check the equation at the top of the script; nothing was saved."))
-  if (length(v) == 1L && length(t) > 1L) v <- rep(v, length(t))           # a constant
-  if (length(v) != length(t)) v <- mapply(function(a, b) suppressWarnings(f(a, b))[1], t, y)
+  one <- function(a, b) {                                   # one point
+    r <- tryCatch(suppressWarnings(f(a, b)), error = function(e)
+      stop("F_Y gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
+           ". Check the equation at the top of the script; nothing was saved."))
+    if (length(r) != 1L) stop("F_Y must give one number for one point; it gave ", length(r), "; nothing was saved.")
+    r
+  }
+  v <- tryCatch(suppressWarnings(f(t, y)), error = function(e) NULL)
+  # not vectorised (it uses if(), min(), max() ..., or gives one number for many points): one point at a time
+  if (!is.null(v) && length(v) == length(t) && length(t) > 2L) {
+    # a function such as min(1, x) - y returns the right length but is not taken point by point:
+    # spot-check three points one at a time
+    k <- unique(c(1L, (length(t) + 1L) %/% 2L, length(t)))
+    vk <- suppressWarnings(as.numeric(v[k])); ok1 <- vapply(k, function(i) {
+      r <- tryCatch(suppressWarnings(as.numeric(f(t[i], y[i]))), error = function(e) NA_real_)
+      length(r) == 1L && ((is.na(r) && is.na(vk[match(i, k)])) || isTRUE(all.equal(r, vk[match(i, k)])))
+    }, TRUE)
+    if (!all(ok1)) v <- NULL
+  }
+  if (is.null(v) || length(v) != length(t) || (length(t) > 1L && !is.numeric(v) && !is.logical(v)))
+    v <- mapply(one, t, y)
   v <- suppressWarnings(as.numeric(v)); v[!is.finite(v)] <- NA; v
 }
 ng <- 240
@@ -1629,29 +1646,48 @@ if (scale_f == 0) stop("F_Y is 0 everywhere in the region: every constant is a s
 ys <- seq(y0, y0 + sy, length.out = 401)
 ts <- t0 + c(0.05, 0.37, 0.71, 0.96) * st
 fy <- sapply(ts, function(tt) ev(F_Y, rep(tt, length(ys)), ys))
-autonomous <- !anyNA(fy) && max(abs(fy - fy[, 1])) <= 1e-9 * max(abs(fy), 1e-300)
-eqs <- data.frame(y = numeric(), type = character())
-if (autonomous) {
-  f1 <- function(y) ev(F_Y, rep(ts[1], length(y)), y)
-  yy <- seq(y0, y0 + sy, length.out = 4001); fv <- f1(yy); tol0 <- 1e-10 * max(abs(fv))
-  roots <- yy[abs(fv) <= tol0]                                           # zeros on the grid
-  sc <- which(sign(fv[-1]) * sign(fv[-length(fv)]) < 0)                  # sign changes
+fin <- rowSums(is.finite(fy)) == ncol(fy)                 # compare only where F_Y is defined
+autonomous <- sum(fin) >= 20 && max(abs(fy[fin, ] - fy[fin, 1])) <= 1e-9 * max(abs(fy[fin, ]), 1e-300)
+# zeros in y of F_Y(t_k, y): sign changes refined by uniroot, touching zeros by optimize; a "root" where
+# |F_Y| stays large is a pole (1/y), not a zero, and is left out
+zeros_at <- function(tk) {
+  f1 <- function(y) ev(F_Y, rep(tk, length(y)), y)
+  yy <- seq(y0, y0 + sy, length.out = 4001); fv <- f1(yy); big <- max(abs(fv), na.rm = TRUE)
+  ok <- is.finite(fv); roots <- yy[ok & abs(fv) <= 1e-10 * big]
+  sc <- which(ok[-1] & ok[-length(fv)] & sign(fv[-1]) * sign(fv[-length(fv)]) < 0)
   for (i in sc) roots <- c(roots, stats::uniroot(f1, yy[c(i, i + 1)], tol = 1e-12 * sy)$root)
-  lm <- which(diff(sign(diff(abs(fv)))) > 0) + 1                         # touching zeros (no sign change)
+  af <- ifelse(ok, abs(fv), Inf)
+  lm <- which(diff(sign(diff(af))) > 0) + 1
   for (i in lm) {
     o <- stats::optimize(function(y) abs(f1(y)), yy[c(i - 1, i + 1)], tol = 1e-12 * sy)
-    if (o$objective <= 1e-8 * max(abs(fv))) roots <- c(roots, o$minimum)
+    if (o$objective <= 1e-8 * big) roots <- c(roots, o$minimum)
   }
-  roots <- sort(roots); roots <- roots[c(TRUE, diff(roots) > 1e-6 * sy)]
+  roots <- roots[vapply(roots, function(r) { v <- f1(r); is.finite(v) && abs(v) <= 1e-6 * big }, TRUE)]
+  roots <- sort(roots); roots[c(TRUE, diff(roots) > 1e-6 * sy)]
+}
+eqs <- data.frame(y = numeric(), type = character())
+consts <- numeric()                                           # constant solutions of a t-dependent equation
+if (autonomous) {
+  f1 <- function(y) ev(F_Y, rep(ts[1], length(y)), y)
+  roots <- zeros_at(ts[1])
   if (length(roots) > 20)
     stop(length(roots), " equilibria found in Y_RANGE: they are probably not isolated; nothing was saved.")
   roots[abs(roots) < 1e-8 * sy] <- 0
-  d <- 1e-3 * sy
   if (length(roots)) {
+    # look just below and above each root: closer than any neighbouring root, where F_Y is defined
+    gap <- diff(c(-Inf, roots, Inf)); d <- pmin(1e-3 * sy, gap[-length(gap)] / 4, gap[-1] / 4)
     lo <- f1(roots - d); hi <- f1(roots + d)
-    type <- ifelse(lo > 0 & hi < 0, "stable", ifelse(lo < 0 & hi > 0, "unstable", "semi-stable"))
-    eqs <- data.frame(y = roots, type = type, F_below = lo, F_above = hi)
+    type <- ifelse(is.na(lo) & !is.na(hi), ifelse(hi < 0, "stable", "unstable"),
+            ifelse(is.na(hi) & !is.na(lo), ifelse(lo > 0, "stable", "unstable"),
+            ifelse(lo > 0 & hi < 0, "stable", ifelse(lo < 0 & hi > 0, "unstable", "semi-stable"))))
+    side <- ifelse(is.na(lo) & !is.na(hi), "above", ifelse(is.na(hi) & !is.na(lo), "below", ""))
+    keep <- !is.na(type)
+    eqs <- data.frame(y = roots, type = type, side = side, F_below = lo, F_above = hi)[keep, ]
   }
+} else {
+  r1 <- zeros_at(ts[1])                                      # y = c with F_Y(t, c) = 0 at every sampled t
+  consts <- r1[vapply(r1, function(r) all(abs(ev(F_Y, ts, rep(r, length(ts)))) <= 1e-8 * max(abs(fy), na.rm = TRUE)), TRUE)]
+  consts[abs(consts) < 1e-8 * sy] <- 0
 }
 
 ## ---- 5c. Solutions (RK4 along the unit direction in panel-scaled units) ----------
@@ -1660,7 +1696,7 @@ dir_q <- function(q) {
   v <- ev(F_Y, t0 + q[1] * st, y0 + q[2] * sy); d <- c(1 / st, v / sy); s <- sqrt(sum(d^2))
   if (!is.finite(s)) return(NULL); d / s
 }
-h <- 0.004; box <- c(-pad - 0.01, 1 + pad + 0.01)
+h <- 0.004; box <- c(-pad - 0.01, 1 + pad + 0.01); n_jump <- 0
 flow <- function(q, sgn, max_n = 4000) {
   out <- matrix(NA_real_, max_n + 1, 2); out[1, ] <- q; n <- 1
   f <- function(p) { d <- dir_q(p); if (is.null(d)) NULL else sgn * d }
@@ -1669,6 +1705,10 @@ flow <- function(q, sgn, max_n = 4000) {
     k2 <- f(q + h / 2 * k1);   if (is.null(k2)) break
     k3 <- f(q + h / 2 * k2);   if (is.null(k3)) break
     k4 <- f(q + h * k3);       if (is.null(k4)) break
+    if (sum(k1 * k4) < 0.5) {                               # the slope jumps within one step: a pole
+      if (is.finite(v <- ev(F_Y, t0 + q[1] * st, y0 + q[2] * sy)) && abs(v) > 10 * scale_f) n_jump <<- n_jump + 1
+      break
+    }
     q <- q + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); n <- n + 1; out[n, ] <- q
     if (any(q < box[1]) || any(q > box[2])) break
   }
@@ -1682,7 +1722,7 @@ if (!is.data.frame(starts) || !all(c("t", "y") %in% names(starts)) || !nrow(star
 sq <- to_q(starts$t, starts$y)
 if (any(sq < -1e-9 | sq > 1 + 1e-9))
   stop("Every initial value in STARTS must lie inside T_RANGE and Y_RANGE; ", sum(rowSums(sq < -1e-9 | sq > 1 + 1e-9) > 0),
-       " do not. Nothing was saved.")
+       " do not; nothing was saved.")
 clip_poly <- function(q) {                                  # pieces inside the panel, [-pad, 1 + pad] in q
   pieces <- list(); cur <- NULL
   for (i in seq_len(nrow(q) - 1)) {
@@ -1712,17 +1752,17 @@ sols <- if (length(sol_rows)) do.call(rbind, sol_rows) else data.frame(piece = i
 ## ---- 5d. Draw (segments sized in mm of the final panel; phase line beside it) -----
 W <- 89; H <- 75
 pl <- autonomous && isTRUE(PHASE_LINE) && nrow(eqs) > 0
-has_eq <- autonomous && nrow(eqs) > 0
+has_eq <- (autonomous && nrow(eqs) > 0) || length(consts) > 0
 eq_lab <- c(stable = "Stable equilibrium", unstable = "Unstable equilibrium", "semi-stable" = "Semi-stable equilibrium")
 eq_fill <- c(stable = nature_pal[["ink"]], unstable = "white", "semi-stable" = nature_pal[["grey_mid"]])
 k_eq <- intersect(names(eq_lab), unique(eqs$type))
-key_lab <- c(sol = "Solution", eqline = "Equilibrium solution")
+key_lab <- c(sol = "Solution", eqline = if (autonomous) "Equilibrium solution" else "Constant solution")
 key_col <- c(sol = nature_pal[["ink"]], eqline = nature_pal[["blue"]])
 k_lines <- c(if (nrow(sols)) "sol", if (has_eq) "eqline")
 brk <- function(r) { b <- pretty(r, 5); b[b >= r[1] - 1e-9 * diff(r) & b <= r[2] + 1e-9 * diff(r)] }
-eq_lines <- if (has_eq) data.frame(kind = "eqline", x = P_T[1], xend = P_T[2], y = eqs$y) else NULL
+eq_lines <- if (has_eq) data.frame(kind = "eqline", x = P_T[1], xend = P_T[2], y = if (autonomous) eqs$y else consts) else NULL
 make_fig <- function(field = NULL, pl_df = NULL) {
-  right <- if (pl) 7 else 2.5
+  right <- if (pl) 7 else right_mm
   ggplot() +
     (if (!is.null(field)) geom_segment(data = field, aes(x = xs, y = ys, xend = xe, yend = ye),
        colour = nature_pal[["grey_mid"]], linewidth = pt_line(0.35))) +
@@ -1752,6 +1792,8 @@ make_fig <- function(field = NULL, pl_df = NULL) {
           legend.justification = "left", legend.box.just = "left",
           plot.margin = margin(1, right, 1, 1, "mm"))
 }
+bx <- brk(T_RANGE); xl <- format(bx, trim = TRUE)
+right_mm <- max(2.5, text_width_mm(xl[length(xl)], NATURE$small_pt) / 2 - (P_T[2] - bx[length(bx)]) / diff(P_T) * 70 + 0.8)
 fig <- make_fig()
 ps <- panel_size_mm(fig, W, H); pw <- ps$width_mm[1]; ph <- ps$height_mm[1]
 pst <- diff(P_T); psy <- diff(P_Y)
@@ -1788,11 +1830,12 @@ expr_text <- function(f) {
   b <- body(f)
   if (is.call(b) && identical(b[[1]], as.name("{"))) return(NULL)
   s <- body_txt(f)
-  s <- gsub("([0-9.]+) \\* ([A-Za-z(])", "\\1\\2", s)          # 2 * y -> 2y
+  s <- gsub("\\^2(?![0-9.])", "\u00b2", s, perl = TRUE); s <- gsub("\\^3(?![0-9.])", "\u00b3", s, perl = TRUE)
+  s <- gsub("([0-9.]+) \\* ([A-Za-z(])", "\\1\\2", s)
+  s <- gsub("([\u00b2\u00b3]) \\* ([A-Za-z(])", "\\1\\2", s)     # x^2 * y -> x2y with a superscript          # 2 * y -> 2y
   s <- gsub("\\b([A-Za-z]) \\* \\(", "\\1(", s, perl = TRUE)   # y * ( -> y(
   s <- gsub("\\) \\* \\(", ")(", s); s <- gsub("\\) \\* ([A-Za-z])", ")\\1", s)
   s <- gsub(" \\* ", " \u00b7 ", s)
-  s <- gsub("\\^2\\b", "\u00b2", s, perl = TRUE); s <- gsub("\\^3\\b", "\u00b3", s, perl = TRUE)
   s <- gsub(" - ", " \u2212 ", s); s <- gsub("(^|\\()-", "\\1\u2212", s)
   s <- gsub("(?<![A-Za-z_.])t(?![A-Za-z_0-9.(])", T_NAME, s, perl = TRUE)
   s <- gsub("(?<![A-Za-z_.])y(?![A-Za-z_0-9.(])", Y_NAME, s, perl = TRUE)
@@ -1802,15 +1845,19 @@ if (is.null(EQUATION)) { e <- expr_text(F_Y); EQUATION <- if (!is.null(e)) paste
 n_sol <- nrow(starts)
 init_txt <- if (n_sol <= 8) paste0(" (", T_NAME, "\u2080, ", Y_NAME, "\u2080) = ",
   and_list(paste0("(", num(starts$t), ", ", num(starts$y), ")"))) else ""
-eq_txt <- if (has_eq) paste0(if (nrow(eqs) > 1) "They are " else "It is ",
-                             paste(paste0(Y_NAME, " = ", num(eqs$y), ", ", eqs$type), collapse = "; "), ".") else ""
+num_u <- function(v) { for (d in 3:8) { s <- num(v, d); if (!anyDuplicated(s)) return(s) }; num(v, 8) }
+eq_txt <- if (autonomous && nrow(eqs)) paste0(if (nrow(eqs) > 1) "They are " else "It is ",
+  paste(paste0(Y_NAME, " = ", num_u(eqs$y), ", ", eqs$type,
+               ifelse(eqs$side == "", "", paste0(" (from ", eqs$side, "; d", Y_NAME, "/d", T_NAME, " is undefined on the other side)"))),
+        collapse = "; "), ".") else ""
 legend_txt <- paste0("Fig. | Slope field of ", EQUATION_OF, ". ",
   if (!is.null(EQUATION)) paste0(EQUATION, ". ") else "",
   "Short grey segments have the slope d", Y_NAME, "/d", T_NAME, " at each point of a grid of ", nax, " \u00d7 ", nay,
   " points; all have the same length. ",
-  "Black curves: solutions through ", n_sol, " initial value", if (n_sol > 1) "s" else "", init_txt,
+  if (n_sol > 1) "Black curves: solutions through " else "Black curve: the solution through ",
+  n_sol, " initial value", if (n_sol > 1) "s" else "", init_txt,
   if (SOL_TIME == "forward") paste0(", followed forwards in ", T_NAME) else paste0(", followed backwards and forwards in ", T_NAME),
-  " until they leave the region. ",
+  if (n_sol > 1) " until they leave the region. " else " until it leaves the region. ",
   if (autonomous) paste0("The equation does not depend on ", T_NAME, " (autonomous). ",
     if (has_eq) paste0("Blue lines: its equilibrium solutions, the constant solutions where d", Y_NAME, "/d", T_NAME,
       " = 0. ", eq_txt, " ",
@@ -1818,11 +1865,15 @@ legend_txt <- paste0("Fig. | Slope field of ", EQUATION_OF, ". ",
         "equilibria; ", paste(c(stable = "filled circle, stable", unstable = "open circle, unstable",
                                 "semi-stable" = "grey circle, semi-stable")[k_eq], collapse = "; "), ". ") else "")
     else paste0("No equilibrium lies in the plotted range of ", Y_NAME, ". ")) else
-    paste0("The equation depends on ", T_NAME, ", so it has no equilibrium solutions in the autonomous sense and no phase line. "),
+    paste0("The equation depends on ", T_NAME, ", so it has no phase line",
+           if (length(consts)) paste0("; blue line", if (length(consts) > 1) "s" else "", ": the constant solution",
+             if (length(consts) > 1) "s " else " ", and_list(paste0(Y_NAME, " = ", num_u(consts))),
+             " (d", Y_NAME, "/d", T_NAME, " = 0 there for every ", T_NAME, ")") else "", ". "),
   "Computed in R: solutions by the fourth-order Runge\u2013Kutta method along the slope, in steps of 0.4% of the panel",
   if (autonomous) paste0("; equilibria as the zeros of d", Y_NAME, "/d", T_NAME, " on a 4,001-point grid of ", Y_NAME,
     ", refined numerically, with stability from the sign of d", Y_NAME, "/d", T_NAME, " just below and above each") else "",
-  ".", if (n_bad) paste0(" d", Y_NAME, "/d", T_NAME, " has no finite value at ", n_bad, " of the ", n_in_g,
+  ".", if (n_jump) paste0(" Solutions stop where the slope jumps (a pole of d", Y_NAME, "/d", T_NAME, ").") else "",
+  if (n_bad) paste0(" d", Y_NAME, "/d", T_NAME, " has no finite value at ", n_bad, " of the ", n_in_g,
                          " grid points in the region; nothing is drawn there.") else "",
   if (demo) " Model: Boyce, DiPrima and Meade, Elementary Differential Equations, section 2.5 (logistic growth with a threshold)." else "")
 write_text(legend_txt, file.path("nature_figures", paste0(name, "_legend.txt")))

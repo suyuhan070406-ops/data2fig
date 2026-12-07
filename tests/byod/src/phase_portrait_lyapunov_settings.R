@@ -7,8 +7,8 @@ Y_RANGE <- c(-2.5, 2.5)
 STARTS  <- data.frame(x = c(-3.5, 2), y = c(2.2, 0))
 LYAPUNOV <- function(x, y) 0.5 * y^2 + 1 - cos(x)
 V_NAME    <- "E"
-X_LABEL   <- "Angle, θ (rad)"
-Y_LABEL   <- "Angular velocity, ω (rad/s)"
-X_NAME    <- "θ"
-Y_NAME    <- "ω"
+X_LABEL   <- "Angle, \u03b8 (rad)"
+Y_LABEL   <- "Angular velocity, \u03c9 (rad/s)"
+X_NAME    <- "\u03b8"
+Y_NAME    <- "\u03c9"
 SYSTEM_OF <- "a damped pendulum with its energy E (test settings)"
