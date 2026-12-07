@@ -95,12 +95,13 @@ done
 # Petersen and cube graphs, an odd cycle, cut vertices; a loop or an unknown TASK must stop
 for f in graph_properties_konigsberg graph_properties_euler_doc graph_properties_petersen_hamilton \
          graph_properties_cube_hamilton graph_properties_cube_bipartite graph_properties_odd_cycle \
-         graph_properties_cut graph_properties_petersen_matching graph_properties_loop graph_properties_bad_task; do
+         graph_properties_cut graph_properties_petersen_matching graph_properties_loop graph_properties_bad_task \
+         graph_properties_dodecahedron graph_properties_blossom graph_properties_components; do
   cat src/graph_properties_header.R tests/byod/src/${f}_settings.R src/kit.R src/graph_properties_body.R > tests/byod/${f}.R
 done
 # persistent-homology data template on synthetic point clouds (tests/byod/tda/, "not data"): two loops,
 # a sphere with a void in document mode, and a single feature (must stop)
-for f in tda_two_loops tda_sphere_doc tda_one_feature; do
+for f in tda_two_loops tda_sphere_doc tda_one_feature tda_demo_doc; do
   cat src/tda_persistence_header.R tests/byod/src/${f}_settings.R src/kit.R src/tda_persistence_body.R > tests/byod/${f}.R
 done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"

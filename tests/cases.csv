@@ -139,3 +139,7 @@ data_tda_persistence,examples/data_tda_persistence_r_or_sql.R,,183,pass,sql;r
 byod_tda_two_loops,tests/byod/tda_two_loops.R,tests/byod/tda/test_two_loops.csv,183,pass,sql;r
 doc_byod_tda_sphere,tests/byod/tda_sphere_doc.R,tests/byod/tda/test_sphere.csv,165,pass,sql;r
 byod_tda_one_feature,tests/byod/tda_one_feature.R,tests/byod/tda/test_two_loops.csv,,blocked,
+byod_graph_properties_dodecahedron,tests/byod/graph_properties_dodecahedron.R,,183,pass,
+byod_graph_properties_blossom,tests/byod/graph_properties_blossom.R,,183,pass,
+byod_graph_properties_components,tests/byod/graph_properties_components.R,,89,pass,
+doc_byod_tda_demo,tests/byod/tda_demo_doc.R,,165,pass,sql;r
