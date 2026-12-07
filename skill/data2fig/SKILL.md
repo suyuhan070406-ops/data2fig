@@ -105,9 +105,13 @@ Assemble it in this order, exactly:
 3. **Section 5, the figure**, written by you, following the rules below. The templates in
    `references/templates/` are complete, passing examples; start from the closest one:
    logic diagrams (recursion tree, state machine, DP table, graph algorithms, and for
-   discrete maths: stars and bars, set partitions, product-rule slot counting), a phase portrait
-   of two differential equations (`math_phase_portrait.R`: the user sets the equations and ranges; it finds and
-   classifies the equilibria and draws nullclines, trajectories and separatrices), and data figures in R/SQL
+   discrete maths: stars and bars, set partitions, product-rule slot counting), differential equations
+   (`math_phase_portrait.R` for two equations dx/dt, dy/dt: it finds and classifies the equilibria and draws
+   nullclines, trajectories and separatrices, and optionally Lyapunov level curves with the sign of dV/dt,
+   a highlighted trajectory, reference lines and forward-only trajectories for an initial value problem;
+   `math_slope_field.R` for one equation dy/dt = F(t, y): slope field, solutions from initial values, and for an
+   autonomous equation its equilibrium solutions and phase line; the user sets the equations and ranges, there
+   is no data file and no SQL mode), and data figures in R/SQL
    mode (dose–response with points, two-panel survival, scatter with fits, time course,
    up to four curves with bands overlaid in one panel, 2D field map, log–log power law, regression coefficients).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the

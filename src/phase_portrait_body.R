@@ -14,6 +14,10 @@ if (!is.function(F_X) || !is.function(F_Y))
 rng_ok <- function(r) is.numeric(r) && length(r) == 2 && all(is.finite(r)) && r[1] < r[2]
 if (!rng_ok(X_RANGE)) stop("X_RANGE must be two numbers, smaller first, e.g. X_RANGE <- c(0, 3); nothing was saved.")
 if (!rng_ok(Y_RANGE)) stop("Y_RANGE must be two numbers, smaller first, e.g. Y_RANGE <- c(0, 3); nothing was saved.")
+if (!TRAJ_TIME %in% c("both", "forward"))
+  stop("TRAJ_TIME must be \"both\" or \"forward\"; nothing was saved.")
+if (!is.null(LYAPUNOV) && !is.function(LYAPUNOV))
+  stop("LYAPUNOV must be a function of x and y, e.g. function(x, y) x^2 + y^2; nothing was saved.")
 body_txt <- function(f) paste(deparse(body(f), width.cutoff = 500L), collapse = " ")
 demo <- is.null(SYSTEM_OF) && body_txt(F_X) == "x * (3 - x - 2 * y)" && body_txt(F_Y) == "y * (2 - x - y)"
 if (is.null(X_NAME)) X_NAME <- "x"
@@ -25,6 +29,9 @@ if (is.null(SYSTEM_OF)) SYSTEM_OF <- if (demo)
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 and_list <- function(v) if (length(v) < 2) v else paste(paste(v[-length(v)], collapse = ", "), "and", v[length(v)])
 x0 <- X_RANGE[1]; sx <- diff(X_RANGE); y0 <- Y_RANGE[1]; sy <- diff(Y_RANGE)
+# The panel shows the region plus 3 % on every side, so equilibria on its edge are drawn whole and the
+# lowest tick labels of the two axes never meet at the corner; curves are drawn to the panel edge
+pad <- 0.03; P_X <- X_RANGE + c(-1, 1) * pad * sx; P_Y <- Y_RANGE + c(-1, 1) * pad * sy
 
 ## ---- 5a. Evaluate the equations (vectorised if they allow it, else point by point)
 ev <- function(f, x, y, nm) {
@@ -90,11 +97,15 @@ if (nrow(eqs) > 25)
        "A phase portrait needs isolated equilibria; nothing was saved.")
 eqs[abs(eqs[, 1]) < 1e-8 * sx, 1] <- 0; eqs[abs(eqs[, 2]) < 1e-8 * sy, 2] <- 0
 eqs <- eqs[order(eqs[, 1], eqs[, 2]), , drop = FALSE]
+# A linear system has the same Jacobian everywhere; then a centre of the linearisation is a centre
+Jt <- lapply(list(c(0.21, 0.37), c(0.73, 0.18), c(0.46, 0.81)), function(q) jac(x0 + q[1] * sx, y0 + q[2] * sy))
+linear_sys <- !any(vapply(Jt, anyNA, TRUE)) &&
+  all(vapply(Jt[-1], function(J) max(abs(J - Jt[[1]])) <= 1e-6 * max(abs(Jt[[1]]), 1e-12), TRUE))
 classify <- function(J) {
   s <- max(abs(J)); tr <- sum(diag(J)); dt <- det(J); disc <- tr^2 - 4 * dt
   if (s == 0 || abs(dt) < 1e-6 * s^2) return("degenerate")
   if (dt < 0) return("saddle")
-  if (abs(tr) < 1e-6 * s) return("centre")
+  if (abs(tr) < 1e-6 * s) return(if (linear_sys) "linear centre" else "centre")
   paste(if (tr < 0) "stable" else "unstable", if (disc >= -1e-9 * s^2) "node" else "spiral")
 }
 eq_df <- do.call(rbind, lapply(seq_len(nrow(eqs)), function(i) {
@@ -105,16 +116,17 @@ eq_df <- do.call(rbind, lapply(seq_len(nrow(eqs)), function(i) {
 if (is.null(eq_df)) eq_df <- data.frame(x = numeric(), y = numeric(), type = character(), trace = numeric(),
   determinant = numeric(), eig1_re = numeric(), eig1_im = numeric(), eig2_re = numeric(), eig2_im = numeric())
 eq_df$cls <- ifelse(grepl("^stable", eq_df$type), "stable", ifelse(grepl("^unstable", eq_df$type), "unstable",
-             ifelse(eq_df$type == "saddle", "saddle", "undecided")))
+             ifelse(eq_df$type == "saddle", "saddle", ifelse(eq_df$type == "linear centre", "centre", "undecided"))))
 eq_q <- if (nrow(eq_df)) to_q(eq_df$x, eq_df$y) else matrix(numeric(), 0, 2)
 
 ## ---- 5c. Trajectories (RK4 along the unit direction, steps of 0.4 % of the panel)
-h <- 0.004; r_eq <- 0.012; box <- c(-0.03, 1.03)
+h <- 0.004; r_eq <- 0.012; box <- c(-pad - 0.01, 1 + pad + 0.01); max_turns <- 8; n_wound <- 0
 flow <- function(q, sgn, max_n = 4000) {                 # path in q, in the order of integration
   out <- matrix(NA_real_, max_n + 1, 2); out[1, ] <- q; n <- 1
   d0 <- if (nrow(eq_q)) sqrt(colSums((t(eq_q) - q)^2)) else numeric()
   home <- which(d0 < r_eq); left <- !length(home)
   f <- function(p) { d <- dir_q(p); if (is.null(d)) NULL else sgn * d }
+  wind <- 0; prev_j <- 0; prev_a <- 0
   for (i in seq_len(max_n)) {
     k1 <- f(q);                if (is.null(k1)) break
     k2 <- f(q + h / 2 * k1);   if (is.null(k2)) break
@@ -127,6 +139,9 @@ flow <- function(q, sgn, max_n = 4000) {                 # path in q, in the ord
       if (!left && all(d[home] > 2 * r_eq)) left <- TRUE
       hit <- which(d < r_eq & (left | !seq_along(d) %in% home))
       if (length(hit)) { n <- n + 1; out[n, ] <- eq_q[hit[1], ]; break }
+      j <- which.min(d); a <- atan2(q[2] - eq_q[j, 2], q[1] - eq_q[j, 1])  # turns around the nearest equilibrium
+      wind <- if (j == prev_j) wind + ((a - prev_a + pi) %% (2 * pi) - pi) else 0; prev_j <- j; prev_a <- a
+      if (abs(wind) > 2 * pi * max_turns) { n_wound <<- n_wound + 1; break }    # a slow spiral or a cycle
     }
     if (n > 30 && sqrt(sum((q - out[1, ])^2)) < h / 2) { n <- n + 1; out[n, ] <- out[1, ]; break }  # closed orbit
   }
@@ -141,11 +156,14 @@ sq <- to_q(starts$x, starts$y)
 if (any(sq < 0 | sq > 1))
   stop("Every point in STARTS must lie inside X_RANGE and Y_RANGE; ", sum(rowSums(sq < 0 | sq > 1) > 0),
        " do not. Nothing was saved.")
+hl <- HIGHLIGHT
+if (!is.null(hl) && (!is.numeric(hl) || any(hl != round(hl)) || any(hl < 1 | hl > nrow(starts))))
+  stop("HIGHLIGHT must give row numbers of STARTS (1 to ", nrow(starts), "); nothing was saved.")
 paths <- list()                                            # each in time order, q coordinates
 for (i in seq_len(nrow(sq))) {
-  fw <- flow(sq[i, ], 1); bw <- flow(sq[i, ], -1)
-  paths[[length(paths) + 1]] <- list(kind = "traj", id = paste0("trajectory ", i),
-                                     q = rbind(bw[nrow(bw):1, , drop = FALSE], fw[-1, , drop = FALSE]))
+  fw <- flow(sq[i, ], 1)
+  qq <- if (TRAJ_TIME == "forward") fw else { bw <- flow(sq[i, ], -1); rbind(bw[nrow(bw):1, , drop = FALSE], fw[-1, , drop = FALSE]) }
+  paths[[length(paths) + 1]] <- list(kind = if (i %in% hl) "hl" else "traj", id = paste0("trajectory ", i), q = qq)
 }
 n_sad <- sum(eq_df$type == "saddle")
 if (isTRUE(SEPARATRICES)) for (i in which(eq_df$type == "saddle")) {
@@ -162,14 +180,14 @@ if (isTRUE(SEPARATRICES)) for (i in which(eq_df$type == "saddle")) {
     }
   }
 }
-# Clip a polyline (q coordinates) to the unit square; returns the pieces inside
+# Clip a polyline (q coordinates) to the panel, [-pad, 1 + pad] in q; returns the pieces inside
 clip_poly <- function(q) {
   pieces <- list(); cur <- NULL
   inside <- function(p) all(p >= -1e-12 & p <= 1 + 1e-12)
   for (i in seq_len(nrow(q) - 1)) {
     a <- q[i, ]; b <- q[i + 1, ]; d <- b - a; t0 <- 0; t1 <- 1; ok <- TRUE
     for (k in 1:2) for (bd in c(0, 1)) {                 # Liang-Barsky
-      pk <- if (bd == 0) -d[k] else d[k]; qk <- if (bd == 0) a[k] else 1 - a[k]
+      pk <- if (bd == 0) -d[k] else d[k]; qk <- if (bd == 0) a[k] + pad else 1 + pad - a[k]
       if (abs(pk) < 1e-15) { if (qk < 0) ok <- FALSE } else {
         r <- qk / pk; if (pk < 0) t0 <- max(t0, r) else t1 <- min(t1, r) }
     }
@@ -207,14 +225,14 @@ for (w in c("nx", "ny")) {
     # note which edge they were on, and keep the rest of the contour as separate pieces
     # (a run of such segments counts only if it runs at least 2 % of the panel along the
     # edge, so a contour that merely crosses the edge is kept)
-    on_e <- cbind(abs(pc[, 1]) < 1e-3, abs(pc[, 1] - 1) < 1e-3, abs(pc[, 2]) < 1e-3, abs(pc[, 2] - 1) < 1e-3)
+    on_e <- cbind(abs(pc[, 1] + pad) < 1e-3, abs(pc[, 1] - 1 - pad) < 1e-3, abs(pc[, 2] + pad) < 1e-3, abs(pc[, 2] - 1 - pad) < 1e-3)
     seg_e <- on_e[-nrow(pc), , drop = FALSE] & on_e[-1, , drop = FALSE]
     drop_seg <- rowSums(seg_e) > 0
     seg_len <- sqrt(rowSums(diff(pc)^2)); rr <- cumsum(c(TRUE, diff(drop_seg) != 0))
     for (r in unique(rr[drop_seg])) if (sum(seg_len[rr == r]) < 0.02) { drop_seg[rr == r] <- FALSE; seg_e[rr == r, ] <- FALSE }
     if (any(drop_seg)) {
-      e_at <- c(paste0(X_NAME, " = ", num(X_RANGE[1])), paste0(X_NAME, " = ", num(X_RANGE[2])),
-                paste0(Y_NAME, " = ", num(Y_RANGE[1])), paste0(Y_NAME, " = ", num(Y_RANGE[2])))[colSums(seg_e) > 0]
+      e_at <- c(paste0(X_NAME, " = ", num(P_X[1])), paste0(X_NAME, " = ", num(P_X[2])),
+                paste0(Y_NAME, " = ", num(P_Y[1])), paste0(Y_NAME, " = ", num(P_Y[2])))[colSums(seg_e) > 0]
       for (a in e_at) edge_nc[[length(edge_nc) + 1]] <- data.frame(kind = w, at = a)
     }
     run <- cumsum(c(TRUE, diff(drop_seg) != 0))            # runs of kept segments become pieces
@@ -229,17 +247,71 @@ edge_df <- if (length(edge_nc)) unique(do.call(rbind, edge_nc)) else data.frame(
 nullc <- if (length(null_rows)) do.call(rbind, null_rows) else
   data.frame(piece = integer(), kind = character(), x = numeric(), y = numeric())
 
+## ---- 5d'. Reference lines and level curves of V (optional) ---------------------
+ref_rows <- list(); ref_lab <- character()
+if (!is.null(REF_LINES)) {
+  rl <- REF_LINES
+  if (!is.data.frame(rl) || !all(c("intercept", "slope") %in% names(rl)) || !nrow(rl) ||
+      !is.numeric(rl$intercept) || !is.numeric(rl$slope) || anyNA(rl$intercept) || anyNA(rl$slope))
+    stop("REF_LINES must be a data frame with numeric columns intercept and slope (and optionally label), e.g. ",
+         "data.frame(intercept = 0, slope = 1, label = \"y = x\"); nothing was saved.")
+  if (!"label" %in% names(rl)) rl$label <- ifelse(is.finite(rl$slope),
+    paste0(Y_NAME, " = ", num(rl$intercept), " + ", num(rl$slope), X_NAME), paste0(X_NAME, " = ", num(rl$intercept)))
+  for (i in seq_len(nrow(rl))) {
+    xy <- if (is.finite(rl$slope[i])) cbind(P_X, rl$intercept[i] + rl$slope[i] * P_X) else
+      cbind(rep(rl$intercept[i], 2), P_Y)
+    pcs <- clip_poly(to_q(xy[, 1], xy[, 2]))
+    if (!length(pcs)) stop("Reference line ", i, " (", rl$label[i], ") does not cross the plotted region; nothing was saved.")
+    k <- paste0("ref", i); ref_lab[k] <- as.character(rl$label[i])
+    for (pc in pcs) { pid <- pid + 1
+      ref_rows[[length(ref_rows) + 1]] <- data.frame(piece = pid, kind = k, x = x0 + pc[, 1] * sx, y = y0 + pc[, 2] * sy) }
+  }
+}
+refs <- if (length(ref_rows)) do.call(rbind, ref_rows) else data.frame(piece = integer(), kind = character(), x = numeric(), y = numeric())
+lyap <- data.frame(piece = integer(), kind = character(), x = numeric(), y = numeric()); v_lev <- NULL; vdot <- NULL
+if (!is.null(LYAPUNOV)) {
+  zv <- matrix(ev(LYAPUNOV, rep(gx, ng), rep(gy, each = ng), "LYAPUNOV"), ng, ng)
+  vin <- zv[matrix(inside_g, ng, ng)]
+  if (all(is.na(vin))) stop("LYAPUNOV gives no finite value in the region; nothing was saved.")
+  v_lev <- if (!is.null(V_LEVELS)) sort(V_LEVELS) else {
+    b <- pretty(c(min(vin, na.rm = TRUE), stats::quantile(vin, 0.5, na.rm = TRUE)), 6)
+    b <- b[b > min(vin, na.rm = TRUE) & b < max(vin, na.rm = TRUE)]; utils::head(b, 5) }
+  lr <- list()
+  for (c1 in grDevices::contourLines(gx, gy, zv, levels = v_lev)) for (pc in clip_poly(to_q(c1$x, c1$y))) {
+    pid <- pid + 1; lr[[length(lr) + 1]] <- data.frame(piece = pid, kind = "lyap", level = c1$level,
+                                                       x = x0 + pc[, 1] * sx, y = y0 + pc[, 2] * sy) }
+  if (length(lr)) lyap <- do.call(rbind, lr)
+  # dV/dt = V_x dx/dt + V_y dy/dt at the interior grid points in the region (central differences)
+  ii <- 2:(ng - 1)
+  vx <- (zv[ii + 1, ii] - zv[ii - 1, ii]) / (gx[3] - gx[1]); vy <- (zv[ii, ii + 1] - zv[ii, ii - 1]) / (gy[3] - gy[1])
+  fx_i <- zx[ii, ii]; fy_i <- zy[ii, ii]; ins <- matrix(inside_g, ng, ng)[ii, ii]
+  vd <- (vx * fx_i + vy * fy_i)[ins]; sc <- stats::median((abs(vx * fx_i) + abs(vy * fy_i))[ins], na.rm = TRUE)
+  vd <- vd[is.finite(vd)]; tol <- 1e-4 * max(sc, 1e-300)
+  vdot <- list(min = min(vd), max = max(vd), n = length(vd),
+               sign = if (all(abs(vd) <= tol)) "zero" else if (all(vd <= tol)) "nonpositive" else
+                      if (all(vd >= -tol)) "nonnegative" else "both")
+}
+
 ## ---- 5e. Draw (direction arrows sized in mm of the final panel) ----------------
 W <- 89; H <- 80
 key_lab <- c(nx = paste0("d", X_NAME, "/dt = 0"), ny = paste0("d", Y_NAME, "/dt = 0"),
-             sep = "Separatrix", traj = "Trajectory")
-key_col <- c(nx = nature_pal[["blue"]], ny = nature_pal[["orange"]], sep = nature_pal[["purple"]], traj = nature_pal[["ink"]])
-lines_df <- rbind(nullc[, c("piece", "kind", "x", "y")], traj[, c("piece", "kind", "x", "y")])
+             sep = "Separatrix", traj = "Trajectory",
+             hl = if (is.null(HIGHLIGHT_LABEL)) "Highlighted trajectory" else HIGHLIGHT_LABEL,
+             lyap = paste0("Level curve of ", V_NAME), ref_lab)
+key_col <- c(nx = nature_pal[["blue"]], ny = nature_pal[["orange"]], sep = nature_pal[["purple"]], traj = nature_pal[["ink"]],
+             hl = nature_pal[["vermillion"]], lyap = nature_pal[["grey_dark"]],
+             setNames(rep(nature_pal[["ink"]], length(ref_lab)), names(ref_lab)))
+key_lt <- setNames(ifelse(names(key_col) == "lyap", "dotted", ifelse(grepl("^ref", names(key_col)), "dashed", "solid")),
+                   names(key_col))
+key_lw <- setNames(ifelse(names(key_col) %in% c("traj", "lyap") | grepl("^ref", names(key_col)), 0.5, 0.75), names(key_col))
+lines_df <- rbind(nullc[, c("piece", "kind", "x", "y")], traj[, c("piece", "kind", "x", "y")],
+                  refs[, c("piece", "kind", "x", "y")], lyap[, c("piece", "kind", "x", "y")])
 k_lines <- intersect(names(key_lab), unique(lines_df$kind))
 eq_lab <- c(stable = "Stable equilibrium", unstable = "Unstable equilibrium", saddle = "Saddle",
-            undecided = "Not decided by linearisation")
-eq_fill <- c(stable = nature_pal[["ink"]], unstable = "white", saddle = nature_pal[["grey_mid"]], undecided = "white")
-eq_shape <- c(stable = 21, unstable = 21, saddle = 21, undecided = 22)
+            centre = "Centre", undecided = "Not decided by linearisation")
+eq_fill <- c(stable = nature_pal[["ink"]], unstable = "white", saddle = nature_pal[["grey_mid"]], centre = "white",
+             undecided = "white")
+eq_shape <- c(stable = 21, unstable = 21, saddle = 21, centre = 23, undecided = 22)
 k_eq <- intersect(names(eq_lab), unique(eq_df$cls))
 brk <- function(r) { b <- pretty(r, 5); b[b >= r[1] - 1e-9 * diff(r) & b <= r[2] + 1e-9 * diff(r)] }
 make_fig <- function(field = NULL) {
@@ -247,25 +319,32 @@ make_fig <- function(field = NULL) {
     (if (!is.null(field)) geom_segment(data = field, aes(x = xs, y = ys, xend = xe, yend = ye),
        colour = nature_pal[["grey_mid"]], linewidth = pt_line(0.25),
        arrow = grid::arrow(length = grid::unit(0.7, "mm"), type = "closed", angle = 25))) +
-    geom_path(data = lines_df[lines_df$kind %in% c("nx", "ny"), ], aes(x, y, group = piece, colour = kind),
-              linewidth = pt_line(0.75)) +
-    geom_path(data = lines_df[lines_df$kind == "traj", ], aes(x, y, group = piece, colour = kind),
+    geom_path(data = lines_df[lines_df$kind == "lyap", ], aes(x, y, group = piece, colour = kind, linetype = kind),
               linewidth = pt_line(0.5)) +
-    geom_path(data = lines_df[lines_df$kind == "sep", ], aes(x, y, group = piece, colour = kind),
+    geom_path(data = lines_df[grepl("^ref", lines_df$kind), ], aes(x, y, group = piece, colour = kind, linetype = kind),
+              linewidth = pt_line(0.5)) +
+    geom_path(data = lines_df[lines_df$kind %in% c("nx", "ny"), ], aes(x, y, group = piece, colour = kind, linetype = kind),
+              linewidth = pt_line(0.75)) +
+    geom_path(data = lines_df[lines_df$kind == "traj", ], aes(x, y, group = piece, colour = kind, linetype = kind),
+              linewidth = pt_line(0.5)) +
+    geom_path(data = lines_df[lines_df$kind %in% c("sep", "hl"), ], aes(x, y, group = piece, colour = kind, linetype = kind),
               linewidth = pt_line(0.75)) +
     (if (!is.null(arr_t)) geom_segment(data = arr_t, aes(x = x, y = y, xend = xend, yend = yend),
-       colour = unname(key_col[arr_t$kind]), linewidth = pt_line(0.5),
+       colour = unname(key_col[arr_t$kind]), linewidth = pt_line(0.5), linetype = "solid",
        arrow = grid::arrow(length = grid::unit(1.1, "mm"), type = "closed", angle = 25))) +
     (if (nrow(eq_df)) geom_point(data = eq_df, aes(x, y, fill = cls, shape = cls), colour = nature_pal[["ink"]],
                                  size = 1.5, stroke = pt_stroke(0.5))) +
     scale_colour_manual(values = key_col[k_lines], breaks = k_lines, labels = key_lab[k_lines], name = NULL) +
+    scale_linetype_manual(values = key_lt[k_lines], breaks = k_lines, labels = key_lab[k_lines], name = NULL) +
     scale_fill_manual(values = eq_fill[k_eq], breaks = k_eq, labels = eq_lab[k_eq], name = NULL) +
     scale_shape_manual(values = eq_shape[k_eq], breaks = k_eq, labels = eq_lab[k_eq], name = NULL) +
     scale_x_continuous(breaks = brk(X_RANGE), labels = label_minus(), expand = c(0, 0)) +
     scale_y_continuous(breaks = brk(Y_RANGE), labels = label_minus(), expand = c(0, 0)) +
-    coord_cartesian(xlim = X_RANGE, ylim = Y_RANGE, expand = FALSE, clip = "off") +
+    coord_cartesian(xlim = P_X, ylim = P_Y, expand = FALSE, clip = "off") +
     labs(x = X_LABEL, y = Y_LABEL) +
-    guides(colour = guide_legend(order = 1, nrow = 1, override.aes = list(linewidth = pt_line(0.75))),
+    guides(colour = guide_legend(order = 1, nrow = if (length(k_lines) > 4) 2 else 1, byrow = TRUE,
+                                 override.aes = list(linewidth = pt_line(unname(key_lw[k_lines])))),
+           linetype = guide_legend(order = 1, nrow = if (length(k_lines) > 4) 2 else 1, byrow = TRUE),
            fill = guide_legend(order = 2, nrow = 1), shape = guide_legend(order = 2, nrow = 1)) +
     theme_nature() +
     theme(legend.position = "top", legend.box = "vertical", legend.margin = margin(0, 0, 0, 0),
@@ -277,12 +356,13 @@ make_fig <- function(field = NULL) {
 fig <- make_fig()
 ps <- panel_size_mm(fig, W, H); pw <- ps$width_mm[1]; ph <- ps$height_mm[1]
 nax <- max(6, round(pw / 5)); nay <- max(6, round(ph / 5)); L_mm <- 2.4   # one arrow per ~5 mm, 2.4 mm long
-fx_pts <- expand.grid(x = x0 + (seq_len(nax) - 0.5) / nax * sx, y = y0 + (seq_len(nay) - 0.5) / nay * sy)
+psx <- diff(P_X); psy <- diff(P_Y)
+fx_pts <- expand.grid(x = P_X[1] + (seq_len(nax) - 0.5) / nax * psx, y = P_Y[1] + (seq_len(nay) - 0.5) / nay * psy)
 fv <- vel(fx_pts$x, fx_pts$y)
-dmm <- cbind(fv[, 1] * pw / sx, fv[, 2] * ph / sy); dl <- sqrt(rowSums(dmm^2))
+dmm <- cbind(fv[, 1] * pw / psx, fv[, 2] * ph / psy); dl <- sqrt(rowSums(dmm^2))
 ok <- is.finite(dl) & dl > 1e-12 * max(dl, na.rm = TRUE)
-field <- data.frame(xs = fx_pts$x - dmm[, 1] / dl * L_mm / 2 * sx / pw, ys = fx_pts$y - dmm[, 2] / dl * L_mm / 2 * sy / ph,
-                    xe = fx_pts$x + dmm[, 1] / dl * L_mm / 2 * sx / pw, ye = fx_pts$y + dmm[, 2] / dl * L_mm / 2 * sy / ph)[ok, ]
+field <- data.frame(xs = fx_pts$x - dmm[, 1] / dl * L_mm / 2 * psx / pw, ys = fx_pts$y - dmm[, 2] / dl * L_mm / 2 * psy / ph,
+                    xe = fx_pts$x + dmm[, 1] / dl * L_mm / 2 * psx / pw, ye = fx_pts$y + dmm[, 2] / dl * L_mm / 2 * psy / ph)[ok, ]
 fig <- make_fig(field)
 
 ## ---- 5f. Check, save, source data, legend -------------------------------------
@@ -294,10 +374,14 @@ write_source(transform(eq_df[, c("x", "y", "type", "trace", "determinant", "eig1
 write_source(transform(nullc, kind = ifelse(kind == "nx", paste0("d", X_NAME, "/dt = 0"), paste0("d", Y_NAME, "/dt = 0"))),
              file.path("nature_figures", paste0(name, "_source_data_nullclines.csv")))
 write_source(traj, file.path("nature_figures", paste0(name, "_source_data_trajectories.csv")))
+if (nrow(refs)) write_source(transform(refs, kind = ref_lab[kind]),
+                             file.path("nature_figures", paste0(name, "_source_data_reference_lines.csv")))
+if (!is.null(LYAPUNOV)) write_source(lyap[, c("piece", "level", "x", "y")],
+                                     file.path("nature_figures", paste0(name, "_source_data_level_curves.csv")))
 write_source(data.frame(x = fx_pts$x, y = fx_pts$y, dxdt = fv[, 1], dydt = fv[, 2]),
              file.path("nature_figures", paste0(name, "_source_data_direction_field.csv")))
 
-eq_text <- function(f, nm) {
+expr_text <- function(f) {
   b <- body(f)
   if (is.call(b) && identical(b[[1]], as.name("{"))) return(NULL)
   s <- body_txt(f)
@@ -309,8 +393,9 @@ eq_text <- function(f, nm) {
   s <- gsub(" - ", " \u2212 ", s); s <- gsub("(^|\\()-", "\\1\u2212", s)
   s <- gsub("(?<![A-Za-z_.])x(?![A-Za-z_0-9.])", X_NAME, s, perl = TRUE)     # also in "2x"
   s <- gsub("(?<![A-Za-z_.])y(?![A-Za-z_0-9.])", Y_NAME, s, perl = TRUE)
-  paste0("d", nm, "/dt = ", s)
+  s
 }
+eq_text <- function(f, nm) { s <- expr_text(f); if (is.null(s)) NULL else paste0("d", nm, "/dt = ", s) }
 if (is.null(EQUATIONS)) {
   e1 <- eq_text(F_X, X_NAME); e2 <- eq_text(F_Y, Y_NAME)
   EQUATIONS <- if (!is.null(e1) && !is.null(e2)) paste0(e1, ", ", e2) else NULL
@@ -324,17 +409,19 @@ eig_txt <- function(i) {
 type_word <- c("stable node" = "stable node", "unstable node" = "unstable node", "stable spiral" = "stable spiral",
                "unstable spiral" = "unstable spiral", saddle = "saddle",
                centre = "centre of the linearisation (the linear test cannot decide)",
+               "linear centre" = "centre (the system is linear: stable, not asymptotically stable)",
                degenerate = "degenerate (a zero eigenvalue; the linear test cannot decide)")
 eq_list <- if (nrow(eq_df)) paste0(vapply(seq_len(nrow(eq_df)), function(i)
   paste0("(", num(eq_df$x[i]), ", ", num(eq_df$y[i]), "), ", type_word[[eq_df$type[i]]], " (eigenvalues ", eig_txt(i), ")"),
   ""), collapse = "; ") else ""
 mark_txt <- paste(c(stable = "filled circles, stable", unstable = "open circles, unstable", saddle = "grey circles, saddles",
+                    centre = "open diamonds, centres",
                     undecided = "open squares, not decided by the linearisation")[k_eq], collapse = "; ")
 n_traj <- nrow(starts)
 nk <- function(w) any(nullc$kind == w)
 legend_txt <- paste0("Fig. | Phase portrait of ", SYSTEM_OF, ". ",
   if (!is.null(EQUATIONS)) paste0(EQUATIONS, ". ") else "",
-  "Grey arrows give the direction of motion on a ", nax, " \u00d7 ", nay, " grid; all have the same length, so they show ",
+  "Grey arrows give the direction of motion at the points of a ", nax, " \u00d7 ", nay, " grid; all have the same length, so they show ",
   "direction, not speed. ",
   if (nk("nx") || nk("ny")) paste0(cap1(paste(c(if (nk("nx")) paste0("blue line, d", X_NAME, "/dt = 0"),
                                          if (nk("ny")) paste0("orange line, d", Y_NAME, "/dt = 0")), collapse = "; ")),
@@ -343,9 +430,23 @@ legend_txt <- paste0("Fig. | Phase portrait of ", SYSTEM_OF, ". ",
   if (nrow(edge_df)) paste0("Also nullclines, not drawn over the axis line", if (nrow(edge_df) > 1) "s" else "",
     ": the panel edge", if (nrow(edge_df) > 1) "s " else " ",
     and_list(paste0(edge_df$at, " (d", ifelse(edge_df$kind == "nx", X_NAME, Y_NAME), "/dt = 0)")), ". ") else "",
-  "Black curves: trajectories through ", n_traj, " chosen point", if (n_traj > 1) "s" else "",
-  ", followed forwards and backwards in time until they leave the region or reach an equilibrium; ",
+  "Black curves: trajectories ", if (TRAJ_TIME == "forward") "from " else "through ", n_traj, " chosen point",
+  if (n_traj > 1) "s" else "", if (TRAJ_TIME == "forward") ", followed forwards in time" else
+  ", followed forwards and backwards in time", " until they leave the region or reach an equilibrium; ",
   "arrowheads point forwards in time. ",
+  if (length(hl)) paste0("Thick vermillion: the trajector", if (length(hl) > 1) "ies" else "y", " from (",
+    paste0(num(starts$x[hl]), ", ", num(starts$y[hl]), collapse = "), ("), ")",
+    if (!is.null(HIGHLIGHT_LABEL)) paste0(", ", HIGHLIGHT_LABEL) else "", ". ") else "",
+  if (nrow(refs)) paste0("Dashed: the reference line", if (length(ref_lab) > 1) "s " else " ", and_list(unname(ref_lab)), ". ") else "",
+  if (!is.null(LYAPUNOV)) paste0("Dotted grey curves: level curves ", V_NAME, " = c of ", V_NAME, "(", X_NAME, ", ", Y_NAME, ")",
+    if (!is.null(expr_text(LYAPUNOV))) paste0(" = ", expr_text(LYAPUNOV)) else "", ", for c = ", and_list(num(v_lev)),
+    ". On the ", ng, " \u00d7 ", ng, " grid, d", V_NAME, "/dt = (\u2202", V_NAME, "/\u2202", X_NAME, ")(d", X_NAME,
+    "/dt) + (\u2202", V_NAME, "/\u2202", Y_NAME, ")(d", Y_NAME, "/dt) ",
+    switch(vdot$sign, zero = "is 0 at every point in the region (to rounding), so trajectories stay on level curves",
+           nonpositive = "is \u2264 0 at every point in the region", nonnegative = "is \u2265 0 at every point in the region",
+           both = paste0("takes both signs in the region (from ", num(vdot$min), " to ", num(vdot$max), ")")),
+    " (a numerical check, not a proof). ") else "",
+  if (n_wound) paste0("Curves that keep circling an equilibrium are stopped after ", max_turns, " turns. ") else "",
   if (isTRUE(SEPARATRICES) && n_sad) paste0("Purple curves: the separatrices of the saddle", if (n_sad > 1) "s" else "",
     ", the trajectories that run into a saddle (its stable manifold) and out of it (its unstable manifold). ") else "",
   if (nrow(eq_df)) paste0(if (nrow(eq_df) == 1) "Equilibrium" else paste0(nrow(eq_df), " equilibria"),

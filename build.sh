@@ -17,6 +17,7 @@ cat src/survival_header.R src/kit.R src/survival_body.R             > examples/b
 cat src/kit.R src/showcase_demo_body.R > examples/showcase_demo.R
 # maths diagram with settings at the top (two equations, no data file, so no SQL mode)
 cat src/phase_portrait_header.R src/kit.R src/phase_portrait_body.R > examples/math_phase_portrait.R
+cat src/slope_field_header.R src/kit.R src/slope_field_body.R > examples/math_slope_field.R
 # bring-your-own-data templates: no demo data, they stop and list the files they need
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/kit.R src/byod_${f}_body.R > examples/byod_${f}_r_or_sql.R
@@ -34,7 +35,7 @@ for f in examples/*.R; do
        what="To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below."
        win=yes; nb=5;;
     math_*) n=$(echo "$b" | sed 's/^math_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
-       what="To draw your own system, change only the equations, the ranges and the label settings just below.";;
+       what="To draw your own equation(s), change only the equations, the ranges and the label settings just below.";;
     *) n=$(echo "$b" | sed 's/^logic_//'); hdr=0
        what="To draw your own structure, edit the input at the start of the figure section.";;
   esac
@@ -77,8 +78,14 @@ for f in band_overlay_force band_overlay_force_doc band_overlay_five band_overla
 done
 # phase-portrait template on other systems (models, not data): a damped pendulum, the Van der
 # Pol oscillator in document mode, and a reversed range or equations with no finite value (must stop)
-for f in phase_portrait_pendulum phase_portrait_vdp_doc phase_portrait_bad_range phase_portrait_nonfinite; do
+for f in phase_portrait_pendulum phase_portrait_vdp_doc phase_portrait_bad_range phase_portrait_nonfinite \
+         phase_portrait_lyapunov phase_portrait_options phase_portrait_linear_centre phase_portrait_bad_highlight; do
   cat src/phase_portrait_header.R tests/byod/src/${f}_settings.R src/kit.R src/phase_portrait_body.R > tests/byod/${f}.R
+done
+# slope-field template on other equations (models, not data): dy/dt = t - y, a semi-stable equilibrium
+# in document mode, and an initial value outside the region or dy/dt = 0 everywhere (must stop)
+for f in slope_field_linear slope_field_semistable_doc slope_field_bad_start slope_field_zero; do
+  cat src/slope_field_header.R tests/byod/src/${f}_settings.R src/kit.R src/slope_field_body.R > tests/byod/${f}.R
 done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
@@ -92,6 +99,7 @@ for f in scatter_regression time_course field_map loglog_powerlaw coefficient_pl
   cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
 done
 cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R
+cat src/slope_field_header.R src/slope_field_body.R > skill/data2fig/references/templates/math_slope_field.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
 for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do
