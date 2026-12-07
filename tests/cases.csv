@@ -153,3 +153,7 @@ data_network,examples/data_network_r_or_sql.R,,183,pass,sql;r
 byod_network_two_groups,tests/byod/network_two_groups.R,tests/byod/network/test_edges.csv,183,pass,sql;r
 doc_byod_network,tests/byod/network_doc.R,tests/byod/network/test_edges.csv,165,pass,sql;r
 byod_network_bad_cols,tests/byod/network_bad_cols.R,tests/byod/network/test_edges.csv,,blocked,
+data_mapper,examples/data_mapper_r_or_sql.R,,183,pass,sql;r
+byod_mapper_circle,tests/byod/mapper_circle.R,tests/byod/mapper/test_circle.csv,183,pass,sql;r
+doc_byod_mapper,tests/byod/mapper_doc.R,tests/byod/mapper/test_circle.csv,165,pass,sql;r
+byod_mapper_bad_lens,tests/byod/mapper_bad_lens.R,tests/byod/mapper/test_circle.csv,,blocked,

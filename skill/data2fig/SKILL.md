@@ -122,7 +122,8 @@ Assemble it in this order, exactly:
    mode (dose–response with points, two-panel survival, scatter with fits, time course,
    up to four curves with bands overlaid in one panel, 2D field map, log–log power law, regression coefficients,
    persistent homology of a point cloud: barcode and persistence diagram, `data_tda_persistence_r_or_sql.R`;
-   a network from an edge list: modules, degree distribution and hubs, `data_network_r_or_sql.R`).
+   a network from an edge list: modules, degree distribution and hubs, `data_network_r_or_sql.R`;
+   the Mapper graph of a point cloud (branches, loops, separate groups), `data_mapper_r_or_sql.R`).
    **Blots, micrographs, enrichment results and powder XRD** have no demo data. Use the
    `byod_*` templates (gel or western blot with densitometry, microscopy plate,
    enrichment dot plot, XRD with reference sticks): they stop and list the files they
