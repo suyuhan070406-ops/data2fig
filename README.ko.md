@@ -78,6 +78,25 @@ R과 RStudio가 필요합니다. 테스트는 R 4.5.2에서 실행되었으며, 
 
 페이지에 비해 너무 큰 디자인은 패널을 쌓아 배치하라는 등의 조언과 함께 멈춥니다.
 
+## 모든 그림 유형
+
+이름을 누르면 해당 스크립트가 열립니다(RStudio에 붙여 넣고 *Source*를 누르세요). 데이터 템플릿(`data_`, `bio_`, `byod_`)은 R 모드와 SQL 모드 모두 지원하고, 수학과 도식 템플릿(`math_`, `logic_`)은 SQL로 처리할 데이터 단계가 없어 R만 지원합니다. [그림 메뉴](docs/figure-menu.md)에는 각 그림의 이미지와 복사할 요청이 있습니다.
+
+| 분야 | 그림 유형 |
+|---|---|
+| **집단 비교** | [모든 점을 표시한 상자 그림](examples/data_box_points_r_or_sql.R) · [점을 표시한 묶은 막대그래프](examples/data_grouped_bars_r_or_sql.R) · [대응 전후 비교](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot(반복 실험)](examples/data_superplot_r_or_sql.R) · [숲 그림(forest plot)](examples/data_forest_plot_r_or_sql.R) · [회귀 계수 그림](examples/data_coefficient_plot_r_or_sql.R) · [사건 연구 그림](examples/data_event_study_r_or_sql.R) · [방법 벤치마크](examples/data_benchmark_dots_r_or_sql.R) · [qPCR 상대 발현(ΔΔCt)](examples/data_qpcr_ddct_r_or_sql.R) · [화산 그림(volcano plot)](examples/data_volcano_r_or_sql.R) · [맨해튼 그림과 QQ 그림(GWAS)](examples/data_manhattan_qq_r_or_sql.R) |
+| **관계와 적합** | [적합선을 그린 산점도](examples/data_scatter_regression_r_or_sql.R) · [로그–로그 거듭제곱 법칙](examples/data_loglog_powerlaw_r_or_sql.R) · [구간 산점도(매우 큰 n)](examples/data_binned_scatter_r_or_sql.R) · [두 축 모두 오차 막대를 단 평균](examples/data_xy_errorbars_r_or_sql.R) · [PCA 점수 그림](examples/data_pca_scores_r_or_sql.R) · [잔차를 붙인 모형 적합](examples/data_fit_residuals_r_or_sql.R) · [선형화한 물리 법칙](examples/data_clausius_clapeyron_r_or_sql.R) |
+| **생물학과 의학** | [위험 대상 수를 붙인 Kaplan–Meier 생존 곡선](examples/bio_survival_r_or_sql.R) · [약동학: 농도–시간 곡선과 AUC](examples/data_pk_r_or_sql.R) · [집단별 용량–반응](examples/data_dose_response_r_or_sql.R) · [EC50을 표시한 용량–반응 곡선](examples/data_dose_response_4pl_r_or_sql.R) · [미카엘리스–멘텐 반응 속도](examples/data_michaelis_menten_r_or_sql.R) · [임상 예측 모형의 보정 곡선](examples/data_calibration_r_or_sql.R) · [검정력 곡선(표본 크기)](examples/math_power.R) · [단일세포 임베딩(t-SNE/UMAP)](examples/data_tsne_embedding_r_or_sql.R) · [표지 유전자 점 그림](examples/data_marker_dotplot_r_or_sql.R) · [계통수](examples/data_phylo_tree_r_or_sql.R) · [파워 스펙트럼과 스펙트로그램(뇌파)](examples/data_spectrum_r_or_sql.R) · [유전자 발현 잡음(Gillespie)](examples/math_gillespie.R) · [감염병 모형(SIR/SEIR)](examples/math_epidemic.R) |
+| **시간, 분포, 스펙트럼** | [시간 경과(평균 ± 띠)](examples/data_time_course_r_or_sql.R) · [불확실성 띠를 붙인 시계열](examples/data_timeseries_band_r_or_sql.R) · [한 패널에 띠가 있는 여러 곡선](examples/data_band_overlay_r_or_sql.R) · [밀도 곡선을 붙인 히스토그램](examples/data_histogram_density_r_or_sql.R) · [겹쳐 쌓은(오프셋) 스펙트럼](examples/data_stacked_spectra_r_or_sql.R) |
+| **지도, 격자, 공간** | [등고선을 그린 색 지도](examples/data_field_map_r_or_sql.R) · [군집 히트맵](examples/data_clustered_heatmap_r_or_sql.R) · [전 지구 편차 지도](examples/data_anomaly_map_r_or_sql.R) · [공간 점 패턴(보로노이, Ripley L)](examples/data_spatial_r_or_sql.R) |
+| **모형 평가** | [분류기 평가(ROC, 혼동 행렬)](examples/data_ml_evaluation_r_or_sql.R) · [학습 곡선](examples/data_learning_curves_r_or_sql.R) · [MCMC 베이즈 회귀](examples/data_mcmc_r_or_sql.R) |
+| **네트워크와 데이터의 모양** | [네트워크: 모듈, 차수, 허브](examples/data_network_r_or_sql.R) · [지속 호몰로지](examples/data_tda_persistence_r_or_sql.R) · [Mapper 그래프](examples/data_mapper_r_or_sql.R) |
+| **수학(데이터 불필요)** | [위상 초상](examples/math_phase_portrait.R) · [기울기장](examples/math_slope_field.R) · [분기 도표](examples/math_bifurcation.R) · [호프 분기](examples/math_hopf.R) · [그래프의 성질(매칭, 오일러, 해밀턴)](examples/math_graph_properties.R) · [그래프 동형](examples/math_isomorphism.R) · [단체 복합체](examples/math_simplicial.R) |
+| **알고리즘, 논리, 세기** | [재귀 트리](examples/logic_recursion_tree.R) · [상태 기계](examples/logic_state_machine.R) · [동적 계획법 표](examples/logic_dp_table.R) · [그래프 알고리즘](examples/logic_graph_algorithms.R) · [위상 정렬](examples/logic_topological_order.R) · [그래프 색칠](examples/logic_graph_colouring.R) · [이진 탐색 트리](examples/logic_binary_search_tree.R) · [하세 도표](examples/logic_hasse_diagram.R) · [진리표를 붙인 논리 회로](examples/logic_logic_circuit.R) · [정렬 네트워크](examples/logic_sorting_network.R) · [최대 흐름과 최소 절단](examples/logic_max_flow.R) · [별과 막대](examples/logic_stars_and_bars.R) · [집합 분할(스털링, 벨 수)](examples/logic_set_partitions.R) · [곱의 법칙 세기](examples/logic_slot_counting.R) |
+| **연구 설계** | [표본 흐름도(CONSORT 형식)](examples/data_exclusion_flowchart_r_or_sql.R) · [연구 설계 타임라인](examples/logic_timeline.R) |
+| **데이터 직접 제공** | [젤 또는 웨스턴 블롯과 농도 측정](examples/byod_gel_blot_r_or_sql.R) · [현미경 판(채널과 병합)](examples/byod_microscopy_plate_r_or_sql.R) · [유전자 집합 농축 점 그림](examples/byod_enrichment_r_or_sql.R) · [기준선을 붙인 분말 XRD](examples/byod_xrd_r_or_sql.R) |
+
+
 ## 자신의 데이터 가져오기
 
 블롯, 현미경 사진, 농축 분석 결과, 회절 패턴은 지어낼 수 없으므로, 이 네 가지 그림 유형은 데모 데이터가 없는
@@ -94,7 +113,7 @@ R과 RStudio가 필요합니다. 테스트는 R 4.5.2에서 실행되었으며, 
 이미지 템플릿은 원본 이미지를 자르고, 배치하고, 라벨을 붙이며, 이미지 전체에 하나의 선형 표시 범위를 적용합니다.
 그 밖의 픽셀 편집은 하지 않습니다.
 
-## 수학: 미분방정식과 그래프 이론
+## 수학과 모형: 방정식, 그래프 이론, 위상수학, 시뮬레이션
 
 아홉 템플릿은 데이터가 아니라 방정식이나 간선 목록으로 그림을 그립니다. 스크립트 맨 위에서 설정하면 되며, 데이터 파일과
 SQL 모드는 없습니다.

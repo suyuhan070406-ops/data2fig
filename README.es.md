@@ -84,6 +84,25 @@ ejecutan sin cambios.
 
 Un diseño demasiado grande para la página se detiene con un consejo, como apilar los paneles.
 
+## Todos los tipos de figura
+
+Cada nombre abre su script (pégalo en RStudio y pulsa *Source*). Las plantillas de datos (`data_`, `bio_`, `byod_`) funcionan en modo R o en modo SQL; las de matemáticas y diagramas (`math_`, `logic_`) son solo R, porque no tienen un paso de datos que hacer en SQL. El [menú de figuras](docs/figure-menu.md) añade una imagen y una petición para copiar de cada una.
+
+| Tema | Tipos de figura |
+|---|---|
+| **Comparar grupos** | [Diagrama de caja con todos los puntos](examples/data_box_points_r_or_sql.R) · [Barras agrupadas con puntos](examples/data_grouped_bars_r_or_sql.R) · [Antes y después emparejados](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot (réplicas)](examples/data_superplot_r_or_sql.R) · [Diagrama de bosque](examples/data_forest_plot_r_or_sql.R) · [Coeficientes de regresión](examples/data_coefficient_plot_r_or_sql.R) · [Estudio de eventos](examples/data_event_study_r_or_sql.R) · [Comparación de métodos](examples/data_benchmark_dots_r_or_sql.R) · [Expresión relativa por qPCR (ΔΔCt)](examples/data_qpcr_ddct_r_or_sql.R) · [Gráfico de volcán](examples/data_volcano_r_or_sql.R) · [Manhattan y QQ (GWAS)](examples/data_manhattan_qq_r_or_sql.R) |
+| **Relaciones y ajustes** | [Dispersión con rectas ajustadas](examples/data_scatter_regression_r_or_sql.R) · [Ley de potencia log–log](examples/data_loglog_powerlaw_r_or_sql.R) · [Dispersión agrupada (n muy grande)](examples/data_binned_scatter_r_or_sql.R) · [Medias con barras de error en ambos ejes](examples/data_xy_errorbars_r_or_sql.R) · [Puntuaciones de PCA](examples/data_pca_scores_r_or_sql.R) · [Ajuste de modelo con residuos](examples/data_fit_residuals_r_or_sql.R) · [Ley física linealizada](examples/data_clausius_clapeyron_r_or_sql.R) |
+| **Biología y medicina** | [Curvas de supervivencia de Kaplan–Meier con pacientes en riesgo](examples/bio_survival_r_or_sql.R) · [Farmacocinética: curva concentración–tiempo y AUC](examples/data_pk_r_or_sql.R) · [Dosis–respuesta por grupo](examples/data_dose_response_r_or_sql.R) · [Curva dosis–respuesta con CE50](examples/data_dose_response_4pl_r_or_sql.R) · [Cinética de Michaelis–Menten](examples/data_michaelis_menten_r_or_sql.R) · [Calibración de un modelo de predicción clínica](examples/data_calibration_r_or_sql.R) · [Curva de potencia (tamaño muestral)](examples/math_power.R) · [Embebido de células individuales (t-SNE/UMAP)](examples/data_tsne_embedding_r_or_sql.R) · [Gráfico de puntos de genes marcadores](examples/data_marker_dotplot_r_or_sql.R) · [Árbol filogenético](examples/data_phylo_tree_r_or_sql.R) · [Espectro de potencia y espectrograma (EEG)](examples/data_spectrum_r_or_sql.R) · [Ruido en la expresión génica (Gillespie)](examples/math_gillespie.R) · [Modelo epidémico (SIR/SEIR)](examples/math_epidemic.R) |
+| **Tiempo, distribuciones y espectros** | [Curso temporal (media ± banda)](examples/data_time_course_r_or_sql.R) · [Serie temporal con banda de incertidumbre](examples/data_timeseries_band_r_or_sql.R) · [Varias curvas con bandas en un panel](examples/data_band_overlay_r_or_sql.R) · [Histograma con densidad](examples/data_histogram_density_r_or_sql.R) · [Espectros apilados (desplazados)](examples/data_stacked_spectra_r_or_sql.R) |
+| **Mapas, cuadrículas y espacio** | [Mapa de color con curvas de nivel](examples/data_field_map_r_or_sql.R) · [Mapa de calor agrupado](examples/data_clustered_heatmap_r_or_sql.R) · [Mapa global de anomalías](examples/data_anomaly_map_r_or_sql.R) · [Patrón espacial de puntos (Voronoi, L de Ripley)](examples/data_spatial_r_or_sql.R) |
+| **Evaluar un modelo** | [Evaluación de clasificadores (ROC, matriz de confusión)](examples/data_ml_evaluation_r_or_sql.R) · [Curvas de aprendizaje](examples/data_learning_curves_r_or_sql.R) · [Regresión bayesiana por MCMC](examples/data_mcmc_r_or_sql.R) |
+| **Redes y forma de los datos** | [Red: módulos, grados, nodos centrales](examples/data_network_r_or_sql.R) · [Homología persistente](examples/data_tda_persistence_r_or_sql.R) · [Grafo Mapper](examples/data_mapper_r_or_sql.R) |
+| **Matemáticas (sin datos)** | [Retrato de fase](examples/math_phase_portrait.R) · [Campo de pendientes](examples/math_slope_field.R) · [Diagrama de bifurcación](examples/math_bifurcation.R) · [Bifurcación de Hopf](examples/math_hopf.R) · [Propiedades de grafos (emparejamiento, Euler, Hamilton)](examples/math_graph_properties.R) · [Isomorfismo de grafos](examples/math_isomorphism.R) · [Complejo simplicial](examples/math_simplicial.R) |
+| **Algoritmos, lógica y conteo** | [Árbol de recursión](examples/logic_recursion_tree.R) · [Máquina de estados](examples/logic_state_machine.R) · [Tabla de programación dinámica](examples/logic_dp_table.R) · [Algoritmos de grafos](examples/logic_graph_algorithms.R) · [Orden topológico](examples/logic_topological_order.R) · [Coloración de grafos](examples/logic_graph_colouring.R) · [Árbol binario de búsqueda](examples/logic_binary_search_tree.R) · [Diagrama de Hasse](examples/logic_hasse_diagram.R) · [Circuito lógico con tabla de verdad](examples/logic_logic_circuit.R) · [Red de ordenación](examples/logic_sorting_network.R) · [Flujo máximo y corte mínimo](examples/logic_max_flow.R) · [Estrellas y barras](examples/logic_stars_and_bars.R) · [Particiones de conjuntos (Stirling, Bell)](examples/logic_set_partitions.R) · [Conteo por la regla del producto](examples/logic_slot_counting.R) |
+| **Diseño del estudio** | [Diagrama de flujo de la muestra (estilo CONSORT)](examples/data_exclusion_flowchart_r_or_sql.R) · [Cronograma del diseño del estudio](examples/logic_timeline.R) |
+| **Trae tus datos** | [Gel o western blot con densitometría](examples/byod_gel_blot_r_or_sql.R) · [Lámina de microscopía (canales y fusión)](examples/byod_microscopy_plate_r_or_sql.R) · [Puntos de enriquecimiento de conjuntos de genes](examples/byod_enrichment_r_or_sql.R) · [DRX de polvo con líneas de referencia](examples/byod_xrd_r_or_sql.R) |
+
+
 ## Usa tus propios datos
 
 Un blot, una micrografía, un resultado de enriquecimiento o un patrón de difracción no se pueden inventar, así que
@@ -100,7 +119,7 @@ superior del script, una plantilla se detiene antes de dibujar, enumera los arch
 Las plantillas de imagen recortan, disponen y etiquetan tus imágenes en bruto y aplican un único rango de
 visualización lineal a toda la imagen; no hacen ninguna otra edición de píxeles.
 
-## Matemáticas: ecuaciones diferenciales y grafos
+## Matemáticas y modelos: ecuaciones, grafos, topología y simulación
 
 Nueve plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
 del script; no hay archivo de datos ni modo SQL.
