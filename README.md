@@ -2,13 +2,8 @@
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md)
 
-data2fig is a Claude skill that turns your data, or a description of a diagram, into **one R script**. Paste the
-script into RStudio and press *Source*: it draws a figure that meets *Nature*'s figure standard (89 or 183 mm wide,
-5–7 pt Arial, 8 pt bold panel letters, colours that colour-blind readers can tell apart, editable PDF and SVG),
-checks the figure against those rules, and **saves nothing if any rule fails**. The data step is written in R, or in SQL mode in DuckDB SQL; both
-give the same figure. A document mode prints the same figure larger for homework, reports and theses.
-
-> **Only edit the top of a script.** Every script starts with a short settings block: `MODE` ("r" or "sql"), `DATA_FILE` (your CSV or Excel file), the column names and the axis titles. Optional lines you can add there: `SHEET` and `SKIP` (Excel), `WIDE_COLS` (a table with one column per group or time point), `COLOURS` (your own colours) or `GROUP_COLOURS` (one colour for a named group; the checks still apply) and `TARGET <- "document"` (larger text for reports and theses). Leave everything below the settings as it is. When Claude writes a script, it ends its reply with the exact lines to change.
+data2fig is a Claude skill that turns your data, or a description of a diagram, into **one R script**. Paste the script into RStudio and press *Source*: it draws a figure that meets *Nature*'s figure standard (89 or 183 mm wide, 5–7 pt Arial, 8 pt bold panel letters, colours that colour-blind readers can tell apart, editable PDF and SVG), checks it against those rules, and **saves nothing if any rule fails**.
+The data step is written in R or, in SQL mode, in DuckDB SQL; both give the same figure. A document mode prints the same figure larger for homework, reports and theses.
 
 | Data figure | Biology figure | Algorithm diagram |
 |---|---|---|
@@ -16,71 +11,31 @@ give the same figure. A document mode prints the same figure larger for homework
 
 **[Figure menu: 77 figure types in 74 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
-## What you get
+## Quick start
 
-- **One self-contained script:** package installs, rules, checks, data step and drawing in one `.R` file.
-- **A check table** in the console: each rule with PASS, WARN or FAIL and the measured value. Any FAIL stops the
-  script before it saves.
-- **Four figure files** in `nature_figures/`: PDF (vector, Arial embedded, editable text; the file to submit), SVG,
-  PNG (600 dpi preview) and TIFF (300 dpi, for Extended Data).
-- **Source data:** the plotted numbers as CSV.
-- **A draft legend** built from the computed values: n, the test and exact P, 95 % confidence intervals where an
-  estimate is reported, and the rows excluded for missing values.
-- **R = SQL:** switching `MODE` gives byte-identical source data; the tests check this for every data example.
+**With Claude.** Add the skill once: copy the folder [`skill/data2fig`](skill/data2fig) into `~/.claude/skills/` (Claude Code), or upload it as a custom skill, a `.zip` of the folder (Claude app).
 
-## How to use it
-
-1. **Add the skill.** The skill is the folder [`skill/data2fig`](skill/data2fig). In Claude Code, copy it into
-   `~/.claude/skills/`. In the Claude app, upload it as a custom skill (a `.zip` of the folder).
-2. **Ask in four lines.** If something is missing, or you just say "make me a Nature figure", the skill shows the
-   figure menu and asks for the rest:
+1. **Send a request** such as:
    ```
    Make a Nature figure with data2fig.
    Data: tumours.csv (columns: mouse, group, day, volume_mm3)
    Message: treated mice grow smaller tumours than controls.
    Mode: SQL. Width: single column (89 mm).
    ```
-   When it can read your file, the skill checks it first (columns, n per group, missing values). It says which
-   figure type it chose and why, and never invents data.
-3. **Open the script in RStudio and press *Source*.** The skill gives it as one `.R` file where it can, otherwise as
-   one code block to paste. The files appear in `nature_figures/` in R's working directory; if a rule fails, the
-   script names it and saves nothing.
+   If something is missing, or you only say "make me a Nature figure", the skill shows the figure menu and asks for the rest. When it can read your file it checks it first (columns, n per group, missing values), says which figure type it chose and why, and never invents data.
+2. **You get** one `.R` script (as a file where it can, otherwise one code block to paste) and a reply that ends with the exact lines to change at the top.
+3. **Open it in RStudio and press *Source*.** The files appear in `nature_figures/` in R's working directory; if a rule fails, the script names it and saves nothing.
 
-**Reuse it without AI.** The script is yours. Point `DATA_FILE` at another CSV with the same columns, or change
-`MODE`, and press *Source* again.
-
-## Try it in two minutes, without AI
-
-You need R and RStudio. The tests ran on R 4.5.2; the penguins demo data in steps 2–4 ship with R 4.5 or later.
-Scripts install missing packages from CRAN on their first run, which takes longer; [`setup.R`](setup.R) installs
-everything at once and checks Arial and the PDF device.
+**Without AI.** The script is yours to reuse. You need R and RStudio. The tests ran on R 4.5.2; the penguins demo data in steps 2–4 ship with R 4.5 or later. Scripts install missing packages from CRAN on their first run, which takes longer; [`setup.R`](setup.R) installs everything at once and checks Arial and the PDF device.
 
 1. **A diagram:** open [`examples/logic_recursion_tree.R`](examples/logic_recursion_tree.R) and press *Source*.
-2. **A data figure, R mode:** open
-   [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R) and press *Source*.
-   `DATA_FILE <- NULL` uses the built-in demo data.
-3. **The same figure, SQL mode:** near the top, change `MODE <- "r"` to `MODE <- "sql"` and press *Source* again.
-   DuckDB now prepares the data; the figure and the source data are identical.
-4. **Watch it refuse:** [`examples/showcase_demo.R`](examples/showcase_demo.R) saves a correct figure, then edits it
-   to red–green colours, 4 pt text and gridlines. The kit blocks the edited figure and names each broken rule.
+2. **A data figure, R mode:** open [`examples/data_scatter_regression_r_or_sql.R`](examples/data_scatter_regression_r_or_sql.R) and press *Source*. `DATA_FILE <- NULL` uses the built-in demo data; point `DATA_FILE` at another CSV with the same columns to use your own.
+3. **The same figure, SQL mode:** near the top, change `MODE <- "r"` to `MODE <- "sql"` and press *Source* again. DuckDB now prepares the data; the figure and the source data are identical (byte for byte; the tests check this for every data example).
+4. **Watch it refuse:** [`examples/showcase_demo.R`](examples/showcase_demo.R) saves a correct figure, then edits it to red–green colours, 4 pt text and gridlines. The kit blocks the edited figure and names each broken rule.
 
-## Document mode
+## What it can draw
 
-For homework, reports and thesis chapters set in 11–12 pt, add "document size" to the request. The script then sets
-`TARGET <- "document"` and prints the same design larger; every other check runs unchanged.
-
-| | Nature (default) | Document |
-|---|---|---|
-| Lengths | as designed: 89 or 183 mm wide | × 1.5: an 89 mm design prints 133.5 mm wide |
-| Text | 5–7 pt; panel letters 8 pt bold | + 3 pt: 8–10 pt; panel letters 11 pt bold |
-| Largest figure | 183 × 170 mm | 165 × 230 mm printed (`DOC_WIDTH_MM <- 160` for A4; `DOC_HEIGHT_MM` leaves room for a caption) |
-| Files | PDF, SVG, PNG, TIFF | PDF, SVG, PNG at the printed size: insert at 100 % |
-
-A design too large for the page stops with advice, such as stacking the panels.
-
-## Every figure type
-
-Each name opens its script (paste it into RStudio and press *Source*). Data templates (`data_`, `bio_`, `byod_`) run in R mode or SQL mode; the maths and diagram templates are R only, because there is no data step for SQL to do. The [figure menu](docs/figure-menu.md) adds a picture and a request to copy for each.
+77 figure types in 74 example scripts. Each name opens its script (paste it into RStudio and press *Source*); the [figure menu](docs/figure-menu.md) adds a picture and a request to copy for each.
 
 | Topic | Figure types |
 |---|---|
@@ -96,57 +51,67 @@ Each name opens its script (paste it into RStudio and press *Source*). Data temp
 | **Study design** | [Sample flow diagram (CONSORT style)](examples/data_exclusion_flowchart_r_or_sql.R) · [Study design timeline](examples/logic_timeline.R) |
 | **Bring your own data** | [Gel or western blot with densitometry](examples/byod_gel_blot_r_or_sql.R) · [Microscopy plate (channels and merge)](examples/byod_microscopy_plate_r_or_sql.R) · [Gene-set enrichment dot plot](examples/byod_enrichment_r_or_sql.R) · [Powder XRD with reference sticks](examples/byod_xrd_r_or_sql.R) |
 
-## Bring your own data
+- **Data and no data.** Data templates (`data_`, `bio_`, `byod_`) run in R mode or SQL mode. The `math_` and `logic_` templates are R only and need no data: you set equations, an edge list or a diagram's contents at the top, because there is no data step for SQL to do.
+- **Computed, not drawn by hand.** Everything is computed (Newton's method, fourth-order Runge–Kutta, zero contours on a grid, augmenting paths, Hierholzer's and Tarjan's algorithms, backtracking search) and the legend says how and why the result holds. A grid check of dV/dt supports a Lyapunov argument but does not replace the proof; the epidemic model is deterministic, not a forecast.
+- **Bring your own data.** A blot, a micrograph, an enrichment result or a diffraction pattern cannot be made up, so the four `byod_` templates have no demo data: until you set your files at the top, they stop before drawing, list the files they need and write nothing. They need: gel or blot, the uncropped image (PNG or TIFF), a lane table, band boxes in pixels and your ladder; microscopy plate, a CSV listing one image file per channel and the pixel size in µm; enrichment, the results table your tool wrote (the script runs no test itself); XRD, your pattern (`.xy` or `.csv`) and a peak list or a cubic lattice constant. The image templates crop, lay out and label your raw images and apply one linear display range to the whole image; they make no other pixel edits.
+- **Structure rather than group differences.** The network, persistent-homology, Mapper and spatial templates answer questions about structure (demos: the yeast protein interaction network; on and off amacrine cells in a rabbit retina; persistence is computed with Ripser). Persistence and Mapper describe shape and make no test of significance; the spatial template gives Monte Carlo tests. The legends say what was computed.
 
-A blot, a micrograph, an enrichment result or a diffraction pattern cannot be made up, so these four figure types
-are templates with no demo data. Until you set your files at the top, a template stops before drawing, lists the
-files it needs and writes nothing.
+## Your data and settings
 
-| Template | Your files |
+Every script starts with a short settings block. Change only that, and add the column names and axis titles there. The settings you may change:
+
+| Setting | What it does |
 |---|---|
-| [Gel or western blot with densitometry](examples/byod_gel_blot_r_or_sql.R) | the uncropped image (PNG or TIFF), a lane table, band boxes in pixels, your ladder |
-| [Microscopy plate (channels and merge)](examples/byod_microscopy_plate_r_or_sql.R) | a CSV listing one image file per channel, and the pixel size in µm |
-| [Gene-set enrichment dot plot](examples/byod_enrichment_r_or_sql.R) | the results table your enrichment tool wrote (the script runs no test itself) |
-| [Powder XRD with reference sticks](examples/byod_xrd_r_or_sql.R) | your pattern (`.xy` or `.csv`) and a peak list or a cubic lattice constant |
+| `MODE` | `"r"` or `"sql"`: whether the data step is written in R or in DuckDB SQL (same figure) |
+| `DATA_FILE` | your CSV or Excel (.xlsx, .xlsm, .xls) file; `NULL` uses the built-in demo data |
+| `SHEET`, `SKIP` | Excel only: the sheet (a name such as `"Tumours"`, or a number; the first sheet by default) and the number of title rows above the header (`SKIP <- 1`) |
+| `WIDE_COLS` | for a table with one column per group or time point: `WIDE_COLS <- c("Control", "Treated")` stacks it into two columns, `group` and `value`, which you then name in the settings |
+| `COLOURS` | your own colours in series order, `c("#1B9E77", "#D95F02", "#7570B3")`, or by name, `c(blue = "#1B9E77")`; a red–green pair or a rainbow scale is still refused |
+| `GROUP_COLOURS` | one colour for a named group, `c(Control = "grey50", Treated = "#D55E00")`, in its legend, curves or points and diagram boxes; the checks still apply; a name that is not a group stops the script and lists the groups |
+| `TARGET <- "document"` | larger text for reports and theses (Document mode, below) |
 
-The image templates crop, lay out and label your raw images and apply one linear display range to the whole image;
-they make no other pixel edits.
+- **Leave everything below the settings as it is.** When Claude writes a script, it ends its reply with the exact lines to change.
+- **Tidy table.** One header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`). For an Excel sheet the script writes it to a temporary CSV, removes empty rows and columns, writes dates as `2026-12-07`, and stops with advice if the sheet or header looks wrong; R and SQL mode then read the same table.
+- **CSV formats are detected.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text), Excel's "CSV UTF-8", a CSV with a byte-order mark and a tab-separated file are read correctly without any setting.
+- **Windows paths.** A plain backslash in an R path stops the script before any check can run. Use forward slashes, `"C:/data/my_file.csv"`, or put the path inside `r"( )"`, as in `r"(C:\data\my_file.csv)"`. Every data script repeats this in its header.
 
-## Mathematics and models: equations, graphs, topology and simulation
+### Document mode
 
-Nine templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
-data file and no SQL mode.
+For homework, reports and thesis chapters set in 11–12 pt, add "document size" to the request. The script then sets
+`TARGET <- "document"` and prints the same design larger; every other check runs unchanged.
 
-| Template | What it draws |
+| | Nature (default) | Document |
+|---|---|---|
+| Lengths | as designed: 89 or 183 mm wide | × 1.5: an 89 mm design prints 133.5 mm wide |
+| Text | 5–7 pt; panel letters 8 pt bold | + 3 pt: 8–10 pt; panel letters 11 pt bold |
+| Largest figure | 183 × 170 mm | 165 × 230 mm printed (`DOC_WIDTH_MM <- 160` for A4; `DOC_HEIGHT_MM` leaves room for a caption) |
+| Files | PDF, SVG, PNG, TIFF | PDF, SVG, PNG at the printed size: insert at 100 % |
+
+A design too large for the page stops with advice, such as stacking the panels.
+
+## Tools
+
+| File | What it does |
 |---|---|
-| [Phase portrait](examples/math_phase_portrait.R) | for dx/dt = f(x, y), dy/dt = g(x, y): direction arrows, nullclines, the equilibria with their type (node, spiral, saddle, centre) from the Jacobian's eigenvalues, trajectories and the separatrices of saddles. Optional: level curves of a Lyapunov function V with the sign of dV/dt, a highlighted trajectory, reference lines, trajectories only forwards in time |
-| [Slope field](examples/math_slope_field.R) | for dy/dt = F(t, y): the slope field and the solutions from your initial values; for an autonomous equation, its equilibrium solutions and phase line, each equilibrium stable, unstable or semi-stable |
-| [Bifurcation diagram](examples/math_bifurcation.R) | for dx/dt = F(x, μ): the equilibria against the parameter, stable solid and unstable dashed, the bifurcation points found and named (saddle-node, transcritical, pitchfork), and the parameter ranges with two stable states (bistability, hysteresis) |
-| [Hopf bifurcation](examples/math_hopf.R) | for dx/dt = f(x, y, μ), dy/dt = g(x, y, μ): when the system starts to oscillate as μ changes. The equilibrium against μ (stable solid, unstable dashed), the range of the stable limit cycle, the Hopf points with their frequency and type (supercritical or subcritical), the phase plane with the cycle, and the time course |
-| [Epidemic model](examples/math_epidemic.R) | SIR or SEIR: the compartment diagram with its rates and the share of the population in each compartment over time; R0, doubling time, peak, final size and herd-immunity threshold. A deterministic model, not a forecast |
-| [Graph properties](examples/math_graph_properties.R) | for a graph given as u-v edges: a maximum matching (and, when it fails, the set that breaks Hall's condition), an Euler circuit or trail numbered in order (or the odd-degree vertices that rule it out), a Hamiltonian cycle or path (or an exhaustive search showing none), the two sides of a bipartite graph (or a shortest odd cycle), cut vertices and bridges |
-| [Graph isomorphism](examples/math_isomorphism.R) | for two graphs given as u-v edges: whether they are the same graph. An isomorphism found by VF2 search, shown by redrawing one graph on the other's layout, or the invariant that proves they differ |
-| [Simplicial complex](examples/math_simplicial.R) | for triangles, edges and vertices given by name: the complex drawn in the plane, its Euler characteristic V − E + F and its Betti numbers (pieces, holes, cavities) from the boundary matrices over Z/2 |
-| [Power curve](examples/math_power.R) | for planning a study: power against sample size for a t-test (two groups or paired) or two proportions, one curve per assumed effect, with the sample size each needs for 80% power (exact noncentral t distribution) |
-| [Gene-expression noise (Gillespie)](examples/math_gillespie.R) | for gene → mRNA → protein (or protein made and lost directly) with given rates: single-cell copy numbers over time by exact stochastic simulation, the deterministic average, and the cell-to-cell spread against theory (Fano factor; negative binomial or Poisson) |
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Turns each sheet of an Excel workbook into a CSV and checks the layout (the figure scripts also read .xlsx directly) |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | Makes your own ggplot2 figure Nature-standard |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | Combines figures made by several scripts into one multi-panel figure |
+| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | For maintainers: the test suite, the PDF audit and the gallery |
 
-Everything is computed (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid, augmenting
-paths, Hierholzer's and Tarjan's algorithms, backtracking search), and the legend says how and why the result holds.
-A grid check of dV/dt supports a Lyapunov argument; it does not replace the proof.
+To keep a CSV copy of a workbook, or to check it first, open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*: it writes one CSV per sheet next to the workbook and reports repeated column names and text in number columns. With the skill you can give Claude the workbook itself.
 
-## Networks, topology and space
+### Adapting an existing figure
 
-Four data templates (R or SQL mode) for questions about structure rather than differences between groups:
+- **ggplot2 code:** paste it into the marked block of [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R), set the size and press *Source*. The script moves the title into the legend, applies the Nature theme, thins lines, shrinks points and labels, swaps up to seven discrete colours for colour-blind-safe ones, and runs every check.
+- **Python (matplotlib or seaborn):** give the code to Claude; the skill translates it to ggplot2 (keeping your data reading and statistics), adapts it the same way and tells you what could not be carried over.
+- **Only an image (PNG, JPG, screenshot):** it cannot be edited reliably, and journals do not allow it. Redraw it from the data with the matching template.
 
-| Template | What it shows |
-|---|---|
-| [Network](examples/data_network_r_or_sql.R) | from an edge list: the modules, the degree distribution and the hubs (demo: the yeast protein interaction network) |
-| [Persistent homology](examples/data_tda_persistence_r_or_sql.R) | whether many measurements per sample (cells, conformations, patients) form loops, clusters or voids: the points, the persistence barcode and the persistence diagram, computed with Ripser |
-| [Mapper graph](examples/data_mapper_r_or_sql.R) | the overall shape of a point cloud: whether a trajectory branches, loops back or splits into separate groups |
-| [Spatial point pattern](examples/data_spatial_r_or_sql.R) | positions of cells in a field: Voronoi cells, Ripley's L against complete spatial randomness, and whether two types are placed independently (demo: on and off amacrine cells in a rabbit retina) |
+### Combining figures into one
 
-The legends say what was computed and how. Persistence and Mapper describe shape and make no test of
-significance; the spatial template gives Monte Carlo tests.
+1. Run each figure script first, in the same folder: every script also saves its figure as `nature_figures/<name>.rds`.
+2. Open [`tools/combine_panels.R`](tools/combine_panels.R), list those files in `PANELS` and arrange them in `LAYOUT` (one letter per figure, one line per row, e.g. `"AB\nCC"`; `#` leaves a gap), then press *Source*.
+
+The panels are re-lettered a, b, c … (a figure that already had panels a–c keeps one letter per panel), the combined figure is checked like any other, and a draft legend is assembled from the panels' own legends. A panel that gets too little room is refused rather than squeezed. Diagrams that draw their letters inside the drawing (epidemic model, Gillespie, graph isomorphism) keep those letters: put them first, or edit the letters.
 
 ## How each script checks itself
 
@@ -175,55 +140,27 @@ The checks test measurable rules. They cannot tell whether the statistics are ri
 question or whether it looks good, so look at the PNG preview. Rules and sources:
 [docs/nature-rules.md](docs/nature-rules.md).
 
-## Data from Excel
+## Output files
 
-Data scripts read Excel workbooks (.xlsx, .xlsm, .xls) as well as CSV files.
+Everything is written to `nature_figures/` in R's working directory:
 
-1. **Tidy the sheet:** one header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`).
-2. **Point the script at the workbook:** `DATA_FILE <- "~/Desktop/results.xlsx"`. The first sheet is used; add `SHEET <- "Tumours"` (or a number) for another, and `SKIP <- 1` if a title row sits above the header. The script writes that sheet to a temporary CSV, removes empty rows and columns, writes dates as `2026-12-07`, and stops with advice if the sheet or header looks wrong. R and SQL mode then read the same table.
-3. **Set the column names at the top and press *Source*.**
+- **The figure:** `<name>.pdf` (vector, Arial embedded, editable text; the file to submit), `.svg`, `.png` (600 dpi preview) and `.tiff` (300 dpi, for Extended Data).
+- **`<name>_legend.txt`:** a draft legend built from the computed values: n, the test and exact P, 95 % confidence intervals where an estimate is reported, and the rows excluded for missing values.
+- **`<name>_alt_text.txt`:** a short description of the figure for screen readers and journal submission systems.
+- **`<name>_source_data.csv`:** the plotted numbers (R and SQL mode give byte-identical files).
+- **`<name>.rds`:** the figure object, for combining figures.
 
-To keep a CSV copy, or to check a workbook first, open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*: it writes one CSV per sheet next to the workbook and reports repeated column names and text in number columns. With the skill you can give Claude the workbook itself.
-**Other tables.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text) or Excel's "CSV UTF-8" is read correctly without any setting. A table with one column per group or time point (`Control`, `Treated`, …) is stacked by `WIDE_COLS <- c("Control", "Treated")`: the script then has two columns, `group` and `value`, to name in its settings. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` replaces the colours in series order (or by name: `COLOURS <- c(blue = "#1B9E77")`); a red–green pair or a rainbow scale is still refused. `GROUP_COLOURS <- c(Control = "grey50", Treated = "#D55E00")` gives named groups their own colour, in the legend, the curves or points and any diagram boxes of that group; a name that is not a group stops the script and lists the groups.
+The console shows a check table: each rule with PASS, WARN or FAIL and the measured value. Any FAIL stops the script before it saves.
 
-## Adapting an existing figure
+## Tests and status
 
-- **ggplot2 code:** paste it into the marked block of [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R), set the size and press *Source*. The script moves the title into the legend, applies the Nature theme, thins lines, shrinks points and labels, swaps up to seven discrete colours for colour-blind-safe ones, and runs every check.
-- **Python (matplotlib or seaborn):** give the code to Claude; the skill translates it to ggplot2 (keeping your data reading and statistics) and then adapts it the same way, telling you what could not be carried over.
-- **Only an image (PNG, JPG, screenshot):** it cannot be edited reliably, and journals do not allow it. Redraw it from the data with the matching template.
+From the repository root, `Rscript tools/run_tests.R` runs each case in an empty folder with `Rscript --vanilla`: every example, in both modes where it has them, with identical R and SQL source data and SVG required; figures broken on purpose, which must all be blocked, and tricky but correct figures, which must all pass; the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data"; and document-mode figures, checked against the document bounds. Latest run: [results/results.md](results/results.md), 436 of 436 checks pass.
 
-## Combining figures into one
-
-1. Run each figure script first, in the same folder: every script also saves its figure as `nature_figures/<name>.rds`.
-2. Open [`tools/combine_panels.R`](tools/combine_panels.R), list those files in `PANELS` and arrange them in `LAYOUT` (one letter per figure, one line per row, e.g. `"AB\nCC"`; `#` leaves a gap), then press *Source*.
-
-The panels are re-lettered a, b, c … (a figure that already had panels a–c keeps one letter per panel), the combined figure is checked like any other, and a draft legend is assembled from the panels' own legends. A panel that gets too little room is refused rather than squeezed. Diagrams that draw their letters inside the drawing (epidemic model, Gillespie, graph isomorphism) keep those letters: put them first, or edit the letters.
-
-## Tools
-
-| File | What it does |
-|---|---|
-| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Turns each sheet of an Excel workbook into a CSV and checks the layout (the figure scripts also read .xlsx directly) |
-| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | Makes your own ggplot2 figure Nature-standard |
-| [`tools/combine_panels.R`](tools/combine_panels.R) | Combines figures made by several scripts into one multi-panel figure |
-| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | For maintainers: the test suite, the PDF audit and the gallery |
-
-## Windows paths
-
-A plain backslash in an R path stops the script before any check can run. Use forward slashes,
-`"C:/data/my_file.csv"`, or paste the path inside `r"( )"`, as in `r"(C:\data\my_file.csv)"`. Every data script
-repeats this in its header.
-
-## Tests
-
-From the repository root, `Rscript tools/run_tests.R` runs each case in an empty folder with `Rscript --vanilla`:
-
-- every example, in both modes where it has them, with identical R and SQL source data and SVG required;
-- figures broken on purpose, which must all be blocked, and tricky but correct figures, which must all pass;
-- the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data";
-- document-mode figures, checked against the document bounds.
-
-Latest run: [results/results.md](results/results.md), 436 of 436 checks pass.
+- **macOS:** the test suite passes, 436 of 436 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07 (US Central Time): the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
+- **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
+- **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
+- **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences need a monospaced font, which the PDF audit rejects.
+- **Other figure types:** [docs/figure-catalogue.md](docs/figure-catalogue.md) lists 119, many not in the menu yet. Ask anyway: the skill names the nearest type it can draw.
 
 ## Data notice
 
@@ -233,16 +170,6 @@ they download missing R packages from CRAN (`cloud.r-project.org`), which sees t
 data. SQL mode runs DuckDB inside the R process. When you use the skill in Claude, whatever you give it (data, column
 names, messages) is sent to Anthropic under your Claude account's terms; retention details beyond Anthropic's
 published policies are not known to this project.
-
-## Status and limits
-
-- **macOS:** the test suite passes, 436 of 436 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07 (US Central Time): the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
-- **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
-- **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
-- **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences
-  need a monospaced font, which the PDF audit rejects.
-- **Other figure types:** [docs/figure-catalogue.md](docs/figure-catalogue.md) lists 119, many not in the menu yet.
-  Ask anyway: the skill names the nearest type it can draw.
 
 ## Repository map
 
