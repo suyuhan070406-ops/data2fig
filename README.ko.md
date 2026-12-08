@@ -156,11 +156,11 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 
 ## 테스트와 상태
 
-저장소 루트에서 `Rscript tools/run_tests.R`를 실행하면 각 사례를 빈 폴더에서 `Rscript --vanilla`로 실행합니다. 대상은 모든 예제(두 모드가 있는 것은 두 모드 모두에서 실행하며, R과 SQL의 소스 데이터가 동일하고 SVG가 생성되어야 함), 일부러 망가뜨린 그림(모두 차단되어야 함)과 까다롭지만 올바른 그림(모두 통과해야 함), 템플릿(입력이 없으면 깔끔하게 멈추고, "not data"라고 표시된 합성 입력에서는 통과해야 함), 문서 모드 그림(문서 모드 크기 한계에 맞춰 확인)입니다. 최근 실행 결과: [results/results.md](results/results.md), 436개 검사 중 436개 통과.
+저장소 루트에서 `Rscript tools/run_tests.R`를 실행하면 각 사례를 빈 폴더에서 `Rscript --vanilla`로 실행합니다. 대상은 모든 예제(두 모드가 있는 것은 두 모드 모두에서 실행하며, R과 SQL의 소스 데이터가 동일하고 SVG가 생성되어야 함), 일부러 망가뜨린 그림(모두 차단되어야 함)과 까다롭지만 올바른 그림(모두 통과해야 함), 템플릿(입력이 없으면 깔끔하게 멈추고, "not data"라고 표시된 합성 입력에서는 통과해야 함), 문서 모드 그림(문서 모드 크기 한계에 맞춰 확인)입니다. 최근 실행 결과: [results/results.md](results/results.md), 437개 검사 중 437개 통과.
 
-- **macOS:** 테스트 스위트 통과, 436개 검사 중 436개 통과(R 4.5.2, Apple silicon). 저자도 2026-12-07(미국 중부 시간)에 RStudio에서 직접 테스트함: 새 예제의 R 모드와 SQL 모드, 문서 모드, 거부되어야 하는 그림, Claude에서의 스킬 사용.
-- **Windows:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 436개 검사 중 436개 통과(Windows Server, 현재 R 정식 버전). 또한 사용자 한 명이 단계를 직접 따라 그림을 저장했습니다.
-- **Linux:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 436개 검사 중 436개 통과(Ubuntu, 현재 R 정식 버전, Arial 설치). 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
+- **macOS:** 테스트 스위트 통과, 437개 검사 중 437개 통과(R 4.6.2, Apple silicon). 저자도 2026-12-07(미국 중부 시간)에 RStudio에서 직접 테스트함: 새 예제의 R 모드와 SQL 모드, 문서 모드, 거부되어야 하는 그림, Claude에서의 스킬 사용.
+- **Windows:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 437개 검사 중 437개 통과(Windows Server, 현재 R 정식 버전). 또한 사용자 한 명이 단계를 직접 따라 그림을 저장했습니다.
+- **Linux:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 437개 검사 중 437개 통과(Ubuntu, 현재 R 정식 버전, Arial 설치). 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
 - **지원하지 않는 것:** 대화형 또는 웹 차트, 다른 플로팅 언어, AI 생성 이미지. 아미노산 서열에는 고정폭 글꼴이 필요한데, PDF 검사가 이를 거부합니다.
 - **기타 그림 유형:** [docs/figure-catalogue.md](docs/figure-catalogue.md)에 119가지가 나열되어 있으며, 그중 상당수는 아직 메뉴에 없습니다. 그래도 요청해 보세요. 스킬이 그릴 수 있는 가장 가까운 유형을 알려 줍니다.
 

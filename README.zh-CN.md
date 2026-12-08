@@ -153,11 +153,11 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 ## 测试与现状
 
-在仓库根目录下，`Rscript tools/run_tests.R` 会用 `Rscript --vanilla` 在一个空文件夹中运行每个用例：每个示例（凡有两种模式的都在两种模式下运行，要求 R 和 SQL 的源数据完全相同，并且必须生成 SVG）；故意做坏的图（必须全部被拦下）以及棘手但正确的图（必须全部通过）；模板（在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过）；以及文档模式的图（按文档模式的尺寸上限检查）。最近一次运行：[results/results.md](results/results.md)，436 项检查中 436 项通过。
+在仓库根目录下，`Rscript tools/run_tests.R` 会用 `Rscript --vanilla` 在一个空文件夹中运行每个用例：每个示例（凡有两种模式的都在两种模式下运行，要求 R 和 SQL 的源数据完全相同，并且必须生成 SVG）；故意做坏的图（必须全部被拦下）以及棘手但正确的图（必须全部通过）；模板（在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过）；以及文档模式的图（按文档模式的尺寸上限检查）。最近一次运行：[results/results.md](results/results.md)，437 项检查中 437 项通过。
 
-- **macOS**：测试套件通过，436 项检查中 436 项通过（R 4.5.2，Apple silicon）。作者也于 2026-12-07（美国中部时间）在 RStudio 中亲手测试过：新示例的 R 模式和 SQL 模式、文档模式、一张必须被拒绝的图，以及在 Claude 中使用本技能。
-- **Windows**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，436 项检查中 436 项通过（Windows Server，当前 R 正式版）。另有一位用户按步骤手动操作并保存了一张图。
-- **Linux**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，436 项检查中 436 项通过（Ubuntu，当前 R 正式版，已安装 Arial）。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
+- **macOS**：测试套件通过，437 项检查中 437 项通过（R 4.6.2，Apple silicon）。作者也于 2026-12-07（美国中部时间）在 RStudio 中亲手测试过：新示例的 R 模式和 SQL 模式、文档模式、一张必须被拒绝的图，以及在 Claude 中使用本技能。
+- **Windows**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，437 项检查中 437 项通过（Windows Server，当前 R 正式版）。另有一位用户按步骤手动操作并保存了一张图。
+- **Linux**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，437 项检查中 437 项通过（Ubuntu，当前 R 正式版，已安装 Arial）。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
 - **不支持**：交互式或网页图表、其他绘图语言、AI 生成的图像。氨基酸序列需要等宽字体，而 PDF 审核会拒绝这种字体。
 - **其他图表类型**：[docs/figure-catalogue.md](docs/figure-catalogue.md) 列出了 119 种，其中许多尚未加入菜单。照样可以提出请求：技能会说出它能画的最接近的类型。
 

@@ -154,11 +154,11 @@ The console shows a check table: each rule with PASS, WARN or FAIL and the measu
 
 ## Tests and status
 
-From the repository root, `Rscript tools/run_tests.R` runs each case in an empty folder with `Rscript --vanilla`: every example, in both modes where it has them, with identical R and SQL source data and SVG required; figures broken on purpose, which must all be blocked, and tricky but correct figures, which must all pass; the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data"; and document-mode figures, checked against the document bounds. Latest run: [results/results.md](results/results.md), 436 of 436 checks pass.
+From the repository root, `Rscript tools/run_tests.R` runs each case in an empty folder with `Rscript --vanilla`: every example, in both modes where it has them, with identical R and SQL source data and SVG required; figures broken on purpose, which must all be blocked, and tricky but correct figures, which must all pass; the templates, which must stop cleanly without input and pass on synthetic inputs labelled "not data"; and document-mode figures, checked against the document bounds. Latest run: [results/results.md](results/results.md), 437 of 437 checks pass.
 
-- **macOS:** the test suite passes, 436 of 436 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07 (US Central Time): the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
-- **Windows:** the test suite passes, 436 of 436 checks, on [GitHub Actions](.github/workflows/tests.yml) (Windows Server, current R release). One user also followed the steps by hand and saved a figure.
-- **Linux:** the test suite passes, 436 of 436 checks, on [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, current R release, Arial installed). Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
+- **macOS:** the test suite passes, 437 of 437 checks (R 4.6.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07 (US Central Time): the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
+- **Windows:** the test suite passes, 437 of 437 checks, on [GitHub Actions](.github/workflows/tests.yml) (Windows Server, current R release). One user also followed the steps by hand and saved a figure.
+- **Linux:** the test suite passes, 437 of 437 checks, on [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, current R release, Arial installed). Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences need a monospaced font, which the PDF audit rejects.
 - **Other figure types:** [docs/figure-catalogue.md](docs/figure-catalogue.md) lists 119, many not in the menu yet. Ask anyway: the skill names the nearest type it can draw.
 
