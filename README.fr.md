@@ -238,7 +238,7 @@ Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dan
   données » ;
 - des figures en mode document, vérifiées par rapport aux limites du mode document.
 
-Dernière exécution : [results/results.md](results/results.md), 386 vérifications sur 386 réussies.
+Dernière exécution : [results/results.md](results/results.md), 436 vérifications sur 436 réussies.
 
 ## Avis sur les données
 
@@ -252,7 +252,7 @@ détails de conservation que les politiques publiées par Anthropic.
 
 ## État et limites
 
-- **macOS :** la suite de tests passe, 386 vérifications sur 386 (R 4.5.2, Apple silicon). L'auteur l'a aussi testé à la main dans RStudio le 2026-12-07 (heure du Centre des États-Unis) : les nouveaux exemples en mode R et SQL, le mode document, une figure qui doit être refusée et la skill dans Claude.
+- **macOS :** la suite de tests passe, 436 vérifications sur 436 (R 4.5.2, Apple silicon). L'auteur l'a aussi testé à la main dans RStudio le 2026-12-07 (heure du Centre des États-Unis) : les nouveaux exemples en mode R et SQL, le mode document, une figure qui doit être refusée et la skill dans Claude.
 - **Windows :** un utilisateur a suivi les étapes et enregistré une figure ; la suite de tests n'a pas été exécutée
   sous Windows.
 - **Linux :** non testé. Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et
