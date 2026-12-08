@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02") under the settings (the colour checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1670.
+## The figure itself (data step, drawing, legend) starts at line 1678.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -1506,6 +1506,12 @@ write_source <- function(df, file) {
 # at the printed size (x 1.5, zoom_plot()) as PDF, SVG and PNG (no TIFF).
 save_nature <- function(plot, name, width_mm, height_mm,
                         dir = "nature_figures", dpi = NATURE$dpi) {
+  keep <- local({                                    # for tools/combine_panels.R: the figure and the values it refers to
+    g <- globalenv(); nm <- setdiff(ls(g), "keep")
+    sz <- vapply(nm, function(v) as.numeric(utils::object.size(get(v, g))), 0)
+    list(plot = plot, width_mm = width_mm, height_mm = height_mm,
+         globals = mget(nm[sz < 50e6 & !vapply(nm, function(v) inherits(get(v, g), c("DBIConnection", "connection")), TRUE)], envir = g))
+  })
   if (!requireNamespace("pdftools", quietly = TRUE))
     install.packages("pdftools", repos = "https://cloud.r-project.org")
   sp <- fig_spec()
@@ -1552,6 +1558,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
   do.call(ggsave, c(list(paste0(stem, ".svg"), g, device = svglite::svglite), sz))
   if (sp$target == "document") {
     do.call(ggsave, c(list(paste0(stem, ".png"), g, device = ragg::agg_png, dpi = dpi), sz))
+  saveRDS(keep, paste0(stem, ".rds"))                    # the figure object, to combine panels later
     message(sprintf("Saved %s.{pdf,svg,png}  (%g x %g mm, document size)",
                     file.path(normalizePath(dir), name), width_mm, height_mm))
     return(invisible(paste0(stem, c(".pdf", ".svg", ".png"))))
@@ -1560,6 +1567,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
                          dpi = 300, compression = "lzw"), sz))
   do.call(ggsave, c(list(paste0(stem, ".png"), g, device = ragg::agg_png,
                          dpi = dpi), sz))
+  saveRDS(keep, paste0(stem, ".rds"))                    # the figure object, to combine panels later
   message(sprintf("Saved %s.{pdf,svg,tiff,png}  (%g x %g mm)",
                   file.path(normalizePath(dir), name), width_mm, height_mm))
   invisible(paste0(stem, c(".pdf", ".svg", ".tiff", ".png")))

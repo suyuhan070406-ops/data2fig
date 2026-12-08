@@ -3,7 +3,7 @@
 Three cases, in this order of preference:
 
 1. **The user has ggplot2 code.** Put it, unchanged, inside the `my_plot <- local({ ... })` block of
-   `references/templates/adapt_ggplot.R` (header and body; assemble with the kit like any template), set
+   `references/templates/adapt_existing_ggplot.R` (header and body; assemble with the kit like any template), set
    `WIDTH_MM`, `HEIGHT_MM` and `FIGURE_NAME`, and deliver. The script moves titles into the legend,
    applies the Nature theme, thins lines, shrinks points and labels, swaps up to 7 discrete colours for the
    colour-blind-safe palette (`NATURE_COLOURS`) and runs every check. If a check still fails (a rainbow

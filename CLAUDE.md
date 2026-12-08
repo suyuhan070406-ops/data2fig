@@ -12,8 +12,8 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
   kit and templates into `skill/data2fig/references/`. **Never edit `examples/` or `skill/data2fig/references/` by hand.**
 - `src/phase_portrait_*`, `src/slope_field_*`, `src/graph_properties_*`, `src/bifurcation_*`, `src/epidemic_*`, `src/isomorphism_*`, `src/simplicial_*`, `src/hopf_*`, `src/power_*`, `src/gillespie_*` — the maths templates (`examples/math_*.R`): their header holds the
   equations and ranges instead of `MODE` and `DATA_FILE`; there is no data file and no SQL mode.
-- `src/adapt_*` — the "adapt an existing ggplot" script; `build.sh` builds it into `tools/adapt_ggplot.R` (and the skill's
-  `references/templates/adapt_ggplot.R`). `tools/excel_to_csv.R` is a standalone converter. The kit's sections 7 and 8
+- `src/adapt_existing_ggplot_*` and `src/combine_panels_*` — the "adapt an existing ggplot" and "combine figures into one" scripts;
+  `build.sh` builds them into `tools/adapt_existing_ggplot.R` and `tools/combine_panels.R` (and the skill's `references/templates/`). `tools/excel_to_csv.R` is a standalone converter. The kit's sections 7 and 8
   read Excel (`SHEET`, `SKIP`), European/BOM/tab CSVs, wide tables (`WIDE_COLS`) and own colours (`COLOURS`) before any
   template code runs, so templates need no changes for them.
 - `skill/data2fig/SKILL.md` — the skill itself.

@@ -162,9 +162,25 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 ## 修改已有的图
 
-- **ggplot2 代码**：粘贴到 [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R) 中标出的位置，设置尺寸后点 *Source*。脚本会把标题移到图注里，套用 Nature 主题，调细线条，缩小点和文字标签，把最多七种分类颜色换成色盲友好的配色，并运行全部检查。
+- **ggplot2 代码**：粘贴到 [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) 中标出的位置，设置尺寸后点 *Source*。脚本会把标题移到图注里，套用 Nature 主题，调细线条，缩小点和文字标签，把最多七种分类颜色换成色盲友好的配色，并运行全部检查。
 - **Python（matplotlib 或 seaborn）**：把代码交给 Claude；skill 会先翻译成 ggplot2（保留你的数据读取和统计），再按同样的方法修改，并说明哪些部分无法照搬。
 - **只有图片（PNG、JPG、截图）**：无法可靠地修改，期刊也不允许。请用原始数据和对应的模板重画。
+
+## 把几张图合成一张
+
+1. 先在同一个文件夹里分别运行各个作图脚本：每个脚本都会另外把图保存为 `nature_figures/<名称>.rds`。
+2. 打开 [`tools/combine_panels.R`](tools/combine_panels.R)，在 `PANELS` 里列出这些文件，用 `LAYOUT` 排版（每张图一个字母，每行一行，例如 `"AB\nCC"`；`#` 表示留空），然后点 *Source*。
+
+面板会重新编号为 a、b、c……（本来就有 a–c 小图的图，每个小图各得一个字母），合成后的图和其他图一样要通过检查，图注草稿由各图自己的图注拼成。某个面板分到的空间太小时会被拒绝，而不是硬挤进去。在图里面自己画字母的示意图（传染病模型、Gillespie、图同构）会保留原来的字母：请把它们放在最前面，或者手动改字母。
+
+## 工具
+
+| 文件 | 作用 |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | 把 Excel 工作簿的每个工作表转成 CSV，并检查表格结构（作图脚本本身也能直接读 .xlsx） |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | 把你自己的 ggplot2 图改成符合 Nature 标准 |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | 把多个脚本画的图合成一张多面板图 |
+| [`tools/run_tests.R`](tools/run_tests.R)、[`tools/audit_pdf.R`](tools/audit_pdf.R)、[`tools/make_gallery.sh`](tools/make_gallery.sh) | 维护者用：测试套件、PDF 审核和图库 |
 
 ## Windows 路径
 

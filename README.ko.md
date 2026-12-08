@@ -191,9 +191,25 @@ CSV 사본을 남기거나 통합 문서를 먼저 확인하려면 [`tools/excel
 
 ## 기존 그림 고치기
 
-- **ggplot2 코드:** [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R)의 표시된 블록에 붙여 넣고 크기를 정한 뒤 *Source*를 누르세요. 제목을 그림 설명으로 옮기고, Nature 테마를 적용하고, 선을 가늘게 하고, 점과 글자 레이블을 줄이고, 범주 색 최대 일곱 개를 색각 이상자도 구별할 수 있는 색으로 바꾸고, 모든 검사를 실행합니다.
+- **ggplot2 코드:** [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R)의 표시된 블록에 붙여 넣고 크기를 정한 뒤 *Source*를 누르세요. 제목을 그림 설명으로 옮기고, Nature 테마를 적용하고, 선을 가늘게 하고, 점과 글자 레이블을 줄이고, 범주 색 최대 일곱 개를 색각 이상자도 구별할 수 있는 색으로 바꾸고, 모든 검사를 실행합니다.
 - **Python(matplotlib 또는 seaborn):** 코드를 Claude에게 주세요. 스킬이 ggplot2로 옮기고(데이터 읽기와 통계는 그대로) 같은 방식으로 고친 뒤 옮기지 못한 부분을 알려 줍니다.
 - **이미지만 있는 경우(PNG, JPG, 스크린샷):** 믿을 만하게 고칠 수 없고 학술지도 허용하지 않습니다. 데이터로 해당 템플릿을 써서 다시 그리세요.
+
+## 여러 그림을 하나로 합치기
+
+1. 먼저 같은 폴더에서 각 그림 스크립트를 실행하세요. 모든 스크립트는 그림을 `nature_figures/<이름>.rds`로도 저장합니다.
+2. [`tools/combine_panels.R`](tools/combine_panels.R)을 열어 `PANELS`에 그 파일들을 나열하고 `LAYOUT`으로 배치한 뒤(그림마다 글자 하나, 한 줄에 한 행, 예: `"AB\nCC"`; `#`는 빈칸) *Source*를 누르세요.
+
+패널은 a, b, c …로 다시 매겨지고(원래 a–c 패널이 있던 그림은 패널마다 한 글자), 합친 그림도 다른 그림처럼 검사를 거치며, 각 그림의 설명으로 설명 초안이 만들어집니다. 자리가 너무 좁은 패널은 억지로 넣지 않고 거부됩니다. 그림 안에 글자를 직접 그리는 도식(감염병 모형, Gillespie, 그래프 동형)은 원래 글자가 남으니 맨 앞에 두거나 글자를 고치세요.
+
+## 도구
+
+| 파일 | 하는 일 |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Excel 통합 문서의 시트마다 CSV로 바꾸고 표 구조를 확인(그림 스크립트도 .xlsx를 바로 읽음) |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | 직접 만든 ggplot2 그림을 Nature 기준에 맞게 고침 |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | 여러 스크립트로 만든 그림을 하나의 다중 패널 그림으로 합침 |
+| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | 관리용: 테스트, PDF 감사, 갤러리 |
 
 ## Windows 경로
 

@@ -197,9 +197,25 @@ Para guardar una copia en CSV, o revisar antes un libro, abre [`tools/excel_to_c
 
 ## Adaptar una figura existente
 
-- **Código ggplot2:** pégalo en el bloque marcado de [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), ajusta el tamaño y pulsa *Source*. El script pasa el título a la leyenda, aplica el tema de Nature, adelgaza las líneas, reduce puntos y etiquetas, cambia hasta siete colores discretos por otros aptos para daltónicos y ejecuta todas las comprobaciones.
+- **Código ggplot2:** pégalo en el bloque marcado de [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R), ajusta el tamaño y pulsa *Source*. El script pasa el título a la leyenda, aplica el tema de Nature, adelgaza las líneas, reduce puntos y etiquetas, cambia hasta siete colores discretos por otros aptos para daltónicos y ejecuta todas las comprobaciones.
 - **Python (matplotlib o seaborn):** da el código a Claude; la skill lo traduce a ggplot2 (manteniendo la lectura de datos y la estadística) y luego lo adapta igual, diciendo qué no se pudo trasladar.
 - **Solo una imagen (PNG, JPG, captura):** no se puede editar de forma fiable y las revistas no lo permiten. Vuelve a dibujarla a partir de los datos con la plantilla correspondiente.
+
+## Combinar figuras en una
+
+1. Ejecuta antes cada script de figura en la misma carpeta: cada uno guarda además su figura como `nature_figures/<nombre>.rds`.
+2. Abre [`tools/combine_panels.R`](tools/combine_panels.R), enumera esos archivos en `PANELS`, ordénalos con `LAYOUT` (una letra por figura, una línea por fila, p. ej. `"AB\nCC"`; `#` deja un hueco) y pulsa *Source*.
+
+Los paneles se vuelven a rotular a, b, c… (una figura que ya tenía paneles a–c conserva una letra por panel), la figura combinada se comprueba como cualquier otra y se arma un borrador de leyenda con las leyendas de los paneles. Un panel con muy poco espacio se rechaza en lugar de apretarlo. Los diagramas que dibujan sus letras dentro del dibujo (modelo epidémico, Gillespie, isomorfismo de grafos) las conservan: ponlos primero o edita las letras.
+
+## Herramientas
+
+| Archivo | Qué hace |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Convierte cada hoja de un libro de Excel en un CSV y revisa la estructura (los scripts de figura también leen .xlsx directamente) |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | Ajusta tu propia figura de ggplot2 al estándar de Nature |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | Combina figuras hechas por varios scripts en una figura de varios paneles |
+| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | Para mantenimiento: las pruebas, la auditoría del PDF y la galería |
 
 ## Rutas de Windows
 

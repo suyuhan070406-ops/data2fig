@@ -201,9 +201,25 @@ Pour garder une copie CSV, ou vérifier d'abord un classeur, ouvrez [`tools/exce
 
 ## Adapter une figure existante
 
-- **Code ggplot2 :** collez-le dans le bloc marqué de [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), réglez la taille et cliquez sur *Source*. Le script déplace le titre dans la légende, applique le thème Nature, affine les traits, réduit points et étiquettes, remplace jusqu'à sept couleurs de catégories par des couleurs lisibles par les daltoniens et lance toutes les vérifications.
+- **Code ggplot2 :** collez-le dans le bloc marqué de [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R), réglez la taille et cliquez sur *Source*. Le script déplace le titre dans la légende, applique le thème Nature, affine les traits, réduit points et étiquettes, remplace jusqu'à sept couleurs de catégories par des couleurs lisibles par les daltoniens et lance toutes les vérifications.
 - **Python (matplotlib ou seaborn) :** donnez le code à Claude ; la skill le traduit en ggplot2 (en gardant la lecture des données et les statistiques), puis l'adapte de la même façon en signalant ce qui n'a pas pu être repris.
 - **Seulement une image (PNG, JPG, capture) :** elle ne peut pas être modifiée de façon fiable, et les revues ne l'autorisent pas. Redessinez-la à partir des données avec le modèle correspondant.
+
+## Assembler plusieurs figures en une
+
+1. Lancez d'abord chaque script de figure dans le même dossier : chacun enregistre aussi sa figure sous `nature_figures/<nom>.rds`.
+2. Ouvrez [`tools/combine_panels.R`](tools/combine_panels.R), listez ces fichiers dans `PANELS`, disposez-les avec `LAYOUT` (une lettre par figure, une ligne par rangée, p. ex. `"AB\nCC"` ; `#` laisse un vide), puis cliquez sur *Source*.
+
+Les panneaux sont renumérotés a, b, c… (une figure qui avait déjà des panneaux a–c garde une lettre par panneau), la figure assemblée est vérifiée comme les autres, et un brouillon de légende est formé à partir des légendes des panneaux. Un panneau qui manque de place est refusé plutôt que comprimé. Les schémas qui dessinent leurs lettres dans le dessin (modèle épidémique, Gillespie, isomorphisme de graphes) les gardent : placez-les en premier ou corrigez les lettres.
+
+## Outils
+
+| Fichier | Rôle |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Convertit chaque feuille d'un classeur Excel en CSV et vérifie la structure (les scripts de figure lisent aussi les .xlsx directement) |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | Met votre propre figure ggplot2 aux normes de Nature |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | Assemble des figures faites par plusieurs scripts en une figure à plusieurs panneaux |
+| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | Pour la maintenance : les tests, l'audit du PDF et la galerie |
 
 ## Chemins sous Windows
 

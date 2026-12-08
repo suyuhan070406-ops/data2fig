@@ -189,9 +189,25 @@ To keep a CSV copy, or to check a workbook first, open [`tools/excel_to_csv.R`](
 
 ## Adapting an existing figure
 
-- **ggplot2 code:** paste it into the marked block of [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), set the size and press *Source*. The script moves the title into the legend, applies the Nature theme, thins lines, shrinks points and labels, swaps up to seven discrete colours for colour-blind-safe ones, and runs every check.
+- **ggplot2 code:** paste it into the marked block of [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R), set the size and press *Source*. The script moves the title into the legend, applies the Nature theme, thins lines, shrinks points and labels, swaps up to seven discrete colours for colour-blind-safe ones, and runs every check.
 - **Python (matplotlib or seaborn):** give the code to Claude; the skill translates it to ggplot2 (keeping your data reading and statistics) and then adapts it the same way, telling you what could not be carried over.
 - **Only an image (PNG, JPG, screenshot):** it cannot be edited reliably, and journals do not allow it. Redraw it from the data with the matching template.
+
+## Combining figures into one
+
+1. Run each figure script first, in the same folder: every script also saves its figure as `nature_figures/<name>.rds`.
+2. Open [`tools/combine_panels.R`](tools/combine_panels.R), list those files in `PANELS` and arrange them in `LAYOUT` (one letter per figure, one line per row, e.g. `"AB\nCC"`; `#` leaves a gap), then press *Source*.
+
+The panels are re-lettered a, b, c … (a figure that already had panels a–c keeps one letter per panel), the combined figure is checked like any other, and a draft legend is assembled from the panels' own legends. A panel that gets too little room is refused rather than squeezed. Diagrams that draw their letters inside the drawing (epidemic model, Gillespie, graph isomorphism) keep those letters: put them first, or edit the letters.
+
+## Tools
+
+| File | What it does |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Turns each sheet of an Excel workbook into a CSV and checks the layout (the figure scripts also read .xlsx directly) |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | Makes your own ggplot2 figure Nature-standard |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | Combines figures made by several scripts into one multi-panel figure |
+| [`tools/run_tests.R`](tools/run_tests.R), [`tools/audit_pdf.R`](tools/audit_pdf.R), [`tools/make_gallery.sh`](tools/make_gallery.sh) | For maintainers: the test suite, the PDF audit and the gallery |
 
 ## Windows paths
 

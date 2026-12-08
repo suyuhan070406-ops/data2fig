@@ -399,8 +399,11 @@ when they run it (macOS and Windows include Arial). Never set
   For maths and diagram scripts, name the lines with the equations, ranges or input instead.
 - **Existing figures:** when the user brings ggplot2 code, Python plotting code or only an
   image, follow `references/matplotlib_to_ggplot.md` (ggplot2 code goes into
-  `references/templates/adapt_ggplot.R`; Python is translated first; images are redrawn from
+  `references/templates/adapt_existing_ggplot.R`; Python is translated first; images are redrawn from
   the data, never edited).
+- **Several figures in one:** to combine figures made by data2fig scripts into one multi-panel figure,
+  give `references/templates/combine_panels.R` (the user runs each figure script first; every
+  script saves `nature_figures/<name>.rds`), with PANELS and LAYOUT filled in.
 - End with this sentence, in the user's language: "Paste the whole script into RStudio and
   press Source; the figure files appear in `nature_figures/`." (When you gave a file:
   "Open `<file>.R` in RStudio and press Source; the figure files appear in

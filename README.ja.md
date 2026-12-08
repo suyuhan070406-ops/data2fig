@@ -162,9 +162,25 @@ CSV のコピーを残したい、または先にブックを確認したいと�
 
 ## 既存の図を直す
 
-- **ggplot2 のコード：** [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R) の印のあるブロックに貼り付け、サイズを設定して *Source* を押します。タイトルを図の説明文に移し、Nature のテーマを当て、線を細くし、点やラベルを小さくし、最大 7 つのカテゴリ色を色覚に配慮した色に替え、すべてのチェックを行います。
+- **ggplot2 のコード：** [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) の印のあるブロックに貼り付け、サイズを設定して *Source* を押します。タイトルを図の説明文に移し、Nature のテーマを当て、線を細くし、点やラベルを小さくし、最大 7 つのカテゴリ色を色覚に配慮した色に替え、すべてのチェックを行います。
 - **Python（matplotlib や seaborn）：** コードを Claude に渡してください。スキルが ggplot2 に翻訳し（データの読み込みと統計はそのまま）、同じ方法で直し、移せなかった部分を伝えます。
 - **画像だけ（PNG、JPG、スクリーンショット）：** 確実に編集することはできず、学術誌でも認められていません。データから該当するテンプレートで描き直してください。
+
+## 複数の図を 1 枚にまとめる
+
+1. まず同じフォルダで各図のスクリプトを実行します。どのスクリプトも図を `nature_figures/<名前>.rds` としても保存します。
+2. [`tools/combine_panels.R`](tools/combine_panels.R) を開き、`PANELS` にそのファイルを並べ、`LAYOUT` で配置し（図ごとに 1 文字、1 行ずつ。例 `"AB\nCC"`。`#` は空白）、*Source* を押します。
+
+パネルは a、b、c … と付け直されます（もともと a–c のパネルがある図は、パネルごとに 1 文字ずつ）。まとめた図も他の図と同じくチェックされ、各図の説明文から説明文の下書きが作られます。場所が狭すぎるパネルは押し込まずに拒否されます。図の中に文字を描き込む図解（感染症モデル、Gillespie、グラフ同型）は元の文字が残るので、先頭に置くか文字を直してください。
+
+## ツール
+
+| ファイル | 役割 |
+|---|---|
+| [`tools/excel_to_csv.R`](tools/excel_to_csv.R) | Excel ブックの各シートを CSV にし、表の構成を確認（図のスクリプトも .xlsx を直接読めます） |
+| [`tools/adapt_existing_ggplot.R`](tools/adapt_existing_ggplot.R) | 手持ちの ggplot2 の図を Nature 基準に直す |
+| [`tools/combine_panels.R`](tools/combine_panels.R) | 複数のスクリプトで作った図を 1 枚の多パネル図にまとめる |
+| [`tools/run_tests.R`](tools/run_tests.R)、[`tools/audit_pdf.R`](tools/audit_pdf.R)、[`tools/make_gallery.sh`](tools/make_gallery.sh) | 保守用：テスト、PDF の監査、ギャラリー |
 
 ## Windows のパス
 

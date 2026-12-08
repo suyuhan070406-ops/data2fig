@@ -186,10 +186,15 @@ for f in colours_own colours_redgreen; do
   cat src/scatter_regression_header.R tests/byod/src/${f}_settings.R src/kit.R src/scatter_regression_body.R > tests/byod/${f}.R
 done
 # adapting an existing ggplot: the demo, the translated matplotlib example, facets; a rainbow scale and a base-R plot must stop
-cat src/adapt_header.R src/kit.R src/adapt_body.R > tools/adapt_ggplot.R
+cat src/adapt_existing_ggplot_header.R src/kit.R src/adapt_existing_ggplot_body.R > tools/adapt_existing_ggplot.R
+cat src/combine_panels_header.R src/kit.R src/combine_panels_body.R > tools/combine_panels.R
 for f in adapt_matplotlib adapt_facets adapt_rainbow adapt_base; do
-  cat src/adapt_header.R tests/byod/src/${f}_settings.R src/kit.R src/adapt_body.R > tests/byod/${f}.R
+  cat src/adapt_existing_ggplot_header.R tests/byod/src/${f}_settings.R src/kit.R src/adapt_existing_ggplot_body.R > tests/byod/${f}.R
 done
+# combining figures: two demos side by side, a lettered figure (a-c) above a box plot; a missing saved figure must stop
+cat examples/data_box_points_r_or_sql.R examples/data_histogram_density_r_or_sql.R src/combine_panels_header.R tests/byod/src/combine_two_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_two.R
+cat examples/data_pk_r_or_sql.R examples/data_box_points_r_or_sql.R src/combine_panels_header.R tests/byod/src/combine_lettered_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_lettered.R
+cat src/combine_panels_header.R tests/byod/src/combine_missing_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_missing.R
 # spectrum: synthetic tremor signal (tests/byod/spectrum), the demo in document mode; a gap in time must stop
 for f in spectrum_tremor spectrum_doc spectrum_gap; do
   cat src/spectrum_header.R tests/byod/src/${f}_settings.R src/kit.R src/spectrum_body.R > tests/byod/${f}.R
@@ -198,7 +203,8 @@ echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
 cp tools/excel_to_csv.R skill/data2fig/references/excel_to_csv.R
-cat src/adapt_header.R src/adapt_body.R > skill/data2fig/references/templates/adapt_ggplot.R
+cat src/adapt_existing_ggplot_header.R src/adapt_existing_ggplot_body.R > skill/data2fig/references/templates/adapt_existing_ggplot.R
+cat src/combine_panels_header.R src/combine_panels_body.R > skill/data2fig/references/templates/combine_panels.R
 cp docs/figure-menu.md skill/data2fig/references/figure-menu.md
 cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion_tree_body.R
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
