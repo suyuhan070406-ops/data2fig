@@ -1577,6 +1577,75 @@ excel_as_csv <- function(path, sheet = 1, skip = 0) {
 if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(xlsx|xlsm|xls)$", DATA_FILE, ignore.case = TRUE))
   DATA_FILE <- excel_as_csv(DATA_FILE, if (exists("SHEET")) SHEET else 1, if (exists("SKIP")) SKIP else 0)
 
+# ---------------------------------------------------------------------------
+# 8. Other CSV dialects, wide tables and colours (all optional, set at the top of a script).
+#    A CSV saved by Excel in many European locales uses ";" between fields and "," as the
+#    decimal mark, often in Windows-1252, and Excel's "CSV UTF-8" starts with a byte-order
+#    mark; tab-separated files are common too. Such a file is rewritten as a plain UTF-8
+#    CSV first, so R mode and SQL mode read the same table.
+#    WIDE_COLS <- c("Day0", "Day7") stacks those columns into two: NAMES_TO (default
+#    "group") holds the column name and VALUES_TO (default "value") its value; the other
+#    columns are repeated on every row.
+#    COLOURS overrides the palette: named (blue = "#1F77B4") or, unnamed, in series order
+#    (first, second, ... colour). The colour checks still run on the result.
+# ---------------------------------------------------------------------------
+plain_csv <- function(d, path) {                       # numbers unquoted, text quoted, as written by hand
+  num_like <- vapply(d, function(v) all(is.na(v) | grepl("^\\s*[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*$", v)), TRUE)
+  utils::write.csv(d, path, row.names = FALSE, na = "", quote = which(!num_like), fileEncoding = "UTF-8")
+  path
+}
+clean_csv <- function(path) {
+  if (!file.exists(path)) return(path)
+  raw <- readBin(path, "raw", min(file.size(path), 5e6)); bom <- length(raw) >= 3 && all(raw[1:3] == as.raw(c(0xef, 0xbb, 0xbf)))
+  body <- if (bom) raw[-(1:3)] else raw; body <- body[body != as.raw(0)]
+  utf8 <- validUTF8(rawToChar(body))
+  enc <- if (utf8) "UTF-8" else "CP1252"
+  first <- readLines(textConnection(iconv(rawToChar(body), enc, "UTF-8")), n = 1, warn = FALSE)
+  cnt <- function(ch) lengths(regmatches(first, gregexpr(ch, first, fixed = TRUE)))
+  sep <- c(",", ";", "\t")[which.max(c(cnt(","), cnt(";"), cnt("\t")) + c(0.5, 0, 0))]
+  if (!bom && utf8 && sep == ",") return(path)          # a plain CSV: read as it is
+  con <- file(path, encoding = if (bom) "UTF-8-BOM" else enc)
+  d <- utils::read.table(con, sep = sep, header = TRUE, colClasses = "character", check.names = FALSE, quote = "\"",
+                         na.strings = c("NA", ""), comment.char = "", strip.white = TRUE, fill = TRUE)
+  conv <- character()
+  if (sep == ";") for (j in seq_along(d)) {             # decimal commas (and dots as thousands marks) in number columns
+    v <- d[[j]]; ok <- is.na(v) | grepl("^[+-]?(\\d{1,3}(\\.\\d{3})+|\\d+)(,\\d+)?([eE][+-]?\\d+)?$", v)
+    if (all(ok) && any(grepl(",", v[!is.na(v)]))) { d[[j]] <- sub(",", ".", gsub(".", "", v, fixed = TRUE), fixed = TRUE); conv <- c(conv, names(d)[j]) }
+  }
+  out <- file.path(tempdir(), paste0("clean_", basename(sub("\\.(txt|tsv)$", ".csv", path))))
+  plain_csv(d, out)
+  message("Read ", basename(path), " as ", c("," = "comma", ";" = "semicolon", "\t" = "tab")[[sep]], "-separated", if (!utf8) ", Windows-1252 text" else "",
+          if (bom) ", with a byte-order mark" else "", if (length(conv)) paste0("; decimal commas in: ", paste(conv, collapse = ", ")) else "")
+  out
+}
+if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(csv|txt|tsv)$", DATA_FILE, ignore.case = TRUE))
+  DATA_FILE <- clean_csv(DATA_FILE)
+if (exists("WIDE_COLS") && length(WIDE_COLS)) {
+  if (!exists("DATA_FILE") || is.null(DATA_FILE)) message("WIDE_COLS applies to your own file; the demo data are used as they are.") else {
+    nt <- if (exists("NAMES_TO")) NAMES_TO else "group"; vt <- if (exists("VALUES_TO")) VALUES_TO else "value"
+    wd <- utils::read.csv(DATA_FILE, check.names = FALSE, colClasses = "character", na.strings = c("NA", ""))
+    miss <- setdiff(WIDE_COLS, names(wd))
+    if (length(miss)) stop("WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
+    ids <- setdiff(names(wd), WIDE_COLS)
+    if (any(c(nt, vt) %in% ids)) stop("The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
+    long <- do.call(rbind, lapply(WIDE_COLS, function(w) { x <- wd[ids]; x[[nt]] <- w; x[[vt]] <- wd[[w]]; x }))
+    long <- long[!is.na(long[[vt]]) & nzchar(trimws(long[[vt]])), , drop = FALSE]
+    DATA_FILE <- plain_csv(long, file.path(tempdir(), paste0("long_", basename(DATA_FILE))))
+    message("Stacked ", length(WIDE_COLS), " columns into '", nt, "' and '", vt, "': ", nrow(long), " rows. Use these as the column names below.")
+  }
+}
+if (exists("COLOURS") && length(COLOURS)) {
+  series_names <- c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow")
+  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
+  bad <- setdiff(names(COLOURS), names(nature_pal))
+  if (length(bad)) stop("COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
+  okc <- vapply(COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
+  if (!all(okc)) stop("Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
+  nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
+  nature_series <- unname(nature_pal[series_names])
+  message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
+}
+
 ## Broken on purpose: an annotation set in coloured text. Must be blocked.
 p <- ggplot(datasets::faithful, aes(waiting, eruptions)) +
   geom_point(size = 0.6, shape = 16, colour = nature_pal[["blue"]]) +

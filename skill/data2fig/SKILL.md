@@ -390,6 +390,17 @@ when they run it (macOS and Windows include Arial). Never set
   SVG and PNG at the printed size, to insert at 100 % without rescaling), what you found in
   the data, any assumption or exclusion, and that italics in the legend text (*n*, *P*,
   *t*) must be set when pasting it into the manuscript.
+- **Always add an "edit here" note**, in the user's language, as a short list of the exact lines
+  of the delivered file (with line numbers) that they may change, and what each holds: `MODE`,
+  `DATA_FILE` (CSV or Excel; `SHEET`/`SKIP` for a workbook), the column settings and the axis
+  titles; then the optional lines they can add under `DATA_FILE`: `WIDE_COLS` (one column per
+  group or time point, stacked into `group`/`value`), `COLOURS` (their own colours, still
+  checked) and `TARGET <- "document"`. Say that everything below the settings stays as it is.
+  For maths and diagram scripts, name the lines with the equations, ranges or input instead.
+- **Existing figures:** when the user brings ggplot2 code, Python plotting code or only an
+  image, follow `references/matplotlib_to_ggplot.md` (ggplot2 code goes into
+  `references/templates/adapt_ggplot.R`; Python is translated first; images are redrawn from
+  the data, never edited).
 - End with this sentence, in the user's language: "Paste the whole script into RStudio and
   press Source; the figure files appear in `nature_figures/`." (When you gave a file:
   "Open `<file>.R` in RStudio and press Source; the figure files appear in

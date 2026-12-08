@@ -11,6 +11,8 @@ distinguir, PDF y SVG editables), comprueba la figura según esas reglas y **no 
 paso de datos se escribe en R o, en el modo SQL, en DuckDB SQL; ambos dan la misma figura. Un modo documento imprime
 la misma figura más grande para tareas, informes y tesis.
 
+> **Edita solo la parte de arriba del script.** Cada script empieza con un bloque corto de ajustes: `MODE` ("r" o "sql"), `DATA_FILE` (tu archivo CSV o Excel), los nombres de columna y los títulos de los ejes. Líneas opcionales que puedes añadir ahí: `SHEET` y `SKIP` (Excel), `WIDE_COLS` (una tabla con una columna por grupo o por tiempo), `COLOURS` (tus propios colores; las comprobaciones siguen activas) y `TARGET <- "document"` (texto más grande para informes y tesis). Deja todo lo que hay debajo de los ajustes como está. Cuando Claude escribe un script, termina su respuesta con las líneas exactas que hay que cambiar.
+
 | Figura de datos | Figura de biología | Diagrama de algoritmo |
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
@@ -191,6 +193,14 @@ Los scripts de datos leen libros de Excel (.xlsx, .xlsm, .xls) además de archiv
 3. **Ajusta los nombres de columna arriba y pulsa *Source*.**
 
 Para guardar una copia en CSV, o revisar antes un libro, abre [`tools/excel_to_csv.R`](tools/excel_to_csv.R), ajusta `EXCEL_FILE` y pulsa *Source*: escribe un CSV por hoja junto al libro y avisa de nombres de columna repetidos y de texto en columnas numéricas. Con la skill puedes darle a Claude el propio libro.
+**Otras tablas.** Un CSV guardado por un Excel europeo (punto y coma, coma decimal, texto de Windows) o el "CSV UTF-8" de Excel se leen bien sin ningún ajuste. Una tabla con una columna por grupo o por tiempo (`Control`, `Treated`, …) se apila con `WIDE_COLS <- c("Control", "Treated")`: el script tiene entonces dos columnas, `group` y `value`, que hay que nombrar en los ajustes. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` sustituye los colores en orden de serie (o por nombre: `COLOURS <- c(blue = "#1B9E77")`); un par rojo–verde o una escala arcoíris se siguen rechazando.
+
+## Adaptar una figura existente
+
+- **Código ggplot2:** pégalo en el bloque marcado de [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), ajusta el tamaño y pulsa *Source*. El script pasa el título a la leyenda, aplica el tema de Nature, adelgaza las líneas, reduce puntos y etiquetas, cambia hasta siete colores discretos por otros aptos para daltónicos y ejecuta todas las comprobaciones.
+- **Python (matplotlib o seaborn):** da el código a Claude; la skill lo traduce a ggplot2 (manteniendo la lectura de datos y la estadística) y luego lo adapta igual, diciendo qué no se pudo trasladar.
+- **Solo una imagen (PNG, JPG, captura):** no se puede editar de forma fiable y las revistas no lo permiten. Vuelve a dibujarla a partir de los datos con la plantilla correspondiente.
+
 ## Rutas de Windows
 
 Una barra invertida simple en una ruta de R detiene el script antes de que pueda ejecutarse ninguna comprobación. Usa

@@ -1,0 +1,48 @@
+
+## =========================================================================
+##  5. Adapt the pasted plot, check it, save it.
+## =========================================================================
+if (!inherits(my_plot, "ggplot")) stop("The pasted code must end with a ggplot (or patchwork) object; it gave a ", class(my_plot)[1],
+                                       ". Base-R plots (plot(), barplot()) must be rewritten with ggplot2; nothing was saved.")
+if (!is.numeric(WIDTH_MM) || !is.numeric(HEIGHT_MM)) stop("WIDTH_MM and HEIGHT_MM must be numbers; nothing was saved.")
+changes <- character()
+moved <- unlist(my_plot$labels[intersect(c("title", "subtitle", "caption"), names(my_plot$labels))])
+moved <- moved[nzchar(moved)]
+if (length(moved)) { my_plot <- my_plot + labs(title = NULL, subtitle = NULL, caption = NULL)
+  changes <- c(changes, paste0("moved the title/caption into the legend (\"", paste(moved, collapse = "\"; \""), "\")")) }
+line_geoms <- c("GeomLine", "GeomPath", "GeomStep", "GeomSmooth", "GeomSegment", "GeomCurve", "GeomErrorbar", "GeomErrorbarh",
+                "GeomLinerange", "GeomPointrange", "GeomCrossbar", "GeomHline", "GeomVline", "GeomAbline", "GeomDensity", "GeomContour")
+fix_layers <- function(p) {
+  for (i in seq_along(p$layers)) { L <- p$layers[[i]]; g <- class(L$geom)[1]; ap <- L$aes_params
+    if (g %in% line_geoms) { lw <- ap$linewidth
+      if (is.null(lw) || lw > pt_line(1)) { L$aes_params$linewidth <- if (is.null(lw)) pt_line(0.5) else pt_line(0.75); changes <<- c(changes, paste0(tolower(sub("Geom", "", g)), " lines set to ", if (is.null(lw)) "0.5" else "0.75", " pt")) } }
+    if (g %in% c("GeomPoint", "GeomPointrange") && (is.null(ap$size) || ap$size > 2)) { L$aes_params$size <- 1.2; changes <<- c(changes, "points set to 1.2 mm") }
+    if (g %in% c("GeomText", "GeomLabel")) { L$aes_params$size <- NATURE$small_pt / .pt; changes <<- c(changes, "text labels set to 6 pt") }
+    p$layers[[i]] <- L }
+  p
+}
+discrete_n <- function(p, aesn) { b <- tryCatch(ggplot_build(p), error = function(e) NULL); if (is.null(b)) return(0)
+  sc <- b$plot$scales$get_scales(aesn); if (is.null(sc) || !sc$is_discrete()) return(0); length(sc$get_limits()) }
+if (inherits(my_plot, "patchwork")) {
+  my_plot <- my_plot & theme_nature()
+  changes <- c(changes, "Nature theme on every panel (line and point sizes inside patchwork panels are left as they are)")
+} else {
+  my_plot <- fix_layers(my_plot)
+  if (NATURE_COLOURS) for (a in c("colour", "fill")) { k <- discrete_n(my_plot, a)
+    if (k > 0 && k <= 7) { my_plot <- suppressMessages(my_plot + (if (a == "colour") scale_colour_nature() else scale_fill_nature())); changes <- c(changes, paste0(a, ": colour-blind-safe palette (", k, " groups)")) }
+    else if (k > 7) changes <- c(changes, paste0(a, ": ", k, " groups is more than the palette has; kept as they were")) }
+  my_plot <- my_plot + theme_nature()
+  changes <- c(changes, "Nature theme (Arial 5-7 pt, plain axes, no grid)")
+}
+changes <- unique(changes)
+message("Changes: ", paste(changes, collapse = "; "))
+
+## ---- check, save, legend ------------------------------------------------------------------------
+nature_check(my_plot, WIDTH_MM, HEIGHT_MM)
+save_nature(my_plot, FIGURE_NAME, WIDTH_MM, HEIGHT_MM)
+legend_txt <- paste0("Fig. | ", if (length(moved)) paste0(moved[1], ". ") else "Write the legend here. ",
+  "Adapted from the author's own ggplot2 code: ", paste(changes, collapse = "; "), ". ",
+  "Describe what each element shows, the statistics and n, in the legend rather than in the figure.")
+write_text(legend_txt, file.path("nature_figures", paste0(FIGURE_NAME, "_legend.txt")))
+message("Figure legend (draft): ", legend_txt)
+if (interactive()) print(my_plot)

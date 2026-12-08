@@ -12,6 +12,8 @@ règle n'est pas respectée**. L'étape de préparation des données est écrite
 deux donnent la même figure. Un mode document imprime la même figure en plus grand pour les devoirs, les rapports et
 les thèses.
 
+> **Ne modifiez que le haut du script.** Chaque script commence par un court bloc de réglages : `MODE` ("r" ou "sql"), `DATA_FILE` (votre fichier CSV ou Excel), les noms de colonnes et les titres des axes. Lignes facultatives à y ajouter : `SHEET` et `SKIP` (Excel), `WIDE_COLS` (un tableau avec une colonne par groupe ou par temps), `COLOURS` (vos propres couleurs ; les vérifications s'appliquent toujours) et `TARGET <- "document"` (texte plus grand pour les rapports et les thèses). Laissez tout ce qui suit les réglages tel quel. Quand Claude écrit un script, il termine sa réponse par les lignes exactes à modifier.
+
 | Figure de données | Figure de biologie | Schéma d'algorithme |
 |---|---|---|
 | ![Nuage de points avec droites ajustées](gallery/scatter_regression.png) | ![Courbes de survie](gallery/survival.png) | ![Coloration de graphe](gallery/graph_colouring.png) |
@@ -195,6 +197,14 @@ Les scripts de données lisent les classeurs Excel (.xlsx, .xlsm, .xls) aussi bi
 3. **Réglez les noms de colonnes en haut et cliquez sur *Source*.**
 
 Pour garder une copie CSV, ou vérifier d'abord un classeur, ouvrez [`tools/excel_to_csv.R`](tools/excel_to_csv.R), réglez `EXCEL_FILE` et cliquez sur *Source* : il écrit un CSV par feuille à côté du classeur et signale les noms de colonne répétés et le texte dans les colonnes numériques. Avec la skill, vous pouvez donner le classeur lui-même à Claude.
+**Autres tableaux.** Un CSV enregistré par un Excel européen (points-virgules, virgules décimales, texte Windows) ou le « CSV UTF-8 » d'Excel se lisent correctement sans réglage. Un tableau avec une colonne par groupe ou par temps (`Control`, `Treated`, …) est empilé par `WIDE_COLS <- c("Control", "Treated")` : le script a alors deux colonnes, `group` et `value`, à nommer dans ses réglages. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` remplace les couleurs dans l'ordre des séries (ou par nom : `COLOURS <- c(blue = "#1B9E77")`) ; une paire rouge–vert ou une échelle arc-en-ciel reste refusée.
+
+## Adapter une figure existante
+
+- **Code ggplot2 :** collez-le dans le bloc marqué de [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), réglez la taille et cliquez sur *Source*. Le script déplace le titre dans la légende, applique le thème Nature, affine les traits, réduit points et étiquettes, remplace jusqu'à sept couleurs de catégories par des couleurs lisibles par les daltoniens et lance toutes les vérifications.
+- **Python (matplotlib ou seaborn) :** donnez le code à Claude ; la skill le traduit en ggplot2 (en gardant la lecture des données et les statistiques), puis l'adapte de la même façon en signalant ce qui n'a pas pu être repris.
+- **Seulement une image (PNG, JPG, capture) :** elle ne peut pas être modifiée de façon fiable, et les revues ne l'autorisent pas. Redessinez-la à partir des données avec le modèle correspondant.
+
 ## Chemins sous Windows
 
 Une barre oblique inverse seule dans un chemin R arrête le script avant toute vérification. Utilisez des barres

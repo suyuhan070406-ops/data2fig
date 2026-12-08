@@ -211,3 +211,14 @@ byod_excel_box,tests/byod/excel_box.R,tests/byod/excel/test_lab.xlsx,89,pass,sql
 byod_excel_title,tests/byod/excel_title.R,tests/byod/excel/test_lab.xlsx,89,pass,sql;r
 byod_excel_noskip,tests/byod/excel_noskip.R,tests/byod/excel/test_lab.xlsx,,blocked,
 byod_excel_bad_sheet,tests/byod/excel_bad_sheet.R,tests/byod/excel/test_lab.xlsx,,blocked,
+byod_dialect_euro,tests/byod/dialect_euro.R,tests/byod/dialects/test_euro.csv,89,pass,sql;r
+byod_dialect_bom,tests/byod/dialect_bom.R,tests/byod/dialects/test_bom.csv,89,pass,sql;r
+byod_wide_box,tests/byod/wide_box.R,tests/byod/dialects/test_wide.csv,89,pass,sql;r
+byod_wide_bad,tests/byod/wide_bad.R,tests/byod/dialects/test_wide.csv,,blocked,
+byod_colours_own,tests/byod/colours_own.R,,89,pass,sql;r
+byod_colours_redgreen,tests/byod/colours_redgreen.R,,,blocked,
+adapt_ggplot,tools/adapt_ggplot.R,,89,pass,
+byod_adapt_matplotlib,tests/byod/adapt_matplotlib.R,,89,pass,
+byod_adapt_facets,tests/byod/adapt_facets.R,,183,pass,
+byod_adapt_rainbow,tests/byod/adapt_rainbow.R,,,blocked,
+byod_adapt_base,tests/byod/adapt_base.R,,,blocked,

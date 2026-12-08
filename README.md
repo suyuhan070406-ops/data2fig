@@ -8,6 +8,8 @@ script into RStudio and press *Source*: it draws a figure that meets *Nature*'s 
 checks the figure against those rules, and **saves nothing if any rule fails**. The data step is written in R, or in SQL mode in DuckDB SQL; both
 give the same figure. A document mode prints the same figure larger for homework, reports and theses.
 
+> **Only edit the top of a script.** Every script starts with a short settings block: `MODE` ("r" or "sql"), `DATA_FILE` (your CSV or Excel file), the column names and the axis titles. Optional lines you can add there: `SHEET` and `SKIP` (Excel), `WIDE_COLS` (a table with one column per group or time point), `COLOURS` (your own colours; the checks still apply) and `TARGET <- "document"` (larger text for reports and theses). Leave everything below the settings as it is. When Claude writes a script, it ends its reply with the exact lines to change.
+
 | Data figure | Biology figure | Algorithm diagram |
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
@@ -183,6 +185,14 @@ Data scripts read Excel workbooks (.xlsx, .xlsm, .xls) as well as CSV files.
 3. **Set the column names at the top and press *Source*.**
 
 To keep a CSV copy, or to check a workbook first, open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*: it writes one CSV per sheet next to the workbook and reports repeated column names and text in number columns. With the skill you can give Claude the workbook itself.
+**Other tables.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text) or Excel's "CSV UTF-8" is read correctly without any setting. A table with one column per group or time point (`Control`, `Treated`, …) is stacked by `WIDE_COLS <- c("Control", "Treated")`: the script then has two columns, `group` and `value`, to name in its settings. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` replaces the colours in series order (or by name: `COLOURS <- c(blue = "#1B9E77")`); a red–green pair or a rainbow scale is still refused.
+
+## Adapting an existing figure
+
+- **ggplot2 code:** paste it into the marked block of [`tools/adapt_ggplot.R`](tools/adapt_ggplot.R), set the size and press *Source*. The script moves the title into the legend, applies the Nature theme, thins lines, shrinks points and labels, swaps up to seven discrete colours for colour-blind-safe ones, and runs every check.
+- **Python (matplotlib or seaborn):** give the code to Claude; the skill translates it to ggplot2 (keeping your data reading and statistics) and then adapts it the same way, telling you what could not be carried over.
+- **Only an image (PNG, JPG, screenshot):** it cannot be edited reliably, and journals do not allow it. Redraw it from the data with the matching template.
+
 ## Windows paths
 
 A plain backslash in an R path stops the script before any check can run. Use forward slashes,

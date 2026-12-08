@@ -34,18 +34,18 @@ done
 for f in examples/*.R; do
   b=$(basename "$f" .R)
   [ "$b" = "showcase_demo" ] && continue
-  win=""; nb=4
+  win=""; opt=""; nb=4
   case "$b" in
     byod_*) n=$(echo "$b" | sed 's/_r_or_sql$//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
        what="This template has no demo data: set your own files and MODE in the settings just below."
-       win=yes; nb=5;;
+       win=yes; opt=yes; nb=7;;
     *_r_or_sql) n=$(echo "$b" | sed 's/_r_or_sql$//; s/^data_//; s/^bio_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
-       what="To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below."
-       win=yes; nb=5;;
+       what="To use your own data, change only MODE and DATA_FILE (CSV or Excel) and the column and label settings just below."
+       win=yes; opt=yes; nb=7;;
     math_*) n=$(echo "$b" | sed 's/^math_//'); hdr=$(wc -l < "src/${n}_header.R" | tr -d ' ')
-       what="To draw your own equation(s), change only the equations, the ranges and the label settings just below.";;
+       what="To draw your own equation(s), change only the equations, the ranges and the label settings just below."; nb=5;;
     *) n=$(echo "$b" | sed 's/^logic_//'); hdr=0
-       what="To draw your own structure, edit the input at the start of the figure section.";;
+       what="To draw your own structure, edit the input at the start of the figure section."; nb=5;;
   esac
   kit_len=$(wc -l < src/kit.R | tr -d ' ')
   first=$(grep -n -m1 '[^[:space:]]' "src/${n}_body.R" | cut -d: -f1)
@@ -53,6 +53,8 @@ for f in examples/*.R; do
   { echo "## data2fig: paste this whole file into RStudio and press Source."
     echo "## $what"
     [ -n "$win" ] && printf '%s\n' '## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".'
+    [ -n "$opt" ] && printf '%s\n' '## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).'
+    printf '%s\n' '## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02") under the settings (the colour checks still apply).'
     echo "## The kit (Nature rules and checks) follows the settings: leave it as it is."
     echo "## The figure itself (data step, drawing, legend) starts at line $fig."
     cat "$f"; } > "$f.tmp" && mv "$f.tmp" "$f"
@@ -175,6 +177,19 @@ done
 for f in excel_box excel_title excel_noskip excel_bad_sheet; do
   cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
 done
+# CSV dialects and wide tables (tests/byod/dialects): European CSV, Excel CSV UTF-8 with a BOM, a wide table; an unknown wide column must stop
+for f in dialect_euro dialect_bom wide_box wide_bad; do
+  cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
+done
+# own colours: three colours in series order; a red-green pair must be refused by the colour checks
+for f in colours_own colours_redgreen; do
+  cat src/scatter_regression_header.R tests/byod/src/${f}_settings.R src/kit.R src/scatter_regression_body.R > tests/byod/${f}.R
+done
+# adapting an existing ggplot: the demo, the translated matplotlib example, facets; a rainbow scale and a base-R plot must stop
+cat src/adapt_header.R src/kit.R src/adapt_body.R > tools/adapt_ggplot.R
+for f in adapt_matplotlib adapt_facets adapt_rainbow adapt_base; do
+  cat src/adapt_header.R tests/byod/src/${f}_settings.R src/kit.R src/adapt_body.R > tests/byod/${f}.R
+done
 # spectrum: synthetic tremor signal (tests/byod/spectrum), the demo in document mode; a gap in time must stop
 for f in spectrum_tremor spectrum_doc spectrum_gap; do
   cat src/spectrum_header.R tests/byod/src/${f}_settings.R src/kit.R src/spectrum_body.R > tests/byod/${f}.R
@@ -183,6 +198,7 @@ echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
 cp tools/excel_to_csv.R skill/data2fig/references/excel_to_csv.R
+cat src/adapt_header.R src/adapt_body.R > skill/data2fig/references/templates/adapt_ggplot.R
 cp docs/figure-menu.md skill/data2fig/references/figure-menu.md
 cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion_tree_body.R
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
