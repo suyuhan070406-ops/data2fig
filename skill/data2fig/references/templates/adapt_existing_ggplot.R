@@ -47,7 +47,10 @@ fix_layers <- function(p) {
     if (g %in% line_geoms) { lw <- ap$linewidth
       if (is.null(lw) || lw > pt_line(1)) { L$aes_params$linewidth <- if (is.null(lw)) pt_line(0.5) else pt_line(0.75); changes <<- c(changes, paste0(tolower(sub("Geom", "", g)), " lines set to ", if (is.null(lw)) "0.5" else "0.75", " pt")) } }
     if (g %in% c("GeomPoint", "GeomPointrange") && (is.null(ap$size) || ap$size > 2)) { L$aes_params$size <- 1.2; changes <<- c(changes, "points set to 1.2 mm") }
-    if (g %in% c("GeomText", "GeomLabel")) { L$aes_params$size <- NATURE$small_pt / .pt; changes <<- c(changes, "text labels set to 6 pt") }
+    if (g %in% c("GeomText", "GeomLabel", "GeomRichText", "GeomTextRepel", "GeomLabelRepel")) {
+      L$aes_params$size <- NATURE$small_pt / .pt                       # size in mm ...
+      if (!is.null(L$geom_params$size.unit)) L$geom_params$size.unit <- "mm"   # ... so a size.unit = "pt" must go
+      changes <<- c(changes, "text labels set to 6 pt") }
     p$layers[[i]] <- L }
   p
 }

@@ -11,11 +11,11 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("sf", "rnaturalearth", "rnaturalearthdata", "isoband", "scales"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   if (!requireNamespace("metR", quietly = TRUE))
-    install.packages("metR", repos = "https://cloud.r-project.org")
+    install.packages("metR", repos = cran_repos())
   input <- as.data.frame(metR::temperature)[, c("lon", "lat", "lev", "air")]
   message("Using the built-in demo data: metR::temperature")
 } else message("Reading data from ", normalizePath(DATA_FILE))

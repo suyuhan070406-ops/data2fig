@@ -10,7 +10,7 @@
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("patchwork", "ggtext"))
   if (!requireNamespace(p, quietly = TRUE))
-    install.packages(p, repos = "https://cloud.r-project.org")
+    install.packages(p, repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {

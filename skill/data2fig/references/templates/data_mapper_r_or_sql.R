@@ -35,7 +35,7 @@ COLOUR_NAME <- NULL  # the colour variable's name in the key and legend, e.g. "P
 ##     Demo message: the cells form one stem that splits into two lineages.  (183 x 80 mm)
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
-for (p in c("igraph", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+for (p in c("igraph", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 if (!is.numeric(INTERVALS) || INTERVALS < 3 || INTERVALS > 40) stop("INTERVALS must be a number from 3 to 40; nothing was saved.")
 if (!is.numeric(OVERLAP) || OVERLAP < 0.1 || OVERLAP > 0.6) stop("OVERLAP must be a number from 0.1 to 0.6; nothing was saved.")

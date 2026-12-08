@@ -31,7 +31,7 @@ OBS_NOUN   <- NULL   # what one row is, plural, e.g. "wells", "measurements"
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   input <- data.frame(Run = as.character(datasets::DNase$Run), conc = datasets::DNase$conc,

@@ -36,7 +36,7 @@ VALUE_UNIT    <- NULL     # unit of a difference, e.g. "log2 units"; NULL = "sam
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("ggtext", if (is.null(DATA_FILE)) "sda"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 W <- 89; H <- 72
 demo <- is.null(DATA_FILE)
 if (demo) {

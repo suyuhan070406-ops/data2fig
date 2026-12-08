@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.1 (2026-12-08)
+
+- Packages install from the repository already set in R (a local mirror, Posit Package Manager), else CRAN.
+- A figure's `.rds` copy (for combining panels) keeps only the values the figure uses, not the whole workspace.
+- The skill joins the kit into the script with a command where it can, instead of retyping about 1,750 lines.
+- Checks cover ggrepel labels; the adapt tool resizes rich-text and ggrepel labels and handles `size.unit = "pt"`.
+- CSV reading: no false encoding guess when a large file is cut mid-character; separators inside quoted column
+  names are ignored; `.TXT`/`.TSV` in capitals are recognised.
+
 ## v2.0 (2026-12-08)
 
 **Figure types: 77 in 74 example scripts** (v1.0: 53 in 50; 24 new scripts).

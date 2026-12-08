@@ -36,7 +36,7 @@ LOG_OUTCOME    <- NULL   # TRUE if the outcome is a natural log (the legend then
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("did", quietly = TRUE))
-  install.packages("did", repos = "https://cloud.r-project.org")
+  install.packages("did", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 FIELDS <- c(ID_COL, TIME_COL, Y_COL, GROUP_COL)
 if (anyDuplicated(FIELDS)) stop("ID_COL, TIME_COL, Y_COL and GROUP_COL must name four different columns.")

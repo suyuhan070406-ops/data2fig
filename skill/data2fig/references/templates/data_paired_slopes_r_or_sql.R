@@ -28,7 +28,7 @@ REF_LINE     <- NULL   # y value of a grey reference line (e.g. 0 = no change); 
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("beeswarm", quietly = TRUE))
-  install.packages("beeswarm", repos = "https://cloud.r-project.org")
+  install.packages("beeswarm", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   input <- data.frame(ID = as.character(datasets::sleep$ID), group = as.character(datasets::sleep$group),

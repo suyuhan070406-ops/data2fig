@@ -8,7 +8,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("mgcv", "nlme"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   input <- data.frame(year = as.numeric(time(datasets::LakeHuron)), level = as.numeric(datasets::LakeHuron))

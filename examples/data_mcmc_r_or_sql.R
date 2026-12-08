@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1784.
+## The figure itself (data step, drawing, legend) starts at line 1827.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -43,9 +43,12 @@ SEED        <- 20261207             # random seed: the same seed gives the same 
 ## =========================================================================
 
 ## ---- 0. Packages (installs anything missing, once) -----------------------
+# packages come from the repository already set up in R (a local mirror, Posit Package Manager), else CRAN
+cran_repos <- function() { r <- getOption("repos")
+  if (is.null(r) || !nzchar(r[1]) || r[1] == "@CRAN@") "https://cloud.r-project.org" else r }
 need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
-if (length(miss) > 0) install.packages(miss, repos = "https://cloud.r-project.org")
+if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
 
 ## ---- 1. The spec: one place for every number ------------------------------
@@ -356,7 +359,7 @@ mm_text <- function(x, y, label, pt = NATURE$text_pt, parse = FALSE,
 mm_rich <- function(x, y, label, pt = NATURE$text_pt, hjust = 0.5, vjust = 0.5,
                     colour = nature_pal[["ink"]]) {
   if (!requireNamespace("ggtext", quietly = TRUE))
-    install.packages("ggtext", repos = "https://cloud.r-project.org")
+    install.packages("ggtext", repos = cran_repos())
   annotate(ggtext::GeomRichText, x = x, y = y, label = label, size = pt_text(pt),
            hjust = hjust, vjust = vjust, family = FONT, colour = colour, fill = NA,
            label.colour = NA, label.padding = grid::unit(0, "pt"))
@@ -541,7 +544,7 @@ nice_axis <- function(x, n = 5, max_over = 0.1, include_zero = FALSE) {
 duck_raw <- function(demo_df = NULL, file = NULL) {
   for (p in c("DBI", "duckdb"))
     if (!requireNamespace(p, quietly = TRUE))
-      install.packages(p, repos = "https://cloud.r-project.org")
+      install.packages(p, repos = cran_repos())
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   if (is.null(file)) duckdb::duckdb_register(con, "raw_data", demo_df)
   else DBI::dbExecute(con, sprintf(
@@ -894,7 +897,7 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
   fu <- font_used(FONT)                  # the font the devices really use (section 1)
   add("Font", fu$ok, fu$detail)
 
-  text_geoms <- c("GeomText", "GeomLabel", "GeomRichText", "GeomTextBox")
+  text_geoms <- c("GeomText", "GeomLabel", "GeomRichText", "GeomTextBox", "GeomTextRepel", "GeomLabelRepel")
   text_pt <- numeric(); script_pt <- numeric()
   line_pt <- numeric(); overflow <- character(); symbol_ops <- character()
   dropped <- character()
@@ -1538,17 +1541,53 @@ write_source <- function(df, file) {
 # the edge, text crossed by a line or mark, or a hyphen used as a minus sign.
 # Document mode: width_mm and height_mm are the design size; the files are written
 # at the printed size (x 1.5, zoom_plot()) as PDF, SVG and PNG (no TIFF).
+# The workspace values a figure refers to (followed through functions and the values they use), so
+# tools/combine_panels.R can redraw it; other objects in the workspace (earlier scripts, other data)
+# are not saved. Connections and objects over 50 MB are left out.
+plot_globals <- function(plot, g = globalenv()) {
+  avail <- ls(g); if (!requireNamespace("codetools", quietly = TRUE)) return(list())
+  names_in <- character(); seen <- list()
+  skip_env <- function(e) identical(e, g) || identical(e, emptyenv()) || identical(e, baseenv()) ||
+    isNamespace(e) || nzchar(environmentName(e))
+  walk <- function(x, depth = 0) {
+    if (depth > 12 || is.null(x) || is.data.frame(x)) return(invisible())
+    if (is.function(x)) {
+      if (!is.primitive(x)) {
+        names_in <<- c(names_in, tryCatch(codetools::findGlobals(x), error = function(e) character()))
+        e <- environment(x); if (!is.null(e) && !skip_env(e)) walk(e, depth + 1)
+      }
+    } else if (is.language(x)) {
+      names_in <<- c(names_in, all.names(x))
+    } else if (is.environment(x)) {
+      if (skip_env(x) || any(vapply(seen, identical, TRUE, x))) return(invisible())
+      seen[[length(seen) + 1]] <<- x
+      for (v in setdiff(ls(x, all.names = TRUE), "..."))
+        walk(tryCatch(get(v, x, inherits = FALSE), error = function(e) NULL), depth + 1)
+    } else if (inherits(x, "S7_object")) {                 # ggplot2 4: a plot's parts are S7 properties
+      at <- attributes(x); at$S7_class <- NULL; at$class <- NULL; walk(at, depth + 1)
+    } else if (is.list(x)) {
+      for (v in x) walk(v, depth + 1)
+    }
+    invisible()
+  }
+  walk(plot)
+  keep <- character(); todo <- intersect(unique(names_in), avail)
+  while (length(todo)) {
+    v <- todo[1]; todo <- todo[-1]; if (v %in% keep) next
+    obj <- get(v, g)
+    if (inherits(obj, c("DBIConnection", "connection")) || as.numeric(utils::object.size(obj)) >= 50e6) next
+    keep <- c(keep, v); before <- length(names_in); walk(obj)
+    todo <- union(todo, setdiff(intersect(unique(names_in[-seq_len(before)]), avail), keep))
+  }
+  mget(keep, envir = g)
+}
 save_nature <- function(plot, name, width_mm, height_mm,
                         dir = "nature_figures", dpi = NATURE$dpi) {
   if (inherits(plot, "ggplot")) plot <- apply_group_colours(plot)                          # GROUP_COLOURS
-  keep <- local({                                    # for tools/combine_panels.R: the figure and the values it refers to
-    g <- globalenv(); nm <- setdiff(ls(g), "keep")
-    sz <- vapply(nm, function(v) as.numeric(utils::object.size(get(v, g))), 0)
-    list(plot = plot, width_mm = width_mm, height_mm = height_mm,
-         globals = mget(nm[sz < 50e6 & !vapply(nm, function(v) inherits(get(v, g), c("DBIConnection", "connection")), TRUE)], envir = g))
-  })
+  keep <- list(plot = plot, width_mm = width_mm, height_mm = height_mm,   # for tools/combine_panels.R
+               globals = plot_globals(plot))
   if (!requireNamespace("pdftools", quietly = TRUE))
-    install.packages("pdftools", repos = "https://cloud.r-project.org")
+    install.packages("pdftools", repos = cran_repos())
   sp <- fig_spec()
   if (sp$target == "document") {
     too_big <- doc_size_problem(width_mm, height_mm, sp)
@@ -1615,7 +1654,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
 #    read exactly the same data. The checks are those of tools/excel_to_csv.R.
 # ---------------------------------------------------------------------------
 excel_as_csv <- function(path, sheet = 1, skip = 0) {
-  if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = "https://cloud.r-project.org")
+  if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = cran_repos())
   if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
   sheets <- readxl::excel_sheets(path)
   sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
@@ -1660,12 +1699,16 @@ plain_csv <- function(d, path) {                       # numbers unquoted, text 
 }
 clean_csv <- function(path) {
   if (!file.exists(path)) return(path)
+  cut <- file.size(path) > 5e6
   raw <- readBin(path, "raw", min(file.size(path), 5e6)); bom <- length(raw) >= 3 && all(raw[1:3] == as.raw(c(0xef, 0xbb, 0xbf)))
   body <- if (bom) raw[-(1:3)] else raw; body <- body[body != as.raw(0)]
-  utf8 <- validUTF8(rawToChar(body))
+  # a cut at 5 MB can split a character: allow up to 3 incomplete bytes at the end
+  utf8 <- any(vapply(0:(if (cut) min(3, length(body) - 1) else 0), function(k)
+    validUTF8(rawToChar(body[seq_len(length(body) - k)])), TRUE))
   enc <- if (utf8) "UTF-8" else "CP1252"
   first <- readLines(textConnection(iconv(rawToChar(body), enc, "UTF-8")), n = 1, warn = FALSE)
-  cnt <- function(ch) lengths(regmatches(first, gregexpr(ch, first, fixed = TRUE)))
+  unq <- gsub('"[^"]*"', "", first)                       # separators inside quoted names do not count
+  cnt <- function(ch) lengths(regmatches(unq, gregexpr(ch, unq, fixed = TRUE)))
   sep <- c(",", ";", "\t")[which.max(c(cnt(","), cnt(";"), cnt("\t")) + c(0.5, 0, 0))]
   if (!bom && utf8 && sep == ",") return(path)          # a plain CSV: read as it is
   con <- file(path, encoding = if (bom) "UTF-8-BOM" else enc)
@@ -1676,7 +1719,7 @@ clean_csv <- function(path) {
     v <- d[[j]]; ok <- is.na(v) | grepl("^[+-]?(\\d{1,3}(\\.\\d{3})+|\\d+)(,\\d+)?([eE][+-]?\\d+)?$", v)
     if (all(ok) && any(grepl(",", v[!is.na(v)]))) { d[[j]] <- sub(",", ".", gsub(".", "", v, fixed = TRUE), fixed = TRUE); conv <- c(conv, names(d)[j]) }
   }
-  out <- file.path(tempdir(), paste0("clean_", basename(sub("\\.(txt|tsv)$", ".csv", path))))
+  out <- file.path(tempdir(), paste0("clean_", basename(sub("\\.(txt|tsv)$", ".csv", path, ignore.case = TRUE))))
   plain_csv(d, out)
   message("Read ", basename(path), " as ", c("," = "comma", ";" = "semicolon", "\t" = "tab")[[sep]], "-separated", if (!utf8) ", Windows-1252 text" else "",
           if (bom) ", with a byte-order mark" else "", if (length(conv)) paste0("; decimal commas in: ", paste(conv, collapse = ", ")) else "")
@@ -1793,7 +1836,7 @@ stopifnot(MODE %in% c("sql", "r"))
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {
-  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   input <- MASS::birthwt; message("Using the built-in demo data: MASS::birthwt")
 } else message("Reading data from ", normalizePath(DATA_FILE))
 if (!MODEL %in% c("logistic", "linear")) stop("MODEL must be \"logistic\" or \"linear\"; nothing was saved.")

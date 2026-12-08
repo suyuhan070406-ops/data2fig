@@ -33,7 +33,7 @@ CELLS_NOUN   <- NULL  # what is counted, plural, e.g. "samples"; NULL = "cells"
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (!length(MARKERS) || is.null(names(MARKERS)) || any(names(MARKERS) == "") || anyDuplicated(names(MARKERS)))
   stop("MARKERS must name each gene once, with the cell type it marks, e.g. c(CD3E = \"T cell\", CD14 = \"Monocyte\").")
@@ -49,7 +49,7 @@ col_check <- function(have) {
 }
 if (demo) {
   if (!requireNamespace("SeuratObject", quietly = TRUE))
-    install.packages("SeuratObject", repos = "https://cloud.r-project.org")
+    install.packages("SeuratObject", repos = cran_repos())
   pbmc <- SeuratObject::pbmc_small
   ex <- SeuratObject::LayerData(pbmc, layer = "data")          # log-normalised expression
   g <- intersect(names(MARKERS), rownames(ex))

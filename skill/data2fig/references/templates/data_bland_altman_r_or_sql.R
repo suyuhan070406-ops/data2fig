@@ -29,7 +29,7 @@ stopifnot(MODE %in% c("sql", "r"))
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {
-  if (!requireNamespace("ISwR", quietly = TRUE)) install.packages("ISwR", repos = "https://cloud.r-project.org")
+  if (!requireNamespace("ISwR", quietly = TRUE)) install.packages("ISwR", repos = cran_repos())
   input <- as.data.frame(get(utils::data("wright", package = "ISwR", envir = environment())))
   message("Using the built-in demo data: ISwR::wright")
 } else message("Reading data from ", normalizePath(DATA_FILE))

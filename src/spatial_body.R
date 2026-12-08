@@ -12,13 +12,13 @@
 ##     two types are arranged independently of each other.      (183 x 70 mm)
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
-for (p in c("deldir", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+for (p in c("deldir", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 if (!is.numeric(N_SIM) || N_SIM < 19 || N_SIM > 999) stop("N_SIM must be a number from 19 to 999; nothing was saved.")
 if (!CROSS_NULL %in% c("shift", "labels")) stop("CROSS_NULL must be \"shift\" or \"labels\"; nothing was saved.")
 demo <- is.null(DATA_FILE)
 if (demo) {
-  if (!requireNamespace("spatstat.data", quietly = TRUE)) install.packages("spatstat.data", repos = "https://cloud.r-project.org")
+  if (!requireNamespace("spatstat.data", quietly = TRUE)) install.packages("spatstat.data", repos = cran_repos())
   am <- get(utils::data("amacrine", package = "spatstat.data", envir = environment()))
   mult <- am$window$units$multiplier                              # 1 unit = 662 micrometres
   input <- data.frame(x = am$x * mult, y = am$y * mult, type = as.character(am$marks))

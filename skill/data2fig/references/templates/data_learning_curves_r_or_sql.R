@@ -28,7 +28,7 @@ PREDICTOR_TEXT <- NULL                  # predictors in words for the legend (NU
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 FILTER_TEXT <- NULL     # descriptions of excluded FILTER_COL values (demo only)
 if (demo) {
@@ -46,7 +46,7 @@ if (demo) {
                    Alloca = "allocations (linked properties with separate deeds)",
                    AdjLand = "adjoining-land purchases")
   if (!requireNamespace("modeldata", quietly = TRUE))
-    install.packages("modeldata", repos = "https://cloud.r-project.org")
+    install.packages("modeldata", repos = cran_repos())
   input <- as.data.frame(modeldata::ames)[, c(RESPONSE, FILTER_COL, PREDICTORS)]
   input$Sale_Condition <- as.character(input$Sale_Condition)
   message("Using the built-in demo data: modeldata::ames (house sales in Ames, Iowa)")

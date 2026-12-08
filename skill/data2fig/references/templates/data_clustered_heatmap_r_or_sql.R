@@ -27,7 +27,7 @@ K_CLUSTERS <- NULL    # number of row clusters to mark; NULL = cut at the larges
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("patchwork", quietly = TRUE))
-  install.packages("patchwork", repos = "https://cloud.r-project.org")
+  install.packages("patchwork", repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)
 DEMO_LABELS <- c(mpg = "Fuel economy", cyl = "Cylinders", disp = "Displacement", hp = "Power",

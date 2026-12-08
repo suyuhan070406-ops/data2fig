@@ -171,7 +171,7 @@ if (!opt_txt(REFERENCE_GROUP) || !opt_txt(GROUP_TITLE) || !opt_txt(LEGEND_TITLE)
 if (!is.null(Y_TITLE) && (!is.character(Y_TITLE) || anyNA(Y_TITLE) || !length(Y_TITLE)))
   halt("Y_TITLE must be NULL or text in quotes (one per target band, or one for all).")
 need_pkg <- function(p)
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 need_pkg("patchwork")
 LC <- trimws(LOADING_CONTROL); DARK <- isTRUE(BANDS_DARK); GEL <- ASSAY == "gel"
 

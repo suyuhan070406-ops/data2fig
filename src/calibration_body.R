@@ -11,7 +11,7 @@ stopifnot(MODE %in% c("sql", "r"))
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {
-  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   fit0 <- stats::glm(type ~ npreg + glu + bp + skin + bmi + ped + age, family = binomial, data = MASS::Pima.tr)
   input <- data.frame(predicted = signif(unname(stats::predict(fit0, MASS::Pima.te, type = "response")), 10),
                       outcome = as.integer(MASS::Pima.te$type == "Yes"))

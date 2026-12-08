@@ -11,7 +11,7 @@ MODE   <- "r"        # "r" or "sql"
 TARGET <- "document"
 library(patchwork)
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 ink <- nature_pal[["ink"]]
 W <- 110; H <- 52
 

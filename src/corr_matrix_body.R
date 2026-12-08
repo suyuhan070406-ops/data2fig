@@ -8,7 +8,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 demo <- is.null(DATA_FILE)
-if (demo) { if (!requireNamespace("MASS", quietly = TRUE)) install.packages("MASS", repos = "https://cloud.r-project.org")
+if (demo) { if (!requireNamespace("MASS", quietly = TRUE)) install.packages("MASS", repos = cran_repos())
   input <- MASS::Pima.te[, c("npreg", "glu", "bp", "skin", "bmi", "ped", "age")]; demo_cols <- is.null(COLUMNS); if (demo_cols) COLUMNS <- names(input)
   message("Using the built-in demo data: MASS::Pima.te") } else message("Reading data from ", normalizePath(DATA_FILE))
 if (!METHOD %in% c("spearman", "pearson")) stop("METHOD must be \"spearman\" or \"pearson\"; nothing was saved.")

@@ -73,7 +73,7 @@ HEIGHT_MM <- 70          # total height in mm, at most 170 (the script stops if 
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("ggtext", "patchwork"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 
 ## ---- 5a. What is needed (stops before anything is read or drawn) -----------
@@ -356,7 +356,7 @@ if (!use_list) {                                       # largest index that can 
 # n_head / n_tail: lines that are not two numbers above the first / below the last data line.
 if (MODE == "sql") {
   for (p in c("DBI", "duckdb"))
-    if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+    if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   run <- function(sql) invisible(DBI::dbExecute(con, sql))
   sql_get <- function(sql) DBI::dbGetQuery(con, sql)

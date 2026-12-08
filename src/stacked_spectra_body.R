@@ -9,12 +9,12 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"), N_SHOW >= 2)
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 W <- 89; H <- 90             # final size (mm)
 demo <- is.null(DATA_FILE)
 if (demo) {
   if (!requireNamespace("pls", quietly = TRUE))
-    install.packages("pls", repos = "https://cloud.r-project.org")
+    install.packages("pls", repos = cran_repos())
   e <- new.env(); utils::data("gasoline", package = "pls", envir = e)
   nir <- unclass(e$gasoline$NIR)                       # 60 x 401 matrix held in one column
   # the matrix column becomes a plain table: one row per sample, one column per wavelength

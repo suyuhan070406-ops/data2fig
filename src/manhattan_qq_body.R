@@ -8,7 +8,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("ggtext", "patchwork", if (is.null(DATA_FILE)) "qqman"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 W <- 183; H <- 70
 FIELDS <- c("SNP", "CHR", "BP", "P")

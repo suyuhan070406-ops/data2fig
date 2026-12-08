@@ -166,7 +166,7 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 
 The scripts run on your computer. They read the data files you name (or a built-in demo dataset) and no others,
 write their output into `nature_figures/` in R's working directory, and send your data nowhere. On the first run
-they download missing R packages from CRAN (`cloud.r-project.org`), which sees those download requests, not your
+they download missing R packages from CRAN (the repository set in R, otherwise `cloud.r-project.org`), which sees those download requests, not your
 data. SQL mode runs DuckDB inside the R process. When you use the skill in Claude, whatever you give it (data, column
 names, messages) is sent to Anthropic under your Claude account's terms; retention details beyond Anthropic's
 published policies are not known to this project.

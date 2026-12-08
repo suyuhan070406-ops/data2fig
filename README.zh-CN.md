@@ -163,7 +163,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 ## 数据说明
 
-脚本在你的电脑上运行。它们只读取你指定的数据文件（或内置的演示数据集），不读取其他文件；把输出写入 R 工作目录下的 `nature_figures/`；不会把你的数据发送到任何地方。首次运行时，它们会从 CRAN（`cloud.r-project.org`）下载缺少的 R 包，CRAN 能看到这些下载请求，但看不到你的数据。SQL 模式在 R 进程内部运行 DuckDB。当你在 Claude 中使用该技能时，你提供给它的任何内容（数据、列名、消息）都会按照你的 Claude 账户条款发送给 Anthropic；超出 Anthropic 已公布政策的数据保留细节，本项目并不知晓。
+脚本在你的电脑上运行。它们只读取你指定的数据文件（或内置的演示数据集），不读取其他文件；把输出写入 R 工作目录下的 `nature_figures/`；不会把你的数据发送到任何地方。首次运行时，它们会从 CRAN（R 里设置的软件源，没有设置则为 `cloud.r-project.org`）下载缺少的 R 包，CRAN 能看到这些下载请求，但看不到你的数据。SQL 模式在 R 进程内部运行 DuckDB。当你在 Claude 中使用该技能时，你提供给它的任何内容（数据、列名、消息）都会按照你的 Claude 账户条款发送给 Anthropic；超出 Anthropic 已公布政策的数据保留细节，本项目并不知晓。
 
 ## 仓库结构
 

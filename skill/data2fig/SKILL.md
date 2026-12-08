@@ -115,6 +115,14 @@ Assemble it in this order, exactly:
    (packages, the `NATURE` spec, palette, theme, mm canvas, helpers, `nature_check()`,
    `save_nature()`). Do not edit, shorten or reorder it; unused helpers are expected. It already installs ggplot2, svglite, ragg, systemfonts
    and pdftools.
+   **When you can run commands or write files (Claude Code, a code tool), do not retype the
+   kit:** write the header and Section 5 to their own files and join the three, for example
+   `cat header.R <skill dir>/references/kit.R figure.R > my_figure.R`, then delete the two
+   parts. A template file holds the header and Section 5 together: split it at the banner
+   `##  5. The figure` (that banner line and everything after it is Section 5; a `_body.R`
+   template is Section 5 alone). Retyping about 1,750 lines
+   costs time and can drop or change a line; joining copies it exactly. Only where you
+   cannot run commands or create files, type the kit out in full.
 3. **Section 5, the figure**, written by you, following the rules below. The templates in
    `references/templates/` are complete, passing examples; start from the closest one:
    logic diagrams (recursion tree, state machine, DP table, graph algorithms, and for

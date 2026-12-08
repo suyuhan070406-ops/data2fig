@@ -17,9 +17,9 @@ DATA_FILE <- NULL    # path to your tree in Newick format (with branch lengths);
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ape", quietly = TRUE))
-  install.packages("ape", repos = "https://cloud.r-project.org")
+  install.packages("ape", repos = cran_repos())
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   e <- new.env(); utils::data("bird.orders", package = "ape", envir = e)

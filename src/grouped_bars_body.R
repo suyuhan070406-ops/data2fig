@@ -7,7 +7,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("beeswarm", quietly = TRUE))
-  install.packages("beeswarm", repos = "https://cloud.r-project.org")
+  install.packages("beeswarm", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   input <- data.frame(breaks = datasets::warpbreaks$breaks, wool = as.character(datasets::warpbreaks$wool),

@@ -8,7 +8,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("patchwork", quietly = TRUE))
-  install.packages("patchwork", repos = "https://cloud.r-project.org")
+  install.packages("patchwork", repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {

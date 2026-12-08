@@ -8,7 +8,7 @@
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("survival", "patchwork"))
   if (!requireNamespace(p, quietly = TRUE))
-    install.packages(p, repos = "https://cloud.r-project.org")
+    install.packages(p, repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)              # NULL = built-in demo data, no file written
 if (demo) {

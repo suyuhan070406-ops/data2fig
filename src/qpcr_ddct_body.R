@@ -10,7 +10,7 @@
 stopifnot(MODE %in% c("sql", "r"), is.logical(REPEATED), length(REPEATED) == 1, !is.na(REPEATED))
 demo <- is.null(DATA_FILE)
 for (p in c("ggtext", if (demo) "rtpcr", if (REPEATED) "nlme"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 if (demo) {
   CONDITION_COL <- "factor1"; POINT_COL <- "DS"; REP_COL <- "biolRep"; TARGET_GENE <- "APOE"; REF <- "GAPDH"
   e <- new.env()

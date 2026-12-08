@@ -45,7 +45,7 @@ if (!is.null(LAYOUT)) { if (!all(V %in% LAYOUT$vertex)) stop("LAYOUT is missing 
 } else if (demo) { a <- (90 - 60 * 0:5) * pi / 180; a2 <- a - 30 * pi / 180
   P <- rbind(cbind(cos(a), sin(a)), 0.45 * cbind(cos(a2), sin(a2)))       # outer a..f, inner g..l
 } else {
-  if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = "https://cloud.r-project.org")
+  if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = cran_repos())
   ge <- do.call(rbind, strsplit(E, "-")); g <- igraph::graph_from_edgelist(if (length(ge)) ge else matrix(character(), 0, 2), directed = FALSE)
   g <- igraph::add_vertices(g, length(setdiff(V, igraph::V(g)$name)), name = setdiff(V, igraph::V(g)$name))
   set.seed(20261207); L <- igraph::layout_with_fr(g, niter = 2000); P <- L[match(V, igraph::V(g)$name), , drop = FALSE]

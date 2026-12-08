@@ -141,7 +141,7 @@ if (grepl("\\.(xlsx?|xlsm|ods|numbers)$", DATA_FILE, ignore.case = TRUE))
   halt("DATA_FILE is a spreadsheet workbook (", basename(DATA_FILE), "): save it as a CSV ",
        "(Excel: File > Save As > CSV UTF-8 (Comma delimited)) and give that file.")
 need_pkg <- function(p)
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 
 ## ---- 5b. Read the image list (the first part that differs by MODE) ---------
 csv_path <- normalizePath(DATA_FILE)

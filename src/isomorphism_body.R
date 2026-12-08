@@ -5,7 +5,7 @@
 ##     If no isomorphism exists, c is left out and the legend names the first invariant
 ##     that differs.  Demo message: K(5,2) is the Petersen graph.   (183 x 66 mm)
 ## =========================================================================
-if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = "https://cloud.r-project.org")
+if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = cran_repos())
 parse_edges <- function(txt, nm) {
   parts <- trimws(unlist(strsplit(paste(txt, collapse = ","), ",", fixed = TRUE))); parts <- parts[nzchar(parts)]
   if (!length(parts)) stop(nm, " has no edges; nothing was saved.")

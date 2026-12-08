@@ -34,7 +34,7 @@ stopifnot(MODE %in% c("sql", "r"))
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {
-  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   input <- MASS::birthwt; message("Using the built-in demo data: MASS::birthwt")
 } else message("Reading data from ", normalizePath(DATA_FILE))
 if (!MODEL %in% c("logistic", "linear")) stop("MODEL must be \"logistic\" or \"linear\"; nothing was saved.")

@@ -29,7 +29,7 @@ EVENT_S     <- NULL       # optional times (s) marked on a and c with dashed lin
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 library(patchwork)
-if (!requireNamespace("ggtext", quietly = TRUE)) install.packages("ggtext", repos = "https://cloud.r-project.org")   # superscripts on the power axis
+if (!requireNamespace("ggtext", quietly = TRUE)) install.packages("ggtext", repos = cran_repos())   # superscripts on the power axis
 demo <- is.null(DATA_FILE)
 if (demo) {
   set.seed(1); fs0 <- 128; tt <- seq(0, 60 - 1 / fs0, by = 1 / fs0); nn <- length(tt)

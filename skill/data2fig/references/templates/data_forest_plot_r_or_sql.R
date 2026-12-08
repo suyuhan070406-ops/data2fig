@@ -39,7 +39,7 @@ ROW_NOUN      <- NULL     # what one row is, plural, e.g. "patients"
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("survival", "patchwork"))
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {

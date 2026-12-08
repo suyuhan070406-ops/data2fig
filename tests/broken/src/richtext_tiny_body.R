@@ -2,7 +2,7 @@
 ## Broken on purpose: a ggtext rich-text label at 4 pt. Before 7 November the source
 ## check did not look at ggtext layers; now it must block this.
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 p <- ggplot(datasets::faithful, aes(waiting, eruptions)) +
   geom_point(size = 0.6, shape = 16, colour = nature_pal[["blue"]]) +
   ggtext::geom_richtext(data = data.frame(x = 45, y = 5.2), aes(x, y),

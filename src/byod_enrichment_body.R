@@ -9,7 +9,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 
 ## ---- 5a. What the script needs: it stops here, before drawing, without it --
 need_txt <- paste(c(
@@ -152,7 +152,7 @@ cid <- function(col) paste0("c", match(col, have))          # columns are read b
 tab_terms <- NULL; tab_complete <- NULL                     # R mode: filled by build()
 if (MODE == "sql") {
   for (p in c("DBI", "duckdb"))
-    if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+    if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   ql <- function(s) as.character(DBI::dbQuoteString(con, s))
   qi <- function(s) as.character(DBI::dbQuoteIdentifier(con, s))

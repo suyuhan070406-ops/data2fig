@@ -8,7 +8,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("ggtext", quietly = TRUE))
-  install.packages("ggtext", repos = "https://cloud.r-project.org")
+  install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (demo) {
   a <- MASS::Animals

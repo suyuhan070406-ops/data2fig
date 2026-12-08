@@ -39,7 +39,7 @@ message(if (blocked && !file.exists(file.path("nature_figures", "demo_bad.pdf"))
 ## ---- Step 3: R and SQL give the same numbers --------------------------------
 say("Step 3  The data step in SQL (DuckDB) and in R give identical results")
 for (pk in c("DBI", "duckdb")) if (!requireNamespace(pk, quietly = TRUE))
-  install.packages(pk, repos = "https://cloud.r-project.org")
+  install.packages(pk, repos = cran_repos())
 con <- DBI::dbConnect(duckdb::duckdb())
 duckdb::duckdb_register(con, "penguins", peng)
 by_sql <- DBI::dbGetQuery(con, "SELECT species, COUNT(*) AS n,

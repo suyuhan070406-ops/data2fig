@@ -29,11 +29,11 @@ EDGES_NOUN <- NULL       # what an edge is, plural, e.g. "interactions"
 ##     and the network falls into modules.                    (183 x 75 mm)
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
-for (p in c("igraph", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = "https://cloud.r-project.org")
+for (p in c("igraph", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
 demo <- is.null(DATA_FILE)
 if (demo) {
-  if (!requireNamespace("igraphdata", quietly = TRUE)) install.packages("igraphdata", repos = "https://cloud.r-project.org")
+  if (!requireNamespace("igraphdata", quietly = TRUE)) install.packages("igraphdata", repos = cran_repos())
   ye <- get(utils::data("yeast", package = "igraphdata", envir = environment()))
   ye <- suppressMessages(igraph::upgrade_graph(ye))
   input <- as.data.frame(igraph::as_edgelist(ye), stringsAsFactors = FALSE); names(input) <- c("from", "to")

@@ -169,7 +169,7 @@ Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dan
 
 Les scripts s'exécutent sur votre ordinateur. Ils lisent les fichiers de données que vous indiquez (ou un jeu de
 démonstration intégré) et aucun autre, écrivent leurs résultats dans `nature_figures/` dans le répertoire de travail
-de R et n'envoient vos données nulle part. Au premier lancement, ils téléchargent depuis CRAN (`cloud.r-project.org`)
+de R et n'envoient vos données nulle part. Au premier lancement, ils téléchargent depuis CRAN (le dépôt configuré dans R, sinon `cloud.r-project.org`)
 les paquets R manquants ; CRAN voit ces demandes de téléchargement, pas vos données. Le mode SQL exécute DuckDB dans
 le processus R. Quand vous utilisez la skill dans Claude, tout ce que vous lui donnez (données, noms de colonnes,
 messages) est envoyé à Anthropic selon les conditions de votre compte Claude ; ce projet ne connaît pas d'autres

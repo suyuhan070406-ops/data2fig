@@ -31,7 +31,7 @@ ROW_NOUN    <- NULL  # what one row is, plural, e.g. "mice"
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!requireNamespace("beeswarm", quietly = TRUE))
-  install.packages("beeswarm", repos = "https://cloud.r-project.org")
+  install.packages("beeswarm", repos = cran_repos())
 demo <- is.null(DATA_FILE)              # NULL = built-in demo data, no file written
 if (demo) {
   input <- data.frame(supp = as.character(datasets::ToothGrowth$supp),
