@@ -54,7 +54,7 @@ for f in examples/*.R; do
     echo "## $what"
     [ -n "$win" ] && printf '%s\n' '## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".'
     [ -n "$opt" ] && printf '%s\n' '## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).'
-    printf '%s\n' '## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02") under the settings (the colour checks still apply).'
+    printf '%s\n' '## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).'
     echo "## The kit (Nature rules and checks) follows the settings: leave it as it is."
     echo "## The figure itself (data step, drawing, legend) starts at line $fig."
     cat "$f"; } > "$f.tmp" && mv "$f.tmp" "$f"
@@ -195,6 +195,12 @@ done
 cat examples/data_box_points_r_or_sql.R examples/data_histogram_density_r_or_sql.R src/combine_panels_header.R tests/byod/src/combine_two_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_two.R
 cat examples/data_pk_r_or_sql.R examples/data_box_points_r_or_sql.R src/combine_panels_header.R tests/byod/src/combine_lettered_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_lettered.R
 cat src/combine_panels_header.R tests/byod/src/combine_missing_settings.R src/kit.R src/combine_panels_body.R > tests/byod/combine_missing.R
+# colours per group: a species, a compartment (also its diagram box); a misspelt group and a figure with no groups must stop
+for f in group_colours_scatter group_colours_typo; do
+  cat src/scatter_regression_header.R tests/byod/src/${f}_settings.R src/kit.R src/scatter_regression_body.R > tests/byod/${f}.R
+done
+cat src/epidemic_header.R tests/byod/src/group_colours_epidemic_settings.R src/kit.R src/epidemic_body.R > tests/byod/group_colours_epidemic.R
+cat src/box_points_header.R tests/byod/src/group_colours_none_settings.R src/kit.R src/box_points_body.R > tests/byod/group_colours_none.R
 # spectrum: synthetic tremor signal (tests/byod/spectrum), the demo in document mode; a gap in time must stop
 for f in spectrum_tremor spectrum_doc spectrum_gap; do
   cat src/spectrum_header.R tests/byod/src/${f}_settings.R src/kit.R src/spectrum_body.R > tests/byod/${f}.R

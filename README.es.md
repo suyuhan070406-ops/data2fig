@@ -11,7 +11,7 @@ distinguir, PDF y SVG editables), comprueba la figura según esas reglas y **no 
 paso de datos se escribe en R o, en el modo SQL, en DuckDB SQL; ambos dan la misma figura. Un modo documento imprime
 la misma figura más grande para tareas, informes y tesis.
 
-> **Edita solo la parte de arriba del script.** Cada script empieza con un bloque corto de ajustes: `MODE` ("r" o "sql"), `DATA_FILE` (tu archivo CSV o Excel), los nombres de columna y los títulos de los ejes. Líneas opcionales que puedes añadir ahí: `SHEET` y `SKIP` (Excel), `WIDE_COLS` (una tabla con una columna por grupo o por tiempo), `COLOURS` (tus propios colores; las comprobaciones siguen activas) y `TARGET <- "document"` (texto más grande para informes y tesis). Deja todo lo que hay debajo de los ajustes como está. Cuando Claude escribe un script, termina su respuesta con las líneas exactas que hay que cambiar.
+> **Edita solo la parte de arriba del script.** Cada script empieza con un bloque corto de ajustes: `MODE` ("r" o "sql"), `DATA_FILE` (tu archivo CSV o Excel), los nombres de columna y los títulos de los ejes. Líneas opcionales que puedes añadir ahí: `SHEET` y `SKIP` (Excel), `WIDE_COLS` (una tabla con una columna por grupo o por tiempo), `COLOURS` (tus propios colores) o `GROUP_COLOURS` (un color para un grupo con nombre; las comprobaciones siguen activas) y `TARGET <- "document"` (texto más grande para informes y tesis). Deja todo lo que hay debajo de los ajustes como está. Cuando Claude escribe un script, termina su respuesta con las líneas exactas que hay que cambiar.
 
 | Figura de datos | Figura de biología | Diagrama de algoritmo |
 |---|---|---|
@@ -193,7 +193,7 @@ Los scripts de datos leen libros de Excel (.xlsx, .xlsm, .xls) además de archiv
 3. **Ajusta los nombres de columna arriba y pulsa *Source*.**
 
 Para guardar una copia en CSV, o revisar antes un libro, abre [`tools/excel_to_csv.R`](tools/excel_to_csv.R), ajusta `EXCEL_FILE` y pulsa *Source*: escribe un CSV por hoja junto al libro y avisa de nombres de columna repetidos y de texto en columnas numéricas. Con la skill puedes darle a Claude el propio libro.
-**Otras tablas.** Un CSV guardado por un Excel europeo (punto y coma, coma decimal, texto de Windows) o el "CSV UTF-8" de Excel se leen bien sin ningún ajuste. Una tabla con una columna por grupo o por tiempo (`Control`, `Treated`, …) se apila con `WIDE_COLS <- c("Control", "Treated")`: el script tiene entonces dos columnas, `group` y `value`, que hay que nombrar en los ajustes. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` sustituye los colores en orden de serie (o por nombre: `COLOURS <- c(blue = "#1B9E77")`); un par rojo–verde o una escala arcoíris se siguen rechazando.
+**Otras tablas.** Un CSV guardado por un Excel europeo (punto y coma, coma decimal, texto de Windows) o el "CSV UTF-8" de Excel se leen bien sin ningún ajuste. Una tabla con una columna por grupo o por tiempo (`Control`, `Treated`, …) se apila con `WIDE_COLS <- c("Control", "Treated")`: el script tiene entonces dos columnas, `group` y `value`, que hay que nombrar en los ajustes. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` sustituye los colores en orden de serie (o por nombre: `COLOURS <- c(blue = "#1B9E77")`); un par rojo–verde o una escala arcoíris se siguen rechazando. `GROUP_COLOURS <- c(Control = "grey50", Treated = "#D55E00")` da a grupos con nombre su propio color, en la leyenda, las curvas o puntos y las cajas del diagrama de ese grupo; un nombre que no es un grupo detiene el script y lista los grupos.
 
 ## Adaptar una figura existente
 

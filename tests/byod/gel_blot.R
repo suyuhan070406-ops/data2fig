@@ -924,6 +924,8 @@ UNITLESS <- paste0("\\b(ratios?|fold|log|log2|log10|relative|normali[sz]ed|accur
 # width_mm and height_mm are the design size; in document mode the figure is
 # checked as printed (zoom_plot()) against the document limits.
 nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
+  plot_label <- paste(deparse(substitute(plot)), collapse = "")
+  plot <- if (inherits(plot, "ggplot")) apply_group_colours(plot) else if (is.list(plot)) apply_group_colours_list(plot) else plot   # GROUP_COLOURS, then check
   out <- data.frame(check = character(), status = character(),
                     detail = character(), stringsAsFactors = FALSE)
   add <- function(check, ok, detail, soft = FALSE) {
@@ -1345,10 +1347,10 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
       if (length(overflow)) paste("overflow:", paste(overflow, collapse = "; ")) else "all labels fit")
 
   if (sp$target == "nature")
-    cat(sprintf("\nNature check: %s  (%g x %g mm)\n", paste(deparse(substitute(plot)), collapse = ""),
+    cat(sprintf("\nNature check: %s  (%g x %g mm)\n", plot_label,
                 width_mm, height_mm))
   else cat(sprintf("\nDocument check: %s  (%g x %g mm printed; drawn at %g x %g mm, x %g, text + %g pt)\n",
-                   paste(deparse(substitute(plot)), collapse = ""), width_mm * zoom, height_mm * zoom,
+                   plot_label, width_mm * zoom, height_mm * zoom,
                    width_mm, height_mm, zoom, DOC$text_add_pt))
   print(out, row.names = FALSE, right = FALSE)
   # DATA2FIG_CHECK_WITHOUT_ARIAL: the Font row fails but does not stop the other checks
@@ -1541,6 +1543,10 @@ utf8_bytes <- function(x) {
 }
 # A legend or any other text file, as UTF-8.
 write_text <- function(text, file) {
+  if ((exists("COLOURS") && length(COLOURS)) || (exists("GROUP_COLOURS") && length(GROUP_COLOURS)))
+    if (grepl("\\b(blue|orange|green|vermillion|purple|sky blue|yellow|grey|black)\\b", text, ignore.case = TRUE)) {
+      text <- paste0(text, " [The colours were changed: check the colour names in this legend.]")
+      message("Colours were changed: the legend names colours; check them.") }
   writeLines(utf8_bytes(text), file, useBytes = TRUE)
   invisible(file)
 }
@@ -1575,6 +1581,7 @@ write_source <- function(df, file) {
 # at the printed size (x 1.5, zoom_plot()) as PDF, SVG and PNG (no TIFF).
 save_nature <- function(plot, name, width_mm, height_mm,
                         dir = "nature_figures", dpi = NATURE$dpi) {
+  if (inherits(plot, "ggplot")) plot <- apply_group_colours(plot)                          # GROUP_COLOURS
   keep <- local({                                    # for tools/combine_panels.R: the figure and the values it refers to
     g <- globalenv(); nm <- setdiff(ls(g), "keep")
     sz <- vapply(nm, function(v) as.numeric(utils::object.size(get(v, g))), 0)
@@ -1742,6 +1749,77 @@ if (exists("COLOURS") && length(COLOURS)) {
   nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
   nature_series <- unname(nature_pal[series_names])
   message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
+}
+
+# ---------------------------------------------------------------------------
+# 9. GROUP_COLOURS <- c(Control = "grey50", Treated = "#D55E00") gives a named group its own
+#    colour, in any figure whose colours or fills come from groups. It is applied to the plot
+#    before the checks and before saving, so the colour checks judge the final colours. A
+#    name that matches no group stops the script with the groups it does have.
+# ---------------------------------------------------------------------------
+.gc_seen <- new.env()
+gc_hex <- function(x) { m <- grDevices::col2rgb(x, alpha = TRUE); toupper(grDevices::rgb(m[1, ], m[2, ], m[3, ], m[4, ], maxColorValue = 255)) }
+recolour_leaf <- function(p) {
+  b <- tryCatch(ggplot_build(p), error = function(e) NULL); if (is.null(b)) return(p)
+  old <- list(); for (a in c("colour", "fill")) { sc <- b$plot$scales$get_scales(a)
+    if (!is.null(sc) && sc$is_discrete()) { lv <- as.character(sc$get_limits()); if (length(lv)) old[[a]] <- list(sc = sc, map = stats::setNames(as.character(sc$map(lv)), lv)) } }
+  if (!length(old)) return(p)
+  assign("levels", unique(c(get0("levels", .gc_seen, ifnotfound = character()), unlist(lapply(old, function(o) names(o$map))))), envir = .gc_seen)
+  swap <- character()                                            # old colour (RGBA hex) -> new colour
+  for (a in names(old)) { o <- old[[a]]; hit <- intersect(names(GROUP_COLOURS), names(o$map)); if (!length(hit)) next
+    cols <- o$map
+    for (h in hit) { new <- GROUP_COLOURS[[h]]; alpha <- grDevices::col2rgb(cols[[h]], alpha = TRUE)[4] / 255
+      if (a == "fill" && !is.null(old$colour) && h %in% names(old$colour$map)) {   # keep a template's lighter fill
+        f <- grDevices::col2rgb(cols[[h]])[, 1] / 255; cc <- grDevices::col2rgb(old$colour$map[[h]])[, 1] / 255; room <- 1 - cc
+        amt <- if (any(room > 0.05)) max(0, min(0.95, mean(((f - cc) / room)[room > 0.05]))) else 0
+        if (amt > 0.05) new <- tint(new, amt) }
+      new <- scales::alpha(new, alpha); swap[gc_hex(cols[[h]])] <- new; cols[[h]] <- new }
+    sc <- o$sc; args <- list(values = cols, na.value = sc$na.value, guide = sc$guide)
+    if (!inherits(sc$name, "waiver")) args["name"] <- list(sc$name)          # keep an empty (NULL) legend title empty
+    for (f in c("labels", "breaks", "limits")) if (!is.null(sc[[f]]) && !inherits(sc[[f]], "waiver")) args[[f]] <- sc[[f]]
+    p <- suppressMessages(p + do.call(if (a == "colour") scale_colour_manual else scale_fill_manual, args)) }
+  if (length(swap)) {                                            # also lighter tints of each old colour (box fills, bands)
+    for (h in names(swap)) for (amt in seq(0.1, 0.9, by = 0.05)) { t_old <- gc_hex(tint(substr(h, 1, 7), amt)); if (!t_old %in% names(swap)) swap[t_old] <- tint(substr(swap[[h]], 1, 7), amt) }
+    assign("swap", c(get0("swap", .gc_seen, ifnotfound = character()), swap), envir = .gc_seen) }
+  p
+}
+swap_fixed <- function(p) {                                      # hand-drawn keys, labels and diagram boxes in the old colours
+  sw <- get0("swap", .gc_seen, ifnotfound = character()); if (!length(sw)) return(p)
+  if (inherits(p, "patchwork")) p$patches$plots <- lapply(p$patches$plots, swap_fixed)
+  for (L in p$layers) for (nm in c("colour", "fill")) { v <- L$aes_params[[nm]]
+    if (is.character(v) && length(v)) { hx <- gc_hex(ifelse(is.na(v), "white", v)); k <- !is.na(v) & hx %in% names(sw); if (any(k)) { v[k] <- sw[hx[k]]; L$aes_params[[nm]] <- v } } }
+  p
+}
+recolour <- function(p) {
+  if (!inherits(p, "patchwork")) return(if (length(p$layers)) recolour_leaf(p) else p)
+  p$patches$plots <- lapply(p$patches$plots, recolour)
+  main <- p; main$patches <- NULL; class(main) <- setdiff(class(main), "patchwork")
+  if (length(main$layers)) { m2 <- recolour_leaf(main); p$scales <- m2$scales }
+  p
+}
+apply_group_colours <- function(p) {
+  if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(p)
+  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
+  okc <- vapply(GROUP_COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
+  if (!all(okc)) stop("Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
+  assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen)
+  p <- swap_fixed(recolour(p))
+  lv <- get("levels", .gc_seen)
+  if (!length(lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  miss <- setdiff(names(GROUP_COLOURS), lv)
+  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
+  p
+}
+apply_group_colours_list <- function(l) {
+  if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(l)
+  assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen); all_lv <- character()
+  out <- lapply(l, function(p) { if (!inherits(p, "ggplot")) return(p); assign("levels", character(), envir = .gc_seen)
+    q <- recolour(p); all_lv <<- c(all_lv, get("levels", .gc_seen)); q })
+  out <- lapply(out, function(p) if (inherits(p, "ggplot")) swap_fixed(p) else p)
+  if (!length(all_lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  miss <- setdiff(names(GROUP_COLOURS), all_lv)
+  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
+  out
 }
 
 ## =========================================================================

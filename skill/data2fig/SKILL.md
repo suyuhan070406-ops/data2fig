@@ -395,7 +395,7 @@ when they run it (macOS and Windows include Arial). Never set
   `DATA_FILE` (CSV or Excel; `SHEET`/`SKIP` for a workbook), the column settings and the axis
   titles; then the optional lines they can add under `DATA_FILE`: `WIDE_COLS` (one column per
   group or time point, stacked into `group`/`value`), `COLOURS` (their own colours, still
-  checked) and `TARGET <- "document"`. Say that everything below the settings stays as it is.
+  checked), `GROUP_COLOURS` (a colour for a named group, e.g. `c(Control = "grey50")`) and `TARGET <- "document"`. Say that everything below the settings stays as it is.
   For maths and diagram scripts, name the lines with the equations, ranges or input instead.
 - **Existing figures:** when the user brings ggplot2 code, Python plotting code or only an
   image, follow `references/matplotlib_to_ggplot.md` (ggplot2 code goes into

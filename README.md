@@ -8,7 +8,7 @@ script into RStudio and press *Source*: it draws a figure that meets *Nature*'s 
 checks the figure against those rules, and **saves nothing if any rule fails**. The data step is written in R, or in SQL mode in DuckDB SQL; both
 give the same figure. A document mode prints the same figure larger for homework, reports and theses.
 
-> **Only edit the top of a script.** Every script starts with a short settings block: `MODE` ("r" or "sql"), `DATA_FILE` (your CSV or Excel file), the column names and the axis titles. Optional lines you can add there: `SHEET` and `SKIP` (Excel), `WIDE_COLS` (a table with one column per group or time point), `COLOURS` (your own colours; the checks still apply) and `TARGET <- "document"` (larger text for reports and theses). Leave everything below the settings as it is. When Claude writes a script, it ends its reply with the exact lines to change.
+> **Only edit the top of a script.** Every script starts with a short settings block: `MODE` ("r" or "sql"), `DATA_FILE` (your CSV or Excel file), the column names and the axis titles. Optional lines you can add there: `SHEET` and `SKIP` (Excel), `WIDE_COLS` (a table with one column per group or time point), `COLOURS` (your own colours) or `GROUP_COLOURS` (one colour for a named group; the checks still apply) and `TARGET <- "document"` (larger text for reports and theses). Leave everything below the settings as it is. When Claude writes a script, it ends its reply with the exact lines to change.
 
 | Data figure | Biology figure | Algorithm diagram |
 |---|---|---|
@@ -185,7 +185,7 @@ Data scripts read Excel workbooks (.xlsx, .xlsm, .xls) as well as CSV files.
 3. **Set the column names at the top and press *Source*.**
 
 To keep a CSV copy, or to check a workbook first, open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*: it writes one CSV per sheet next to the workbook and reports repeated column names and text in number columns. With the skill you can give Claude the workbook itself.
-**Other tables.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text) or Excel's "CSV UTF-8" is read correctly without any setting. A table with one column per group or time point (`Control`, `Treated`, …) is stacked by `WIDE_COLS <- c("Control", "Treated")`: the script then has two columns, `group` and `value`, to name in its settings. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` replaces the colours in series order (or by name: `COLOURS <- c(blue = "#1B9E77")`); a red–green pair or a rainbow scale is still refused.
+**Other tables.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text) or Excel's "CSV UTF-8" is read correctly without any setting. A table with one column per group or time point (`Control`, `Treated`, …) is stacked by `WIDE_COLS <- c("Control", "Treated")`: the script then has two columns, `group` and `value`, to name in its settings. `COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` replaces the colours in series order (or by name: `COLOURS <- c(blue = "#1B9E77")`); a red–green pair or a rainbow scale is still refused. `GROUP_COLOURS <- c(Control = "grey50", Treated = "#D55E00")` gives named groups their own colour, in the legend, the curves or points and any diagram boxes of that group; a name that is not a group stops the script and lists the groups.
 
 ## Adapting an existing figure
 

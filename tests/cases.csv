@@ -225,3 +225,7 @@ byod_adapt_base,tests/byod/adapt_base.R,,,blocked,
 byod_combine_two,tests/byod/combine_two.R,,183,pass,
 byod_combine_lettered,tests/byod/combine_lettered.R,,183,pass,
 byod_combine_missing,tests/byod/combine_missing.R,,,blocked,
+byod_group_colours_scatter,tests/byod/group_colours_scatter.R,,89,pass,sql;r
+byod_group_colours_epidemic,tests/byod/group_colours_epidemic.R,,89,pass,
+byod_group_colours_typo,tests/byod/group_colours_typo.R,,,blocked,
+byod_group_colours_none,tests/byod/group_colours_none.R,,,blocked,

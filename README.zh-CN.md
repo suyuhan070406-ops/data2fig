@@ -6,7 +6,7 @@
 
 data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的描述变成**一个 R 脚本**。把脚本粘贴到 RStudio 中并按 *Source*：它会画出一张符合 *Nature* 图表标准的图（宽 89 或 183 mm，5–7 pt Arial 字体，8 pt 粗体分图字母，色盲读者也能区分的颜色，可编辑的 PDF 和 SVG），按这些规则检查该图，并且**只要有任何一条规则不通过，就什么都不保存**。数据步骤用 R 编写，或在 SQL 模式下用 DuckDB SQL 编写；两者得到的图完全相同。文档模式会把同一张图放大输出，用于作业、报告和学位论文。
 
-> **只需要改脚本最上面的设置。** 每个脚本开头都有一小段设置：`MODE`（"r" 或 "sql"）、`DATA_FILE`（你的 CSV 或 Excel 文件）、列名和坐标轴标题。可以在那里加的可选行：`SHEET` 和 `SKIP`（Excel）、`WIDE_COLS`（每列一组或一个时间点的表）、`COLOURS`（你自己的配色，检查照样进行）和 `TARGET <- "document"`（报告和论文用的大字号）。设置下面的内容都不用动。Claude 写完脚本后，会在回复最后列出具体要改哪几行。
+> **只需要改脚本最上面的设置。** 每个脚本开头都有一小段设置：`MODE`（"r" 或 "sql"）、`DATA_FILE`（你的 CSV 或 Excel 文件）、列名和坐标轴标题。可以在那里加的可选行：`SHEET` 和 `SKIP`（Excel）、`WIDE_COLS`（每列一组或一个时间点的表）、`COLOURS`（你自己的配色）或 `GROUP_COLOURS`（给某一组指定颜色；检查照样进行）和 `TARGET <- "document"`（报告和论文用的大字号）。设置下面的内容都不用动。Claude 写完脚本后，会在回复最后列出具体要改哪几行。
 
 | 数据图 | 生物学图 | 算法示意图 |
 |---|---|---|
@@ -158,7 +158,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 3. **在脚本顶部填好列名，点 *Source***。
 
 如果想留一份 CSV，或者先检查一下工作簿，可以打开 [`tools/excel_to_csv.R`](tools/excel_to_csv.R)，设置 `EXCEL_FILE` 后点 *Source*：它会在工作簿旁边为每个工作表写一个 CSV，并提示重复的列名和数值列里的文字。使用 skill 时也可以直接把工作簿交给 Claude。
-**其他表格。** 欧洲版 Excel 存的 CSV（分号分隔、逗号作小数点、Windows 编码）和 Excel 的"CSV UTF-8"都能直接正确读取，不用设置。每列一组或一个时间点的表（`Control`、`Treated`……）用 `WIDE_COLS <- c("Control", "Treated")` 叠成两列 `group` 和 `value`，再在设置里填这两个列名。`COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` 按顺序替换配色（也可以按名称：`COLOURS <- c(blue = "#1B9E77")`）；红绿搭配或彩虹色标照样会被拒绝。
+**其他表格。** 欧洲版 Excel 存的 CSV（分号分隔、逗号作小数点、Windows 编码）和 Excel 的"CSV UTF-8"都能直接正确读取，不用设置。每列一组或一个时间点的表（`Control`、`Treated`……）用 `WIDE_COLS <- c("Control", "Treated")` 叠成两列 `group` 和 `value`，再在设置里填这两个列名。`COLOURS <- c("#1B9E77", "#D95F02", "#7570B3")` 按顺序替换配色（也可以按名称：`COLOURS <- c(blue = "#1B9E77")`）；红绿搭配或彩虹色标照样会被拒绝。`GROUP_COLOURS <- c(Control = "grey50", Treated = "#D55E00")` 给指定名称的组单独配色，图例、曲线或点以及该组的示意图方框都会一起改；名称不是图里的组时，脚本会停下并列出现有的组。
 
 ## 修改已有的图
 
