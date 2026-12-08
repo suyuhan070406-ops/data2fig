@@ -198,7 +198,7 @@ détails de conservation que les politiques publiées par Anthropic.
 
 ## État et limites
 
-- **macOS :** la suite de tests passe, 332 vérifications sur 332 (R 4.5.2, Apple silicon).
+- **macOS :** la suite de tests passe, 332 vérifications sur 332 (R 4.5.2, Apple silicon). L'auteur l'a aussi testé à la main dans RStudio le 2026-12-07 : les nouveaux exemples en mode R et SQL, le mode document, une figure qui doit être refusée et la skill dans Claude.
 - **Windows :** un utilisateur a suivi les étapes et enregistré une figure ; la suite de tests n'a pas été exécutée
   sous Windows.
 - **Linux :** non testé. Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et

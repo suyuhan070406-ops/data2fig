@@ -194,7 +194,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 332 de 332 comprobaciones (R 4.5.2, Apple silicon).
+- **macOS:** el conjunto de pruebas pasa, 332 de 332 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07: los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.

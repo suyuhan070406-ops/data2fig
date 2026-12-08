@@ -182,7 +182,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 332 of 332 checks (R 4.5.2, Apple silicon).
+- **macOS:** the test suite passes, 332 of 332 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07: the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences
