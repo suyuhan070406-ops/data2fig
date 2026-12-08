@@ -391,7 +391,7 @@ when they run it (macOS and Windows include Arial). Never set
 - **The script as a file where you can create files** (a code-execution sandbox, Claude
   Code, a project folder): write it to one downloadable `.R` file named after the figure
   (e.g. `ozone_temperature.R`) and give that file; do not also paste it. It is still the
-  whole self-contained script, with the full kit (about 1,500 lines, which pasted into a
+  whole self-contained script, with the full kit (about 1,750 lines, which pasted into a
   reply is long and can be cut off). The reply is then short: the opening lines above and
   the lines below. **Only where you cannot create files**, put the whole script in one
   fenced `r` code block.

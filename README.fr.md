@@ -19,10 +19,10 @@ L'étape de données s'écrit en R ou, en mode SQL, en DuckDB SQL ; les deux don
 
 1. **Envoyez une demande**, par exemple :
    ```
-   Make a Nature figure with data2fig.
-   Data: tumours.csv (columns: mouse, group, day, volume_mm3)
-   Message: treated mice grow smaller tumours than controls.
-   Mode: SQL. Width: single column (89 mm).
+   Fais une figure Nature avec data2fig.
+   Données : tumours.csv (colonnes : mouse, group, day, volume_mm3)
+   Message : les souris traitées développent des tumeurs plus petites que les témoins.
+   Mode : SQL. Largeur : une colonne (89 mm).
    ```
    S'il manque quelque chose, ou si vous dites seulement « fais-moi une figure Nature », la skill affiche le menu des figures et pose les questions restantes. Quand elle peut lire votre fichier, elle le vérifie d'abord (colonnes, n par groupe, valeurs manquantes), dit quel type de figure elle a choisi et pourquoi, et n'invente jamais de données.
 2. **Vous obtenez** un script `.R` (sous forme de fichier quand c'est possible, sinon un bloc de code à coller) et une réponse qui se termine par les lignes exactes à modifier en haut.
@@ -171,7 +171,7 @@ Les scripts s'exécutent sur votre ordinateur. Ils lisent les fichiers de donné
 démonstration intégré) et aucun autre, écrivent leurs résultats dans `nature_figures/` dans le répertoire de travail
 de R et n'envoient vos données nulle part. Au premier lancement, ils téléchargent depuis CRAN (`cloud.r-project.org`)
 les paquets R manquants ; CRAN voit ces demandes de téléchargement, pas vos données. Le mode SQL exécute DuckDB dans
-le processus R. Quand vous utilisez la compétence dans Claude, tout ce que vous lui donnez (données, noms de colonnes,
+le processus R. Quand vous utilisez la skill dans Claude, tout ce que vous lui donnez (données, noms de colonnes,
 messages) est envoyé à Anthropic selon les conditions de votre compte Claude ; ce projet ne connaît pas d'autres
 détails de conservation que les politiques publiées par Anthropic.
 
@@ -179,7 +179,7 @@ détails de conservation que les politiques publiées par Anthropic.
 
 | Chemin | Contenu |
 |---|---|
-| [`skill/data2fig/`](skill/data2fig) | La compétence Claude : `SKILL.md`, le kit et les modèles |
+| [`skill/data2fig/`](skill/data2fig) | La skill Claude : `SKILL.md`, le kit et les modèles |
 | [`docs/`](docs) | Menu des figures, règles et sources, catalogue des figures |
 | [`examples/`](examples) | Un script à coller dans RStudio par figure, construit par [`build.sh`](build.sh) |
 | [`src/`](src) | Le kit et les sources des figures (modifiez-les, puis lancez `./build.sh`) |

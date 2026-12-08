@@ -227,8 +227,9 @@ cp src/kit.R skill/data2fig/references/kit.R
 cp tools/excel_to_csv.R skill/data2fig/references/excel_to_csv.R
 cat src/adapt_existing_ggplot_header.R src/adapt_existing_ggplot_body.R > skill/data2fig/references/templates/adapt_existing_ggplot.R
 cat src/combine_panels_header.R src/combine_panels_body.R > skill/data2fig/references/templates/combine_panels.R
-# in the skill, the menu's links point at the templates shipped with it and at the catalogue on GitHub
-sed -e 's#](\.\./examples/#](templates/#g' \
+# in the skill, the menu's links and pictures point at the repository on GitHub
+sed -e 's#](\.\./examples/#](https://github.com/suyuhan070406-ops/data2fig/blob/main/examples/#g' \
+    -e 's#src="\.\./gallery/#src="https://raw.githubusercontent.com/suyuhan070406-ops/data2fig/main/gallery/#g' \
     -e 's#](figure-catalogue\.md)#](https://github.com/suyuhan070406-ops/data2fig/blob/main/docs/figure-catalogue.md)#g' \
     docs/figure-menu.md > skill/data2fig/references/figure-menu.md
 cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion_tree_body.R

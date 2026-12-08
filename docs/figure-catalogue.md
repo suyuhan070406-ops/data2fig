@@ -1,6 +1,6 @@
 # Figure catalogue
 
-Figure types that appear in Nature-family papers, with the R packages that draw them, a real public dataset to demonstrate each, and a tier: **core** types belong in the test set and the gallery, **extended** types are added if time allows, **stretch** types need special data or tools. Compiled by a research workflow on 2026-11-07 (two cataloguing agents and a completeness check); package and dataset names are as reported and are re-verified when each example is built.
+Figure types that appear in Nature-family papers, with the R packages that draw them, a real public dataset to demonstrate each, and a tier: **core** types belong in the test set and the gallery, **extended** types are added if time allows, **stretch** types need special data or tools. Compiled by a research workflow on 2026-11-07 (two cataloguing agents and a completeness check); package and dataset names are as reported and are re-verified when each example is built. This is the planning list: the figure types that are built, each with its script, are in [figure-menu.md](figure-menu.md).
 
 **119 figure types**: 44 core, 60 extended, 15 stretch.
 
