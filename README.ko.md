@@ -176,6 +176,16 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 [docs/nature-rules.md](docs/nature-rules.md).
 
+## Excel 데이터 사용하기
+
+스크립트는 CSV 파일을 읽습니다. Excel 통합 문서를 쓰려면:
+
+1. **시트 정리:** 맨 위에 머리글 한 줄(짧은 열 이름, 병합된 셀 없음), 그 아래로 한 행에 관측 하나(쥐 한 마리, 환자 한 명, 시료 하나), 한 열에 변수 하나. 제목 행, 합계 행, 메모 행은 넣지 않고, 숫자 열에는 숫자만(`0.05`로 쓰고 `<0.05`나 `5%`는 안 됨).
+2. **변환:** Excel에서 *파일 → 다른 이름으로 저장 → CSV UTF-8(쉼표로 분리)*, 한 번에 시트 하나. 또는 [`tools/excel_to_csv.R`](tools/excel_to_csv.R)을 열어 `EXCEL_FILE`을 설정하고 *Source*를 누르세요. 통합 문서 옆에 시트마다 CSV를 쓰고, 빈 행과 열을 지우고, 날짜를 `2026-12-07` 형식으로 쓰며, 제목 행, 중복된 열 이름, 숫자 열 속 문자가 있으면 알려 주고, 붙여 넣을 `DATA_FILE <- "…"` 줄을 출력합니다.
+3. **그림 스크립트가 CSV를 읽게 하기:** `DATA_FILE <- "…/results_Sheet1.csv"`로 두고 맨 위에서 열 이름을 설정하세요.
+
+스킬을 쓸 때는 통합 문서를 그대로 Claude에게 줘도 됩니다. 구조를 확인하고, 작성한 스크립트는 CSV를 읽습니다.
+
 ## Windows 경로
 
 R 경로에 백슬래시를 그대로 쓰면 어떤 검사도 실행되기 전에 스크립트가 멈춥니다. `"C:/data/my_file.csv"`처럼

@@ -178,6 +178,7 @@ done
 echo "built template tests: $(ls tests/byod/*.R | wc -l | tr -d ' ') scripts"
 # keep the skill's reference copies in sync with the sources
 cp src/kit.R skill/data2fig/references/kit.R
+cp tools/excel_to_csv.R skill/data2fig/references/excel_to_csv.R
 cp docs/figure-menu.md skill/data2fig/references/figure-menu.md
 cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion_tree_body.R
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R

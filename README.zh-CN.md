@@ -147,6 +147,16 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 这些检查测试的是可测量的规则。它们无法判断统计是否正确、图是否回答了你的问题、图是否好看，所以请查看 PNG 预览。规则及其来源：[docs/nature-rules.md](docs/nature-rules.md)。
 
+## 用 Excel 里的数据
+
+脚本读取的是 CSV 文件。要用 Excel 工作簿：
+
+1. **整理工作表**：最上面一行是表头（列名简短，不要合并单元格），下面每行是一个观测（一只小鼠、一位患者、一个样本），每列是一个变量；不要标题行、合计行或备注行；数值列里只放数字（写 `0.05`，不要写 `<0.05` 或 `5%`）。
+2. **转换**：在 Excel 里点 *文件 → 另存为 → CSV UTF-8（逗号分隔）*，每次一个工作表；或者打开 [`tools/excel_to_csv.R`](tools/excel_to_csv.R)，设置 `EXCEL_FILE` 后点 *Source*。它会在工作簿旁边为每个工作表写一个 CSV，删掉空行和空列，把日期写成 `2026-12-07`，在发现标题行、重复列名或数值列里有文字时给出提示，并打印出可以直接粘贴的 `DATA_FILE <- "…"` 那一行。
+3. **让作图脚本读这个 CSV**：`DATA_FILE <- "…/results_Sheet1.csv"`，再在脚本顶部填好列名。
+
+使用 skill 时也可以直接把工作簿交给 Claude；它会检查表格结构，写出的脚本读取的是 CSV。
+
 ## Windows 路径
 
 R 路径中的普通反斜杠会让脚本在任何检查运行之前就停止。请使用正斜杠，如 `"C:/data/my_file.csv"`，或者把路径粘贴在 `r"( )"` 之中，如 `r"(C:\data\my_file.csv)"`。每个数据脚本都会在文件头中重复这一说明。

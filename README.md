@@ -174,6 +174,16 @@ The checks test measurable rules. They cannot tell whether the statistics are ri
 question or whether it looks good, so look at the PNG preview. Rules and sources:
 [docs/nature-rules.md](docs/nature-rules.md).
 
+## Data from Excel
+
+The scripts read CSV files. To use an Excel workbook:
+
+1. **Tidy the sheet:** one header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no title, totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`).
+2. **Convert it:** in Excel, *File → Save As → CSV UTF-8 (Comma delimited)*, one sheet at a time; or open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*. It writes one CSV per sheet next to the workbook, removes empty rows and columns, writes dates as `2026-12-07`, warns about a title row, repeated column names or text in a number column, and prints the `DATA_FILE <- "…"` line to paste.
+3. **Point the figure script at the CSV:** `DATA_FILE <- "…/results_Sheet1.csv"`, and set the column names at the top.
+
+With the skill you can give Claude the workbook itself; it checks the layout, and the script it writes reads the CSV.
+
 ## Windows paths
 
 A plain backslash in an R path stops the script before any check can run. Use forward slashes,

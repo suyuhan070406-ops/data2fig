@@ -11,7 +11,8 @@ core <- c("ggplot2", "patchwork", "ggtext", "scales", "systemfonts", "ragg", "sv
           "png", "tiff", "jpeg")   # png, tiff and jpeg: the blot and microscopy templates
 examples <- c("survival", "MASS", "nlme", "modeldata", "pls", "qqman", "ape", "did",
               "sda", "rtpcr", "SeuratObject", "metR", "sf", "rnaturalearth", "rnaturalearthdata",
-              "png", "jpeg", "tiff", "ripserr", "igraph", "igraphdata", "deldir", "spatstat.data")   # topology, network and spatial templates
+              "png", "jpeg", "tiff", "ripserr", "igraph", "igraphdata", "deldir", "spatstat.data",   # topology, network and spatial templates
+              "readxl")   # tools/excel_to_csv.R
 want <- if (ALL_EXAMPLES) c(core, examples) else core
 missing <- want[!vapply(want, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) {

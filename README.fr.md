@@ -186,6 +186,16 @@ Les vérifications testent des règles mesurables. Elles ne peuvent pas dire si 
 figure répond à votre question ni si elle est belle : regardez donc l'aperçu PNG. Règles et sources :
 [docs/nature-rules.md](docs/nature-rules.md).
 
+## Données Excel
+
+Les scripts lisent des fichiers CSV. Pour utiliser un classeur Excel :
+
+1. **Rangez la feuille :** une ligne d'en-tête en haut (noms courts, pas de cellules fusionnées), puis une ligne par observation (une souris, un patient, un échantillon) et une colonne par variable ; pas de ligne de titre, de totaux ni de notes ; uniquement des nombres dans les colonnes numériques (`0.05`, pas `<0.05` ni `5%`).
+2. **Convertissez-le :** dans Excel, *Fichier → Enregistrer sous → CSV UTF-8 (délimité par des virgules)*, une feuille à la fois ; ou ouvrez [`tools/excel_to_csv.R`](tools/excel_to_csv.R), réglez `EXCEL_FILE` et cliquez sur *Source*. Il écrit un CSV par feuille à côté du classeur, retire les lignes et colonnes vides, écrit les dates sous la forme `2026-12-07`, signale une ligne de titre, des noms de colonne répétés ou du texte dans une colonne numérique, et affiche la ligne `DATA_FILE <- "…"` à coller.
+3. **Pointez le script de la figure vers le CSV :** `DATA_FILE <- "…/results_Sheet1.csv"`, et réglez les noms de colonnes en haut.
+
+Avec la skill, vous pouvez donner le classeur lui-même à Claude ; il vérifie la structure, et le script qu'il écrit lit le CSV.
+
 ## Chemins sous Windows
 
 Une barre oblique inverse seule dans un chemin R arrête le script avant toute vérification. Utilisez des barres
