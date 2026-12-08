@@ -1579,19 +1579,21 @@ if (TEST == "prop_two" && (!is.numeric(P1) || length(P1) != 1 || P1 <= 0 || P1 >
 if (!is.numeric(ALPHA) || length(ALPHA) != 1 || ALPHA <= 0 || ALPHA >= 0.5) stop("ALPHA must be one number between 0 and 0.5; nothing was saved.")
 if (!SIDED %in% c(1, 2)) stop("SIDED must be 1 or 2; nothing was saved.")
 if (!is.numeric(TARGET_POWER) || length(TARGET_POWER) != 1 || TARGET_POWER <= ALPHA || TARGET_POWER >= 1) stop("TARGET_POWER must be between ALPHA and 1; nothing was saved.")
-if (!is.numeric(N_RANGE) || length(N_RANGE) != 2 || N_RANGE[1] < 2 || N_RANGE[2] <= N_RANGE[1]) stop("N_RANGE must be two increasing numbers, the first at least 2; nothing was saved.")
+if (!is.numeric(N_RANGE) || length(N_RANGE) != 2 || any(!is.finite(N_RANGE))) stop("N_RANGE must be two numbers; nothing was saved.")
 N_RANGE <- round(N_RANGE)
+if (N_RANGE[1] < 2 || N_RANGE[2] < N_RANGE[1] + 3) stop("N_RANGE must be two increasing whole numbers, the first at least 2; nothing was saved.")
 alt <- if (SIDED == 2) "two.sided" else "one.sided"
-pw <- function(n, e) if (TEST == "prop_two") stats::power.prop.test(n = n, p1 = P1, p2 = e, sig.level = ALPHA, alternative = alt)$power else
+pw <- function(n, e) if (TEST == "prop_two") stats::power.prop.test(n = n, p1 = P1, p2 = e, sig.level = ALPHA, alternative = alt, strict = TRUE)$power else
   stats::power.t.test(n = n, delta = e, sd = 1, sig.level = ALPHA, type = if (TEST == "t_two") "two.sample" else "paired", alternative = alt, strict = TRUE)$power
-need <- function(e) ceiling(if (TEST == "prop_two") stats::power.prop.test(power = TARGET_POWER, p1 = P1, p2 = e, sig.level = ALPHA, alternative = alt)$n else
+need <- function(e) ceiling(if (TEST == "prop_two") stats::power.prop.test(power = TARGET_POWER, p1 = P1, p2 = e, sig.level = ALPHA, alternative = alt, strict = TRUE)$n else
   stats::power.t.test(power = TARGET_POWER, delta = e, sd = 1, sig.level = ALPHA, type = if (TEST == "t_two") "two.sample" else "paired", alternative = alt, strict = TRUE)$n)
 ns <- seq(N_RANGE[1], N_RANGE[2])
 curves <- do.call(rbind, lapply(EFFECTS, function(e) data.frame(effect = e, n = ns, power = vapply(ns, pw, 0, e = e))))
 n_need <- vapply(EFFECTS, need, 0)
 unit_n <- if (TEST == "t_paired") "pairs" else "per group"
 ename <- function(e) if (TEST == "prop_two") paste0(P1, " vs ", e) else paste0("d = ", e)
-key <- paste0(vapply(EFFECTS, ename, ""), " (n = ", n_need, ")")
+fn <- function(v) format(v, scientific = FALSE, big.mark = ",", trim = TRUE)
+key <- paste0(vapply(EFFECTS, ename, ""), " (n = ", fn(n_need), ")")
 curves$key <- factor(key[match(curves$effect, EFFECTS)], levels = key)
 hit <- data.frame(n = n_need, power = TARGET_POWER, key = factor(key, levels = key))[n_need <= N_RANGE[2] & n_need >= N_RANGE[1], ]
 cols <- setNames(unname(nature_pal[c("blue", "orange", "vermillion", "green", "purple", "sky")])[seq_along(EFFECTS)], key)
@@ -1626,9 +1628,12 @@ beyond <- n_need > N_RANGE[2]
 legend_txt <- paste0("Fig. | Statistical power against sample size for ", test_txt, if (!is.null(CONTEXT)) paste0(", ", CONTEXT) else "",
   ", at a ", if (SIDED == 2) "two" else "one", "-sided significance level of ", ALPHA, ". ",
   "Each curve is one assumed effect", if (TEST == "prop_two") " (the proportion in group 2)" else ", the standardised difference d (difference in means divided by the standard deviation)",
-  "; the dashed line is the target power of ", pc(TARGET_POWER), ", and the filled circles and the key give the smallest sample size ", unit_n,
-  " that reaches it: ", paste0(vapply(EFFECTS, ename, ""), ", ", n_need, collapse = "; "), if (TEST == "t_two") paste0(" (total ", paste(2 * n_need, collapse = ", "), ")") else "", ". ",
+  "; the dashed line is the target power of ", pc(TARGET_POWER), ", and the filled circles and the key give the smallest ",
+  if (TEST == "t_paired") "number of pairs" else "sample size per group", " that reaches it: ", paste0(vapply(EFFECTS, ename, ""), ", ", fn(n_need), collapse = "; "),
+  if (TEST != "t_paired") paste0(" (total ", paste(fn(2 * n_need), collapse = ", "), ")") else "", ". ",
   if (any(beyond)) paste0("For ", paste(vapply(EFFECTS[beyond], ename, ""), collapse = " and "), " that size lies beyond the axis. ") else "",
+  if (any(below <- n_need < N_RANGE[1])) paste0("For ", paste(vapply(EFFECTS[below], ename, ""), collapse = " and "), " it lies below the start of the axis. ") else "",
+  if (any(n_need > 10000)) "Sample sizes above 10,000 per group usually mean the assumed effect is too small to study this way. " else "",
   "Power from R's ", if (TEST == "prop_two") "power.prop.test (normal approximation)" else "power.t.test (exact noncentral t distribution)", ". ",
   if (demo) "d = 0.2, 0.5 and 0.8 are Cohen's conventional small, medium and large effects. " else "",
   "Power depends on the effect assumed; justify it from earlier data or as the smallest effect that would matter.")

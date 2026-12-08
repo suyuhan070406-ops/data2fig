@@ -1596,7 +1596,11 @@ if (MODE == "sql") {
   con <- duck_raw(if (demo) input, DATA_FILE)
   qi <- function(s) as.character(DBI::dbQuoteIdentifier(con, s))
   need_cols(names(DBI::dbGetQuery(con, "SELECT * FROM raw_data LIMIT 0")))
-  DBI::dbExecute(con, sprintf("CREATE VIEW obs AS SELECT TRY_CAST(%s AS DOUBLE) AS p, TRY_CAST(%s AS DOUBLE) AS y FROM raw_data", qi(PRED_COL), qi(OUTCOME_COL)))
+  if (!demo) DBI::dbExecute(con, sprintf("CREATE OR REPLACE VIEW raw_data AS SELECT * FROM read_csv_auto('%s', nullstr = ['NA', ''], types = {'%s': 'VARCHAR'})",
+                                         gsub("'", "''", normalizePath(DATA_FILE)), gsub("'", "''", OUTCOME_COL)))   # outcome as text: yes/no read the same in both modes
+  DBI::dbExecute(con, sprintf("CREATE VIEW obs AS SELECT CASE WHEN isnan(TRY_CAST(%1$s AS DOUBLE)) THEN NULL ELSE TRY_CAST(%1$s AS DOUBLE) END AS p,
+    CASE WHEN lower(trim(CAST(%2$s AS VARCHAR))) IN ('yes', 'true') THEN 1.0 WHEN lower(trim(CAST(%2$s AS VARCHAR))) IN ('no', 'false') THEN 0.0
+         ELSE TRY_CAST(CAST(%2$s AS VARCHAR) AS DOUBLE) END AS y FROM raw_data", qi(PRED_COL), qi(OUTCOME_COL)))
   n_in <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM obs")$n
   pts <- DBI::dbGetQuery(con, "SELECT p, y FROM obs WHERE p IS NOT NULL AND y IS NOT NULL ORDER BY p, y")
   grp <- DBI::dbGetQuery(con, sprintf("
@@ -1606,9 +1610,11 @@ if (MODE == "sql") {
     FROM r GROUP BY grp ORDER BY grp", as.integer(GROUPS)))
   DBI::dbDisconnect(con, shutdown = TRUE)
 } else {
-  raw <- if (demo) input else read.csv(DATA_FILE, na.strings = c("NA", ""), check.names = FALSE)
+  raw <- if (demo) input else read.csv(DATA_FILE, na.strings = c("NA", ""), check.names = FALSE, colClasses = setNames("character", OUTCOME_COL))
   need_cols(names(raw)); n_in <- nrow(raw)
-  pts <- data.frame(p = suppressWarnings(as.numeric(raw[[PRED_COL]])), y = suppressWarnings(as.numeric(raw[[OUTCOME_COL]])))
+  yv <- tolower(trimws(as.character(raw[[OUTCOME_COL]])))
+  pts <- data.frame(p = suppressWarnings(as.numeric(raw[[PRED_COL]])),
+                    y = ifelse(yv %in% c("yes", "true"), 1, ifelse(yv %in% c("no", "false"), 0, suppressWarnings(as.numeric(yv)))))
   pts <- pts[complete.cases(pts), ]; pts <- pts[order(pts$p, pts$y, method = "radix"), ]
   g <- floor((rank(pts$p, ties.method = "min") - 1) * GROUPS / nrow(pts)) + 1
   grp <- data.frame(grp = sort(unique(g)), n = as.vector(table(g)), events = as.vector(tapply(pts$y, g, sum)), mean_pred = as.vector(tapply(pts$p, g, mean)))
@@ -1626,14 +1632,17 @@ z <- stats::qnorm(0.975)
 grp$observed <- grp$events / grp$n
 grp$lo <- (grp$events + z^2 / 2) / (grp$n + z^2) - z * sqrt(grp$events * (grp$n - grp$events) / grp$n + z^2 / 4) / (grp$n + z^2)
 grp$hi <- (grp$events + z^2 / 2) / (grp$n + z^2) + z * sqrt(grp$events * (grp$n - grp$events) / grp$n + z^2 / 4) / (grp$n + z^2)
-lp <- stats::qlogis(pmin(pmax(pts$p, 1e-8), 1 - 1e-8))
-f_slope <- stats::glm(pts$y ~ lp, family = binomial); f_int <- stats::glm(pts$y ~ 1 + offset(lp), family = binomial)
+inner <- pts$p > 0 & pts$p < 1; n_edge <- sum(!inner)              # a risk of exactly 0 or 1 has infinite log-odds
+if (sum(pts$y[inner]) < 2 || sum(1 - pts$y[inner]) < 2) stop("Too few patients with a predicted risk strictly between 0 and 1 to estimate the calibration slope; nothing was saved.")
+lp <- stats::qlogis(pts$p[inner]); yi <- pts$y[inner]
+f_slope <- stats::glm(yi ~ lp, family = binomial); f_int <- stats::glm(yi ~ 1 + offset(lp), family = binomial)
 slope <- unname(stats::coef(f_slope)[2]); slope_ci <- slope + c(-1, 1) * z * sqrt(diag(stats::vcov(f_slope)))[2]
 icpt <- unname(stats::coef(f_int)[1]); icpt_ci <- icpt + c(-1, 1) * z * sqrt(stats::vcov(f_int)[1, 1])
 rk <- rank(pts$p); c_stat <- (sum(rk[pts$y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
 brier <- mean((pts$p - pts$y)^2); oe <- n1 / sum(pts$p)
 sm <- stats::lowess(pts$p, pts$y, iter = 0); smooth <- data.frame(p = sm$x, y = pmin(pmax(sm$y, 0), 1))
 smooth <- smooth[!duplicated(smooth$p), ]
+qs <- stats::quantile(pts$p, c(0.02, 0.98), names = FALSE); smooth <- smooth[smooth$p >= qs[1] & smooth$p <= qs[2], ]   # no smooth through the sparse tails
 
 ## ---- 5c. Draw ----------------------------------------------------------------------------------------
 W <- 89; HA <- 66; HB <- 30
@@ -1651,8 +1660,8 @@ p_a <- ggplot() +
   theme_nature() + theme(plot.margin = margin(1, 3, 1, 1, "mm"))
 bw <- L / 40; edges <- seq(0, L, by = bw)
 cnt <- function(v) as.vector(table(cut(100 * v, edges, include.lowest = TRUE)))
-hist_df <- rbind(data.frame(mid = head(edges, -1) + bw / 2, count = cnt(pts$p[pts$y == 1]), who = paste0("With ", EVENT_NAME)),
-                 data.frame(mid = head(edges, -1) + bw / 2, count = -cnt(pts$p[pts$y == 0]), who = paste0("Without ", EVENT_NAME)))
+hist_df <- rbind(data.frame(mid = head(edges, -1) + bw / 2, count = 100 * cnt(pts$p[pts$y == 1]) / n1, who = paste0("With ", EVENT_NAME)),
+                 data.frame(mid = head(edges, -1) + bw / 2, count = -100 * cnt(pts$p[pts$y == 0]) / n0, who = paste0("Without ", EVENT_NAME)))
 hist_df$who <- factor(hist_df$who, levels = paste0(c("With ", "Without "), EVENT_NAME))
 hb <- pretty(c(hist_df$count, 0), n = 3); ax_h <- list(breaks = hb, limits = range(hb))   # few labels: the panel is short
 p_b <- ggplot(hist_df[hist_df$count != 0, ], aes(mid, count, fill = who)) +
@@ -1660,7 +1669,7 @@ p_b <- ggplot(hist_df[hist_df$count != 0, ], aes(mid, count, fill = who)) +
   scale_fill_manual(values = setNames(c(nature_pal[["vermillion"]], nature_pal[["grey_mid"]]), levels(hist_df$who)), name = NULL) +
   scale_x_continuous(breaks = br, limits = c(0, L), expand = c(0, 0)) +
   scale_y_continuous(breaks = ax_h$breaks, limits = ax_h$limits, expand = c(0, 0), labels = function(v) format(abs(v), trim = TRUE)) +
-  labs(x = paste0("Predicted risk of ", EVENT_NAME, " (%)"), y = "Patients") + theme_nature() +
+  labs(x = paste0("Predicted risk of ", EVENT_NAME, " (%)"), y = "Share of group (%)") + theme_nature() +
   theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), legend.key.size = grid::unit(2.2, "mm"), plot.margin = margin(1, 3, 1, 1, "mm"))
 fig <- p_a / p_b + plot_layout(heights = c(HA, HB)) +
   plot_annotation(tag_levels = "a") & theme(plot.tag = element_text(size = NATURE$tag_pt, face = "bold", family = FONT))
@@ -1680,11 +1689,11 @@ judge <- c(if (slope_ci[2] < 1) "the slope below 1 means the predictions are too
            if (icpt_ci[2] < 0) paste0("the negative intercept means ", EVENT_NAME, " is less common than predicted"))
 legend_txt <- paste0("Fig. | Calibration of ", MODEL_NAME, " for ", EVENT_NAME, " in ", n, " patients (", n1, " with ", EVENT_NAME, ", ",
   num(100 * n1 / n), "%). a, Observed proportion with ", EVENT_NAME, " against mean predicted risk in ", nrow(grp),
-  " groups of about ", round(n / nrow(grp)), " patients ranked by predicted risk (circles; bars, 95% Wilson intervals); blue, lowess smooth of the outcome on the predicted risk; ",
+  if (max(grp$n) > 1.25 * min(grp$n)) paste0(" groups of ", min(grp$n), " to ", max(grp$n), " patients (tied risks kept together)") else paste0(" groups of about ", round(n / nrow(grp)), " patients"), " ranked by predicted risk (circles; bars, 95% Wilson intervals); blue, lowess smooth of the outcome on the predicted risk (drawn between the 2nd and 98th percentiles of predicted risk); ",
   "dashed, perfect calibration. Calibration intercept ", ci(icpt, icpt_ci), " and slope ", ci(slope, slope_ci),
-  " from logistic recalibration (ideal 0 and 1); observed/expected events ", num(oe), "; C statistic (area under the ROC curve) ", num(c_stat),
-  "; Brier score ", num(brier), ". ", if (length(judge)) paste0(ev(paste(judge, collapse = "; ")), ". ") else "Neither differs clearly from its ideal value. ",
-  "b, Predicted risks of patients with ", EVENT_NAME, " (above the line) and without (below), in bins of ", num(bw), " percentage points. ",
+  " from logistic recalibration (ideal 0 and 1", if (n_edge) paste0("; ", n_edge, if (n_edge == 1) " patient" else " patients", " with a predicted risk of exactly 0 or 1 left out, as their log-odds are infinite") else "", "); observed/expected events ", num(oe), "; C statistic (area under the ROC curve) ", num(c_stat),
+  "; Brier score ", num(brier), ". ", if (length(judge)) paste0(ev(paste(judge, collapse = "; ")), ". ") else if (diff(slope_ci) > 0.8) "Neither differs clearly from its ideal value, but the intervals are wide, so these data say little about calibration. " else "Neither differs clearly from its ideal value. ",
+  "b, Predicted risks of patients with ", EVENT_NAME, " (above the line) and without (below), each as a percentage of its own group, in bins of ", num(bw), " percentage points. ",
   if (n_in > n) paste0(n_in - n, " of ", n_in, if (n_in - n == 1) " rows was" else " rows were", " excluded for a missing or non-numeric value. ") else "",
   if (demo) "Data: Pima Indian women tested for diabetes (Smith et al., 1988), as split into training and test sets in R's MASS package (Venables and Ripley)." else paste0("Data: ", basename(DATA_FILE), "."))
 write_text(legend_txt, file.path("nature_figures", paste0(name, "_legend.txt")))
