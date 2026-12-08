@@ -1437,8 +1437,15 @@ render_pdf_wide <- function(g, width_mm, height_mm, pad_mm = 40) {
   f
 }
 words_cut_off <- function(page_pdf, wide_pdf) {
-  a <- table(pdftools::pdf_data(page_pdf)[[1]]$text)
-  b <- table(pdftools::pdf_data(wide_pdf)[[1]]$text)
+  wa <- pdftools::pdf_data(page_pdf)[[1]]$text
+  wb <- pdftools::pdf_data(wide_pdf)[[1]]$text
+  # the same characters on both pages: nothing is cut off, even if a PDF reader splits
+  # a word differently ("n/2" as "n" + "/2") on the two pages
+  chars <- function(w) table(strsplit(paste(w, collapse = ""), "")[[1]])
+  ca <- chars(wa); cb <- chars(wb)
+  have_c <- as.integer(ca[names(cb)]); have_c[is.na(have_c)] <- 0L
+  if (all(as.integer(cb) <= have_c)) return(character())
+  a <- table(wa); b <- table(wb)
   k <- names(b)
   have <- as.integer(a[k]); have[is.na(have)] <- 0L
   k[as.integer(b) > have]

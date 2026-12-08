@@ -90,7 +90,7 @@ fig <- ggplot() +
   scale_y_continuous(breaks = ax$breaks, limits = ax$limits, expand = c(0, 0), labels = label_minus()) +
   labs(x = GROUP_LABEL, y = VALUE_LABEL) + theme_nature() +
   (if (rot) theme(axis.text.x = element_text(angle = 30, hjust = 1, vjust = 1)) else NULL) +
-  theme(plot.margin = margin(1, 3, 1, if (rot) 6 else 1, "mm"))
+  theme(plot.margin = margin(2, 3, 1, if (rot) 6 else 1, "mm"))
 
 fmt_p <- function(p) if (p >= 0.001) as.character(signif(p, 2)) else { e <- floor(log10(p)); paste0(signif(p / 10^e, 2), " \u00d7 10^\u2212", -e) }
 ## ---- 5d. Check, save, source data, legend --------------------------------------------------

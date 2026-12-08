@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1771.
+## The figure itself (data step, drawing, legend) starts at line 1778.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -1378,8 +1378,15 @@ render_pdf_wide <- function(g, width_mm, height_mm, pad_mm = 40) {
   f
 }
 words_cut_off <- function(page_pdf, wide_pdf) {
-  a <- table(pdftools::pdf_data(page_pdf)[[1]]$text)
-  b <- table(pdftools::pdf_data(wide_pdf)[[1]]$text)
+  wa <- pdftools::pdf_data(page_pdf)[[1]]$text
+  wb <- pdftools::pdf_data(wide_pdf)[[1]]$text
+  # the same characters on both pages: nothing is cut off, even if a PDF reader splits
+  # a word differently ("n/2" as "n" + "/2") on the two pages
+  chars <- function(w) table(strsplit(paste(w, collapse = ""), "")[[1]])
+  ca <- chars(wa); cb <- chars(wb)
+  have_c <- as.integer(ca[names(cb)]); have_c[is.na(have_c)] <- 0L
+  if (all(as.integer(cb) <= have_c)) return(character())
+  a <- table(wa); b <- table(wb)
   k <- names(b)
   have <- as.integer(a[k]); have[is.na(have)] <- 0L
   k[as.integer(b) > have]
@@ -2044,7 +2051,7 @@ p_a <- make_a(tc)
 # point (by 2.5 mm, so that no point reads as a key entry), the zero line and the curve
 # (all measured in mm); if none, the axis grows by one labelled step; if still none, the
 # colours are named in the legend only
-key_w <- 4 + 1 + max(text_width_mm(key_plain, NATURE$small_pt)) + 0.3; key_h <- 5.6; inset <- 1
+key_w <- 4 + 1 + max(text_width_mm(key_plain, NATURE$small_pt)) + 0.3; key_h <- 6.2; inset <- 1
 place_key <- function(ax) {
   y_mm <- function(v) (v - ax$limits[1]) / diff(ax$limits) * ph_b
   px <- x_mm(pts$inv_t); py <- y_mm(pts$residual)
@@ -2060,7 +2067,7 @@ place_key <- function(ax) {
     to_x <- function(m) ax_x$limits[1] + m / pw * diff(ax_x$limits)
     to_y <- function(m) ax$limits[1] + m / ph_b * diff(ax$limits)
     return(list(x0 = to_x(x0), x1 = to_x(x0 + 4), xt = to_x(x0 + 5),
-                y = to_y(y0 + key_h - c(1.4, 4.2))))
+                y = to_y(y0 + key_h - c(1.4, 4.8))))
   }
   NULL
 }

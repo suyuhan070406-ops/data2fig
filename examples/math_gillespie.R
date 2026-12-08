@@ -2,7 +2,7 @@
 ## To draw your own equation(s), change only the equations, the ranges and the label settings just below.
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1772.
+## The figure itself (data step, drawing, legend) starts at line 1779.
 ## =========================================================================
 ##  Nature-standard figure of gene-expression noise by stochastic simulation
 ##  (Gillespie's algorithm). Paste the WHOLE script into RStudio and press Source.
@@ -1379,8 +1379,15 @@ render_pdf_wide <- function(g, width_mm, height_mm, pad_mm = 40) {
   f
 }
 words_cut_off <- function(page_pdf, wide_pdf) {
-  a <- table(pdftools::pdf_data(page_pdf)[[1]]$text)
-  b <- table(pdftools::pdf_data(wide_pdf)[[1]]$text)
+  wa <- pdftools::pdf_data(page_pdf)[[1]]$text
+  wb <- pdftools::pdf_data(wide_pdf)[[1]]$text
+  # the same characters on both pages: nothing is cut off, even if a PDF reader splits
+  # a word differently ("n/2" as "n" + "/2") on the two pages
+  chars <- function(w) table(strsplit(paste(w, collapse = ""), "")[[1]])
+  ca <- chars(wa); cb <- chars(wb)
+  have_c <- as.integer(ca[names(cb)]); have_c[is.na(have_c)] <- 0L
+  if (all(as.integer(cb) <= have_c)) return(character())
+  a <- table(wa); b <- table(wb)
   k <- names(b)
   have <- as.integer(a[k]); have[is.na(have)] <- 0L
   k[as.integer(b) > have]

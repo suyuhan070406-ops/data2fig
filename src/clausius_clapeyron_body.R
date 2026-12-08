@@ -275,7 +275,7 @@ p_a <- make_a(tc)
 # point (by 2.5 mm, so that no point reads as a key entry), the zero line and the curve
 # (all measured in mm); if none, the axis grows by one labelled step; if still none, the
 # colours are named in the legend only
-key_w <- 4 + 1 + max(text_width_mm(key_plain, NATURE$small_pt)) + 0.3; key_h <- 5.6; inset <- 1
+key_w <- 4 + 1 + max(text_width_mm(key_plain, NATURE$small_pt)) + 0.3; key_h <- 6.2; inset <- 1
 place_key <- function(ax) {
   y_mm <- function(v) (v - ax$limits[1]) / diff(ax$limits) * ph_b
   px <- x_mm(pts$inv_t); py <- y_mm(pts$residual)
@@ -291,7 +291,7 @@ place_key <- function(ax) {
     to_x <- function(m) ax_x$limits[1] + m / pw * diff(ax_x$limits)
     to_y <- function(m) ax$limits[1] + m / ph_b * diff(ax$limits)
     return(list(x0 = to_x(x0), x1 = to_x(x0 + 4), xt = to_x(x0 + 5),
-                y = to_y(y0 + key_h - c(1.4, 4.2))))
+                y = to_y(y0 + key_h - c(1.4, 4.8))))
   }
   NULL
 }
