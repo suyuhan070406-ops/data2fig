@@ -161,7 +161,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
 
 - **macOS:** el conjunto de pruebas pasa, 436 de 436 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07 (hora del centro de EE. UU.): los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
 - **Windows:** el conjunto de pruebas pasa, 436 de 436 comprobaciones, en [GitHub Actions](.github/workflows/tests.yml) (Windows Server, versión actual de R). Además, un usuario siguió los pasos a mano y guardó una figura.
-- **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y explica cómo instalarla.
+- **Linux:** el conjunto de pruebas pasa, 436 de 436 comprobaciones, en [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, versión actual de R, con Arial instalada). Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y explica cómo instalarla.
 - **No cubierto:** gráficos interactivos o web, otros lenguajes para gráficos, imágenes generadas por IA. Las secuencias de aminoácidos necesitan una fuente monoespaciada, que la auditoría del PDF rechaza.
 - **Otros tipos de figura:** [docs/figure-catalogue.md](docs/figure-catalogue.md) enumera 119, muchos de ellos aún no incluidos en el menú. Pídelo de todos modos: la skill nombra el tipo más cercano que puede dibujar.
 

@@ -161,7 +161,7 @@ Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dan
 
 - **macOS :** la suite de tests passe, 436 vérifications sur 436 (R 4.5.2, Apple silicon). L'auteur l'a aussi testé à la main dans RStudio le 2026-12-07 (heure du Centre des États-Unis) : les nouveaux exemples en mode R et SQL, le mode document, une figure qui doit être refusée et la skill dans Claude.
 - **Windows :** la suite de tests passe, 436 vérifications sur 436, sur [GitHub Actions](.github/workflows/tests.yml) (Windows Server, version actuelle de R). Un utilisateur a aussi suivi les étapes à la main et enregistré une figure.
-- **Linux :** non testé. Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et explique comment l'installer.
+- **Linux :** la suite de tests passe, 436 vérifications sur 436, sur [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, version actuelle de R, Arial installée). Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et explique comment l'installer.
 - **Non couvert :** graphiques interactifs ou web, autres langages de tracé, images générées par IA. Les séquences d'acides aminés demandent une police à chasse fixe, que l'audit du PDF refuse.
 - **Autres types de figures :** [docs/figure-catalogue.md](docs/figure-catalogue.md) en liste 119, dont beaucoup ne sont pas encore dans le menu. Demandez quand même : la skill nomme le type le plus proche qu'elle sait tracer.
 
