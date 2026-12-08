@@ -9,7 +9,7 @@ cat src/kit.R src/dp_table_body.R                                   > examples/l
 for f in graph_algorithms topological_order graph_colouring timeline binary_search_tree hasse_diagram logic_circuit sorting_network max_flow stars_and_bars set_partitions slot_counting; do
   cat src/kit.R src/${f}_body.R > examples/logic_${f}.R
 done
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration mcmc spectrum; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration mcmc spectrum bland_altman waterfall_swimmer upset raincloud corr_matrix; do
   cat src/${f}_header.R src/kit.R src/${f}_body.R > examples/data_${f}_r_or_sql.R
 done
 cat src/dose_response_header.R src/kit.R src/dose_response_body.R   > examples/data_dose_response_r_or_sql.R
@@ -201,6 +201,22 @@ for f in group_colours_scatter group_colours_typo; do
 done
 cat src/epidemic_header.R tests/byod/src/group_colours_epidemic_settings.R src/kit.R src/epidemic_body.R > tests/byod/group_colours_epidemic.R
 cat src/box_points_header.R tests/byod/src/group_colours_none_settings.R src/kit.R src/box_points_body.R > tests/byod/group_colours_none.R
+# clinical and distribution templates: Bland-Altman, waterfall/swimmer, UpSet, raincloud, correlation matrix
+for f in bland_altman_percent bland_altman_doc bland_altman_bad; do
+  cat src/bland_altman_header.R tests/byod/src/${f}_settings.R src/kit.R src/bland_altman_body.R > tests/byod/${f}.R
+done
+for f in waterfall_given waterfall_dup; do
+  cat src/waterfall_swimmer_header.R tests/byod/src/${f}_settings.R src/kit.R src/waterfall_swimmer_body.R > tests/byod/${f}.R
+done
+for f in upset_empty upset_bad; do
+  cat src/upset_header.R tests/byod/src/${f}_settings.R src/kit.R src/upset_body.R > tests/byod/${f}.R
+done
+for f in raincloud_violin raincloud_doc raincloud_small; do
+  cat src/raincloud_header.R tests/byod/src/${f}_settings.R src/kit.R src/raincloud_body.R > tests/byod/${f}.R
+done
+for f in corr_pearson corr_doc corr_bad; do
+  cat src/corr_matrix_header.R tests/byod/src/${f}_settings.R src/kit.R src/corr_matrix_body.R > tests/byod/${f}.R
+done
 # spectrum: synthetic tremor signal (tests/byod/spectrum), the demo in document mode; a gap in time must stop
 for f in spectrum_tremor spectrum_doc spectrum_gap; do
   cat src/spectrum_header.R tests/byod/src/${f}_settings.R src/kit.R src/spectrum_body.R > tests/byod/${f}.R
@@ -216,7 +232,7 @@ cp src/recursion_tree_body.R skill/data2fig/references/templates/logic_recursion
 cp src/state_machine_body.R skill/data2fig/references/templates/logic_state_machine_body.R
 cat src/dose_response_header.R src/dose_response_body.R > skill/data2fig/references/templates/data_dose_response_r_or_sql.R
 cat src/survival_header.R src/survival_body.R > skill/data2fig/references/templates/bio_survival_r_or_sql.R
-for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration mcmc spectrum; do
+for f in scatter_regression time_course field_map loglog_powerlaw coefficient_plot box_points histogram_density forest_plot ml_evaluation pca_scores dose_response_4pl paired_slopes grouped_bars timeseries_band clustered_heatmap benchmark_dots binned_scatter clausius_clapeyron fit_residuals learning_curves michaelis_menten stacked_spectra xy_errorbars superplot volcano phylo_tree tsne_embedding marker_dotplot qpcr_ddct event_study anomaly_map manhattan_qq exclusion_flowchart band_overlay tda_persistence network mapper spatial pk calibration mcmc spectrum bland_altman waterfall_swimmer upset raincloud corr_matrix; do
   cat src/${f}_header.R src/${f}_body.R > skill/data2fig/references/templates/data_${f}_r_or_sql.R
 done
 cat src/phase_portrait_header.R src/phase_portrait_body.R > skill/data2fig/references/templates/math_phase_portrait.R

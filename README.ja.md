@@ -12,7 +12,7 @@ data2fig は、あなたのデータ、またはダイアグラムの説明を *
 |---|---|---|
 | ![当てはめ直線付きの散布図](gallery/scatter_regression.png) | ![生存曲線](gallery/survival.png) | ![グラフ彩色](gallery/graph_colouring.png) |
 
-**[図メニュー：69 本のサンプルスクリプトで 72 種類の図。それぞれに画像とコピーできる依頼文付き →](docs/figure-menu.md)**
+**[図メニュー：74 本のサンプルスクリプトで 77 種類の図。それぞれに画像とコピーできる依頼文付き →](docs/figure-menu.md)**
 
 ## 得られるもの
 
@@ -62,14 +62,14 @@ R と RStudio が必要です。テストは R 4.5.2 で実行しました。手
 
 ## すべての図の種類
 
-名前をクリックするとスクリプトが開きます（RStudio に貼り付けて *Source* を押す）。データテンプレート（`data_`、`bio_`、`byod_`）は R モードと SQL モードのどちらでも動きます。数学と図解のテンプレート（`math_`、`logic_`）は R のみです（SQL で処理するデータの段階がないため）。[図メニュー](docs/figure-menu.md)には各図の画像とコピーできる依頼文があります。
+名前をクリックするとスクリプトが開きます（RStudio に貼り付けて *Source* を押す）。データテンプレート（`data_`、`bio_`、`byod_`）は R モードと SQL モードのどちらでも動きます。数学と図解のテンプレートは R のみです（SQL で処理するデータの段階がないため）。[図メニュー](docs/figure-menu.md)には各図の画像とコピーできる依頼文があります。
 
 | 分野 | 図の種類 |
 |---|---|
-| **群の比較** | [全データ点付き箱ひげ図](examples/data_box_points_r_or_sql.R) · [データ点付きグループ棒グラフ](examples/data_grouped_bars_r_or_sql.R) · [対応のある前後比較](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot（反復実験）](examples/data_superplot_r_or_sql.R) · [フォレストプロット](examples/data_forest_plot_r_or_sql.R) · [回帰係数プロット](examples/data_coefficient_plot_r_or_sql.R) · [イベントスタディ](examples/data_event_study_r_or_sql.R) · [手法のベンチマーク](examples/data_benchmark_dots_r_or_sql.R) · [qPCR 相対発現（ΔΔCt）](examples/data_qpcr_ddct_r_or_sql.R) · [ボルケーノプロット](examples/data_volcano_r_or_sql.R) · [マンハッタンプロットと QQ プロット（GWAS）](examples/data_manhattan_qq_r_or_sql.R) |
-| **関係と当てはめ** | [回帰直線付き散布図](examples/data_scatter_regression_r_or_sql.R) · [両対数のべき乗則](examples/data_loglog_powerlaw_r_or_sql.R) · [ビン分け散布図（大規模データ）](examples/data_binned_scatter_r_or_sql.R) · [両軸に誤差棒を付けた平均](examples/data_xy_errorbars_r_or_sql.R) · [PCA スコアプロット](examples/data_pca_scores_r_or_sql.R) · [残差付きモデル当てはめ](examples/data_fit_residuals_r_or_sql.R) · [線形化した物理法則](examples/data_clausius_clapeyron_r_or_sql.R) |
-| **生物学と医学** | [リスク集合人数付き Kaplan–Meier 生存曲線](examples/bio_survival_r_or_sql.R) · [薬物動態：濃度–時間曲線と AUC](examples/data_pk_r_or_sql.R) · [群別の用量反応](examples/data_dose_response_r_or_sql.R) · [EC50 付き用量反応曲線](examples/data_dose_response_4pl_r_or_sql.R) · [ミカエリス・メンテン速度論](examples/data_michaelis_menten_r_or_sql.R) · [臨床予測モデルの較正曲線](examples/data_calibration_r_or_sql.R) · [検出力曲線（サンプルサイズ）](examples/math_power.R) · [シングルセル埋め込み（t-SNE/UMAP）](examples/data_tsne_embedding_r_or_sql.R) · [マーカー遺伝子ドットプロット](examples/data_marker_dotplot_r_or_sql.R) · [系統樹](examples/data_phylo_tree_r_or_sql.R) · [パワースペクトルとスペクトログラム（脳波）](examples/data_spectrum_r_or_sql.R) · [遺伝子発現ノイズ（Gillespie）](examples/math_gillespie.R) · [感染症モデル（SIR/SEIR）](examples/math_epidemic.R) |
-| **時間・分布・スペクトル** | [時間経過（平均 ± 帯）](examples/data_time_course_r_or_sql.R) · [不確かさの帯付き時系列](examples/data_timeseries_band_r_or_sql.R) · [1 枚に複数の帯付き曲線](examples/data_band_overlay_r_or_sql.R) · [密度曲線付きヒストグラム](examples/data_histogram_density_r_or_sql.R) · [積み重ね（オフセット）スペクトル](examples/data_stacked_spectra_r_or_sql.R) |
+| **群の比較** | [全データ点付き箱ひげ図](examples/data_box_points_r_or_sql.R) · [データ点付きグループ棒グラフ](examples/data_grouped_bars_r_or_sql.R) · [対応のある前後比較](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot（反復実験）](examples/data_superplot_r_or_sql.R) · [フォレストプロット](examples/data_forest_plot_r_or_sql.R) · [回帰係数プロット](examples/data_coefficient_plot_r_or_sql.R) · [イベントスタディ](examples/data_event_study_r_or_sql.R) · [手法のベンチマーク](examples/data_benchmark_dots_r_or_sql.R) · [qPCR 相対発現（ΔΔCt）](examples/data_qpcr_ddct_r_or_sql.R) · [ボルケーノプロット](examples/data_volcano_r_or_sql.R) · [マンハッタンプロットと QQ プロット（GWAS）](examples/data_manhattan_qq_r_or_sql.R) · [UpSet プロット（集合の重なり）](examples/data_upset_r_or_sql.R) |
+| **関係と当てはめ** | [回帰直線付き散布図](examples/data_scatter_regression_r_or_sql.R) · [両対数のべき乗則](examples/data_loglog_powerlaw_r_or_sql.R) · [ビン分け散布図（大規模データ）](examples/data_binned_scatter_r_or_sql.R) · [両軸に誤差棒を付けた平均](examples/data_xy_errorbars_r_or_sql.R) · [PCA スコアプロット](examples/data_pca_scores_r_or_sql.R) · [残差付きモデル当てはめ](examples/data_fit_residuals_r_or_sql.R) · [線形化した物理法則](examples/data_clausius_clapeyron_r_or_sql.R) · [相関行列](examples/data_corr_matrix_r_or_sql.R) |
+| **生物学と医学** | [リスク集合人数付き Kaplan–Meier 生存曲線](examples/bio_survival_r_or_sql.R) · [薬物動態：濃度–時間曲線と AUC](examples/data_pk_r_or_sql.R) · [群別の用量反応](examples/data_dose_response_r_or_sql.R) · [EC50 付き用量反応曲線](examples/data_dose_response_4pl_r_or_sql.R) · [ミカエリス・メンテン速度論](examples/data_michaelis_menten_r_or_sql.R) · [臨床予測モデルの較正曲線](examples/data_calibration_r_or_sql.R) · [検出力曲線（サンプルサイズ）](examples/math_power.R) · [シングルセル埋め込み（t-SNE/UMAP）](examples/data_tsne_embedding_r_or_sql.R) · [マーカー遺伝子ドットプロット](examples/data_marker_dotplot_r_or_sql.R) · [系統樹](examples/data_phylo_tree_r_or_sql.R) · [パワースペクトルとスペクトログラム（脳波）](examples/data_spectrum_r_or_sql.R) · [遺伝子発現ノイズ（Gillespie）](examples/math_gillespie.R) · [感染症モデル（SIR/SEIR）](examples/math_epidemic.R) · [Bland–Altman 一致性プロット](examples/data_bland_altman_r_or_sql.R) · [ウォーターフォール図とスイマープロット（腫瘍効果）](examples/data_waterfall_swimmer_r_or_sql.R) |
+| **時間・分布・スペクトル** | [時間経過（平均 ± 帯）](examples/data_time_course_r_or_sql.R) · [不確かさの帯付き時系列](examples/data_timeseries_band_r_or_sql.R) · [1 枚に複数の帯付き曲線](examples/data_band_overlay_r_or_sql.R) · [密度曲線付きヒストグラム](examples/data_histogram_density_r_or_sql.R) · [レインクラウドプロットまたはバイオリンプロット](examples/data_raincloud_r_or_sql.R) · [積み重ね（オフセット）スペクトル](examples/data_stacked_spectra_r_or_sql.R) |
 | **地図・格子・空間** | [等高線付きカラーマップ](examples/data_field_map_r_or_sql.R) · [クラスタリング付きヒートマップ](examples/data_clustered_heatmap_r_or_sql.R) · [全球偏差マップ](examples/data_anomaly_map_r_or_sql.R) · [空間点パターン（ボロノイ、Ripley の L）](examples/data_spatial_r_or_sql.R) |
 | **モデルの評価** | [分類器の評価（ROC、混同行列）](examples/data_ml_evaluation_r_or_sql.R) · [学習曲線](examples/data_learning_curves_r_or_sql.R) · [MCMC によるベイズ回帰](examples/data_mcmc_r_or_sql.R) |
 | **ネットワークとデータの形** | [ネットワーク：モジュール、次数、ハブ](examples/data_network_r_or_sql.R) · [パーシステントホモロジー](examples/data_tda_persistence_r_or_sql.R) · [Mapper グラフ](examples/data_mapper_r_or_sql.R) |
@@ -77,7 +77,6 @@ R と RStudio が必要です。テストは R 4.5.2 で実行しました。手
 | **アルゴリズム・論理・数え上げ** | [再帰木](examples/logic_recursion_tree.R) · [状態機械](examples/logic_state_machine.R) · [動的計画法の表](examples/logic_dp_table.R) · [グラフアルゴリズム](examples/logic_graph_algorithms.R) · [トポロジカル順序](examples/logic_topological_order.R) · [グラフ彩色](examples/logic_graph_colouring.R) · [二分探索木](examples/logic_binary_search_tree.R) · [ハッセ図](examples/logic_hasse_diagram.R) · [真理値表付き論理回路](examples/logic_logic_circuit.R) · [ソーティングネットワーク](examples/logic_sorting_network.R) · [最大流と最小カット](examples/logic_max_flow.R) · [星と棒](examples/logic_stars_and_bars.R) · [集合の分割（スターリング数、ベル数）](examples/logic_set_partitions.R) · [積の法則による数え上げ](examples/logic_slot_counting.R) |
 | **研究デザイン** | [サンプルフロー図（CONSORT 形式）](examples/data_exclusion_flowchart_r_or_sql.R) · [研究デザインのタイムライン](examples/logic_timeline.R) |
 | **データ持ち込み** | [ゲル・ウェスタンブロットと濃度定量](examples/byod_gel_blot_r_or_sql.R) · [顕微鏡プレート（各チャネルとマージ）](examples/byod_microscopy_plate_r_or_sql.R) · [遺伝子セット濃縮ドットプロット](examples/byod_enrichment_r_or_sql.R) · [参照線付き粉末 X 線回折](examples/byod_xrd_r_or_sql.R) |
-
 
 ## 自分のデータを使う
 

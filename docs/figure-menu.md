@@ -75,6 +75,7 @@ colours, gridlines, labels crossing lines and so on. To reuse it later without A
 | Figure | Use it when | Your data | Ask like this |
 |---|---|---|---|
 | <img src="../gallery/scatter_regression.png" width="240"><br>**Scatter with fitted lines** | two measurements per subject, possibly per group | x, y and an optional group column | *Data: penguins.csv (species, flipper_len, body_mass). Message: heavier penguins have longer flippers in every species. R mode.* |
+| <img src="../gallery/bland_altman.png" width="240"><br>**Bland–Altman agreement plot** | two methods measure the same thing: do they agree, and how far apart can they be? | one row per subject: the measurement by each method | *Data: meters.csv (wright, mini_wright). Message: the new meter agrees within about 80 l/min. R mode, 183 mm.* |
 | <img src="../gallery/loglog_powerlaw.png" width="240"><br>**Log–log power law** | quantities spanning orders of magnitude, scaling as a power | x and y (positive), optional labels | *Data: animals.csv (species, body_kg, brain_g). Message: brain mass scales with body mass as a power law. R mode.* |
 | <img src="../gallery/pk.png" width="240"><br>**Pharmacokinetics: concentration–time curve and AUC** | drug concentrations sampled over time after one oral dose: the one-compartment model and its rates, every subject's curve, the AUC, and Cmax, Tmax and half-life per subject | one row per sample: subject, time, concentration, dose | *Data: pk.csv (subject, time_h, conc_mg_l, dose_mg_kg). Message: the drug peaks within 2 h and has a half-life of about 8 h. SQL mode, 183 mm.* |
 | <img src="../gallery/dose_response.png" width="240"><br>**Dose response by group** | an outcome measured at a few doses in two or more groups | dose, group, value | *Data: teeth.csv (dose, supplement, length). Message: orange juice works better than ascorbic acid at low doses. SQL mode.* |
@@ -106,6 +107,7 @@ colours, gridlines, labels crossing lines and so on. To reuse it later without A
 | Figure | Use it when | Your data | Ask like this |
 |---|---|---|---|
 | <img src="../gallery/histogram_density.png" width="240"><br>**Histogram with density** | the shape of one variable matters (e.g. two peaks) | one number column | *Data: geyser.csv (eruption_min). Message: eruptions come in two types, short and long. R mode.* |
+| <img src="../gallery/raincloud.png" width="240"><br>**Raincloud or violin plot** | the shape of each group's distribution together with every value | one row per observation: value and group | *Data: chicks.csv (weight, feed). Message: casein and sunflower feeds give the heaviest chicks. R mode, 89 mm.* |
 
 The box plot under [Compare groups](#compare-groups) also shows distributions per group.
 
@@ -117,6 +119,7 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 | <img src="../gallery/timeseries_band.png" width="240"><br>**Time series with uncertainty band** | one long series with a trend and its uncertainty | time and value | *Data: lake.csv (year, level_ft). Message: the lake level fell over the century. R mode.* |
 | <img src="../gallery/band_overlay.png" width="240"><br>**Several curves with bands in one panel** | two to four curves compared directly on one axis, each a mean with a shaded band (95 % CI, s.d. or s.e.m.), optionally with one x range shaded and named, e.g. force components over a pedal stroke | x, curve, value, and the individual if you have one | *Data: pedal.csv (rider, component, crank_deg, force_N). Message: effective force turns negative in the upstroke. Band: s.d. Shade the upstroke, 180–360°. R mode.* |
 | <img src="../gallery/survival.png" width="240"><br>**Survival curves (Kaplan–Meier) with numbers at risk** | time until an event, compared between groups | time, event (0/1), group | *Data: lung.csv (time, status, sex). Message: women survive longer than men. R mode, 89 mm.* |
+| <img src="../gallery/waterfall_swimmer.png" width="240"><br>**Waterfall and swimmer plots (tumour response)** | best tumour shrinkage per patient and time on treatment, coloured by response | one row per patient: best % change, time on treatment, still on treatment (0/1), optional response | *Data: trial.csv (patient, best_change, months, ongoing). Message: responders stay on treatment longest. R mode, 183 mm.* |
 
 ## Grids, maps and matrices
 
@@ -125,6 +128,8 @@ The box plot under [Compare groups](#compare-groups) also shows distributions pe
 | <img src="../gallery/spatial.png" width="240"><br>**Spatial point pattern: Voronoi, Ripley's L and cross-type L** | positions of cells (or other objects) in a field: are they clustered, regularly spaced or random, and do two types attract, avoid or ignore each other? | one row per point: x, y and optionally a type; the field's rectangle if known | *Data: cells.csv (x_um, y_um, cell_type), field 1060 × 662 µm. Message: each type is regularly spaced and the two types are independent. R mode, 183 mm.* |
 | <img src="../gallery/field_map.png" width="240"><br>**Colour map with contours** | a value over a 2D grid (elevation, temperature, intensity) | x, y, value on a grid | *Data: grid.csv (x_m, y_m, elevation_m). Message: where the crater lies relative to the summit. R mode.* |
 | <img src="../gallery/clustered_heatmap.png" width="240"><br>**Clustered heatmap** | many samples × many variables; which group together? | one row per sample, numeric columns | *Data: cars.csv. Message: cars split into a heavy, powerful cluster and a light, efficient one. R mode, 89 mm.* |
+| <img src="../gallery/upset.png" width="240"><br>**UpSet plot (overlap of sets)** | which combinations of 3 to 8 sets occur and how often (where Venn diagrams fail) | one row per item, one 0/1 column per set | *Data: patients.csv (obstruction, perforation, adherence, nodes). Message: nodal involvement mostly comes alone. R mode, 183 mm.* |
+| <img src="../gallery/corr_matrix.png" width="240"><br>**Correlation matrix** | how many numeric variables relate to each other, pair by pair | one row per subject, numeric columns | *Data: pima.csv (glucose, bmi, age, ...). Message: glucose, BMI and age go together. R mode, 89 mm.* |
 | <img src="../gallery/anomaly_map.png" width="240"><br>**Global anomaly map with projection** | a value over the globe, shown as departures from a reference, on an equal-area map | longitude, latitude, value (a regular grid) | *Data: temp500.csv (lon, lat, air_K). Message: where 500 hPa temperature departs most from its zonal mean. SQL mode, 183 mm.* |
 
 ## Evaluate a model
@@ -203,6 +208,6 @@ pictures here.
 
 **Not listed yet?** Ask anyway. The skill tells you the nearest figure type it can
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
-numbers. The menu has 72 figure types with demo data plus the four templates above;
+numbers. The menu has 77 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
 [figure-catalogue.md](figure-catalogue.md).

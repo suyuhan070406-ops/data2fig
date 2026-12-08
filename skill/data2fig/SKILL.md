@@ -134,7 +134,9 @@ Assemble it in this order, exactly:
    intercept and slope, C statistic, Brier score), `data_calibration_r_or_sql.R`; power against sample size for a
    t-test or two proportions (no data), `math_power.R`; Bayesian regression with MCMC traces and posteriors (convergence
    by split R-hat and effective sample size), `data_mcmc_r_or_sql.R`; power spectrum and spectrogram of an evenly sampled
-   signal such as EEG, `data_spectrum_r_or_sql.R`; gene-expression noise by Gillespie simulation (no data), `math_gillespie.R`;
+   signal such as EEG, `data_spectrum_r_or_sql.R`; agreement of two measurement methods (Bland–Altman), `data_bland_altman_r_or_sql.R`; tumour
+   response per patient (waterfall and swimmer), `data_waterfall_swimmer_r_or_sql.R`; overlap of sets (UpSet),
+   `data_upset_r_or_sql.R`; raincloud or violin plots, `data_raincloud_r_or_sql.R`; a correlation matrix, `data_corr_matrix_r_or_sql.R`; gene-expression noise by Gillespie simulation (no data), `math_gillespie.R`;
    a spatial point pattern with Voronoi cells, Ripley's L and cross-type L, `data_spatial_r_or_sql.R`: for two
    types use CROSS_NULL "shift" to ask whether they are placed independently, "labels" only when the question is
    whether labels were assigned at random to fixed positions). The network, persistence, Mapper and spatial

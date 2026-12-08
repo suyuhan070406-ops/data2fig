@@ -12,7 +12,7 @@ data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的
 |---|---|---|
 | ![带拟合线的散点图](gallery/scatter_regression.png) | ![生存曲线](gallery/survival.png) | ![图着色](gallery/graph_colouring.png) |
 
-**[图表菜单：69 个示例脚本中的 72 种图表类型，每种都附有一张图片和一段可复制的请求 →](docs/figure-menu.md)**
+**[图表菜单：74 个示例脚本中的 77 种图表类型，每种都附有一张图片和一段可复制的请求 →](docs/figure-menu.md)**
 
 ## 你会得到什么
 
@@ -62,14 +62,14 @@ data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的
 
 ## 全部图表类型
 
-点击名称打开对应脚本（粘贴到 RStudio 后点 *Source*）。数据模板（`data_`、`bio_`、`byod_`）可用 R 模式或 SQL 模式；数学和示意图模板（`math_`、`logic_`）只有 R，因为它们没有需要 SQL 处理的数据步骤。[图表菜单](docs/figure-menu.md)为每一种附有图片和可复制的请求。
+点击名称打开对应脚本（粘贴到 RStudio 后点 *Source*）。数据模板（`data_`、`bio_`、`byod_`）可用 R 模式或 SQL 模式；数学和示意图模板只有 R，因为它们没有需要 SQL 处理的数据步骤。[图表菜单](docs/figure-menu.md)为每一种附有图片和可复制的请求。
 
 | 主题 | 图表类型 |
 |---|---|
-| **组间比较** | [带全部数据点的箱线图](examples/data_box_points_r_or_sql.R) · [带数据点的分组柱状图](examples/data_grouped_bars_r_or_sql.R) · [配对前后对比](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot（重复实验）](examples/data_superplot_r_or_sql.R) · [森林图](examples/data_forest_plot_r_or_sql.R) · [回归系数图](examples/data_coefficient_plot_r_or_sql.R) · [事件研究图](examples/data_event_study_r_or_sql.R) · [方法基准比较](examples/data_benchmark_dots_r_or_sql.R) · [qPCR 相对表达（ΔΔCt）](examples/data_qpcr_ddct_r_or_sql.R) · [火山图](examples/data_volcano_r_or_sql.R) · [曼哈顿图和 QQ 图（GWAS）](examples/data_manhattan_qq_r_or_sql.R) |
-| **关系与拟合** | [带拟合线的散点图](examples/data_scatter_regression_r_or_sql.R) · [双对数幂律图](examples/data_loglog_powerlaw_r_or_sql.R) · [分箱散点图（超大样本）](examples/data_binned_scatter_r_or_sql.R) · [两轴都带误差棒的均值图](examples/data_xy_errorbars_r_or_sql.R) · [PCA 得分图](examples/data_pca_scores_r_or_sql.R) · [模型拟合与残差图](examples/data_fit_residuals_r_or_sql.R) · [线性化物理定律](examples/data_clausius_clapeyron_r_or_sql.R) |
-| **生物与医学** | [带风险人数表的 Kaplan–Meier 生存曲线](examples/bio_survival_r_or_sql.R) · [药代动力学：血药浓度–时间曲线与 AUC](examples/data_pk_r_or_sql.R) · [分组剂量反应图](examples/data_dose_response_r_or_sql.R) · [带 EC50 的剂量反应曲线](examples/data_dose_response_4pl_r_or_sql.R) · [Michaelis–Menten 动力学](examples/data_michaelis_menten_r_or_sql.R) · [临床预测模型的校准曲线](examples/data_calibration_r_or_sql.R) · [功效曲线（样本量）](examples/math_power.R) · [单细胞降维图（t-SNE/UMAP）](examples/data_tsne_embedding_r_or_sql.R) · [标记基因点图](examples/data_marker_dotplot_r_or_sql.R) · [系统发育树](examples/data_phylo_tree_r_or_sql.R) · [功率谱与时频图（脑电）](examples/data_spectrum_r_or_sql.R) · [基因表达噪声（Gillespie）](examples/math_gillespie.R) · [传染病模型（SIR/SEIR）](examples/math_epidemic.R) |
-| **时间、分布与光谱** | [时间进程（均值 ± 带）](examples/data_time_course_r_or_sql.R) · [带不确定性带的时间序列](examples/data_timeseries_band_r_or_sql.R) · [同一面板中的多条带状曲线](examples/data_band_overlay_r_or_sql.R) · [带密度曲线的直方图](examples/data_histogram_density_r_or_sql.R) · [堆叠（错开）光谱](examples/data_stacked_spectra_r_or_sql.R) |
+| **组间比较** | [带全部数据点的箱线图](examples/data_box_points_r_or_sql.R) · [带数据点的分组柱状图](examples/data_grouped_bars_r_or_sql.R) · [配对前后对比](examples/data_paired_slopes_r_or_sql.R) · [SuperPlot（重复实验）](examples/data_superplot_r_or_sql.R) · [森林图](examples/data_forest_plot_r_or_sql.R) · [回归系数图](examples/data_coefficient_plot_r_or_sql.R) · [事件研究图](examples/data_event_study_r_or_sql.R) · [方法基准比较](examples/data_benchmark_dots_r_or_sql.R) · [qPCR 相对表达（ΔΔCt）](examples/data_qpcr_ddct_r_or_sql.R) · [火山图](examples/data_volcano_r_or_sql.R) · [曼哈顿图和 QQ 图（GWAS）](examples/data_manhattan_qq_r_or_sql.R) · [UpSet 图（集合交集）](examples/data_upset_r_or_sql.R) |
+| **关系与拟合** | [带拟合线的散点图](examples/data_scatter_regression_r_or_sql.R) · [双对数幂律图](examples/data_loglog_powerlaw_r_or_sql.R) · [分箱散点图（超大样本）](examples/data_binned_scatter_r_or_sql.R) · [两轴都带误差棒的均值图](examples/data_xy_errorbars_r_or_sql.R) · [PCA 得分图](examples/data_pca_scores_r_or_sql.R) · [模型拟合与残差图](examples/data_fit_residuals_r_or_sql.R) · [线性化物理定律](examples/data_clausius_clapeyron_r_or_sql.R) · [相关矩阵](examples/data_corr_matrix_r_or_sql.R) |
+| **生物与医学** | [带风险人数表的 Kaplan–Meier 生存曲线](examples/bio_survival_r_or_sql.R) · [药代动力学：血药浓度–时间曲线与 AUC](examples/data_pk_r_or_sql.R) · [分组剂量反应图](examples/data_dose_response_r_or_sql.R) · [带 EC50 的剂量反应曲线](examples/data_dose_response_4pl_r_or_sql.R) · [Michaelis–Menten 动力学](examples/data_michaelis_menten_r_or_sql.R) · [临床预测模型的校准曲线](examples/data_calibration_r_or_sql.R) · [功效曲线（样本量）](examples/math_power.R) · [单细胞降维图（t-SNE/UMAP）](examples/data_tsne_embedding_r_or_sql.R) · [标记基因点图](examples/data_marker_dotplot_r_or_sql.R) · [系统发育树](examples/data_phylo_tree_r_or_sql.R) · [功率谱与时频图（脑电）](examples/data_spectrum_r_or_sql.R) · [基因表达噪声（Gillespie）](examples/math_gillespie.R) · [传染病模型（SIR/SEIR）](examples/math_epidemic.R) · [Bland–Altman 一致性图](examples/data_bland_altman_r_or_sql.R) · [瀑布图和泳道图（肿瘤疗效）](examples/data_waterfall_swimmer_r_or_sql.R) |
+| **时间、分布与光谱** | [时间进程（均值 ± 带）](examples/data_time_course_r_or_sql.R) · [带不确定性带的时间序列](examples/data_timeseries_band_r_or_sql.R) · [同一面板中的多条带状曲线](examples/data_band_overlay_r_or_sql.R) · [带密度曲线的直方图](examples/data_histogram_density_r_or_sql.R) · [云雨图或小提琴图](examples/data_raincloud_r_or_sql.R) · [堆叠（错开）光谱](examples/data_stacked_spectra_r_or_sql.R) |
 | **地图、网格与空间** | [带等值线的彩色图](examples/data_field_map_r_or_sql.R) · [聚类热图](examples/data_clustered_heatmap_r_or_sql.R) · [全球距平图](examples/data_anomaly_map_r_or_sql.R) · [空间点格局（Voronoi、Ripley L）](examples/data_spatial_r_or_sql.R) |
 | **模型评估** | [分类器评估（ROC、混淆矩阵）](examples/data_ml_evaluation_r_or_sql.R) · [学习曲线](examples/data_learning_curves_r_or_sql.R) · [MCMC 贝叶斯回归](examples/data_mcmc_r_or_sql.R) |
 | **网络与数据形状** | [网络：模块、度分布、枢纽](examples/data_network_r_or_sql.R) · [持续同调](examples/data_tda_persistence_r_or_sql.R) · [Mapper 图](examples/data_mapper_r_or_sql.R) |
@@ -77,7 +77,6 @@ data2fig 是一个 Claude 技能，可以把你的数据或对一张示意图的
 | **算法、逻辑与计数** | [递归树](examples/logic_recursion_tree.R) · [状态机](examples/logic_state_machine.R) · [动态规划表](examples/logic_dp_table.R) · [图算法](examples/logic_graph_algorithms.R) · [拓扑排序](examples/logic_topological_order.R) · [图着色](examples/logic_graph_colouring.R) · [二叉搜索树](examples/logic_binary_search_tree.R) · [哈斯图](examples/logic_hasse_diagram.R) · [带真值表的逻辑电路](examples/logic_logic_circuit.R) · [排序网络](examples/logic_sorting_network.R) · [最大流与最小割](examples/logic_max_flow.R) · [隔板法（星与杠）](examples/logic_stars_and_bars.R) · [集合划分（Stirling、Bell 数）](examples/logic_set_partitions.R) · [乘法原理计数](examples/logic_slot_counting.R) |
 | **研究设计** | [样本流程图（CONSORT 式）](examples/data_exclusion_flowchart_r_or_sql.R) · [研究设计时间线](examples/logic_timeline.R) |
 | **自带数据** | [凝胶或 Western blot 及灰度定量](examples/byod_gel_blot_r_or_sql.R) · [显微图版（各通道与合并）](examples/byod_microscopy_plate_r_or_sql.R) · [基因集富集点图](examples/byod_enrichment_r_or_sql.R) · [带参考峰的粉末 XRD](examples/byod_xrd_r_or_sql.R) |
-
 
 ## 使用你自己的数据
 
