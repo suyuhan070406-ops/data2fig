@@ -89,8 +89,8 @@ Assemble it in this order, exactly:
 
 1. **Settings header.** Data figures: `MODE <- "sql"` or `"r"` (set to the mode the user
    asked for) and `DATA_FILE <- NULL` (NULL = the built-in demo data; otherwise the path
-   to the user's CSV; if their data are in Excel, have them save the sheet as CSV UTF-8 or run
-   `references/excel_to_csv.R` with EXCEL_FILE set, and point DATA_FILE at the CSV it writes), with a short comment on how to run it, including this line for
+   to the user's CSV or Excel workbook; for Excel add `SHEET <- "name"` when it is not the first
+   sheet and `SKIP <- 1` when a title row sits above the header: the kit converts the sheet to a temporary CSV), with a short comment on how to run it, including this line for
    Windows users: `## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the
    path inside r"( )": r"(C:\data\my_file.csv)".` (a plain backslash stops R before the
    script runs, so no check can catch it). Write any path you fill in the same way. Always keep both the R and

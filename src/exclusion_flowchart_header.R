@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL counts the records inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's penguins data, R 4.5 or later)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's penguins data, R 4.5 or later)
 ## Your CSV: one row per record (one animal, patient, sample ...). A value is missing when
 ## its cell is empty or NA. Records are excluded in up to three steps, in this order, and
 ## each excluded record is counted once, at the first step it fails:

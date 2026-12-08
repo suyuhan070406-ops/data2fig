@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (survival::colon, a colon-cancer trial)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (survival::colon, a colon-cancer trial)
 ## Your CSV: one row per patient (time to an event, censored or not), with these columns.
 ## The values below describe the demo data; change them to match your CSV.
 TIME_COL    <- "time"     # follow-up time: numbers >= 0, any unit (hazard ratios do not depend on it)

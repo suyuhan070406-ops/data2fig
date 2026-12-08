@@ -8,7 +8,7 @@
 ##  Both modes produce the same summary table and the same figure.
 ## =========================================================================
 MODE      <- "sql"   # "sql" or "r"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's ToothGrowth data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's ToothGrowth data)
 ## Your CSV: one row per animal or sample, with these three columns
 GROUP_COL <- "supp"  # treatment group (text or whole numbers): 1 to 6 groups, one colour each
 DOSE_COL  <- "dose"  # dose (numbers): 2 to 12 distinct doses, drawn as equally spaced categories

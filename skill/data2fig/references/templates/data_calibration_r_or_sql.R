@@ -8,7 +8,7 @@
 ##  The legend gives the calibration intercept and slope, the C statistic and the Brier score.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo: a diabetes risk model fitted to the
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo: a diabetes risk model fitted to the
                      # Pima women in MASS::Pima.tr (200) and checked on the other 332 (MASS::Pima.te)
 ## Your CSV: one row per patient, with these columns
 PRED_COL    <- "predicted"  # the model's predicted probability of the event, 0 to 1

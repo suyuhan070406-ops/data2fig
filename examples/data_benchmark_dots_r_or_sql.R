@@ -2,7 +2,7 @@
 ## To use your own data, change only MODE and DATA_FILE (and the label settings beside them) just below.
 ## Windows paths: forward slashes, "C:/data/my_file.csv", or paste the path inside r"( )": r"(C:\data\my_file.csv)".
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1572.
+## The figure itself (data step, drawing, legend) starts at line 1605.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -1568,6 +1568,39 @@ save_nature <- function(plot, name, width_mm, height_mm,
                   file.path(normalizePath(dir), name), width_mm, height_mm))
   invisible(paste0(stem, c(".pdf", ".svg", ".tiff", ".png")))
 }
+
+# ---------------------------------------------------------------------------
+# 7. Excel workbooks. If DATA_FILE names an .xlsx, .xlsm or .xls file, the sheet SHEET
+#    (default: the first) is written to a temporary UTF-8 CSV, rows above the header can
+#    be skipped with SKIP, and DATA_FILE then points at that CSV, so R mode and SQL mode
+#    read exactly the same data. The checks are those of tools/excel_to_csv.R.
+# ---------------------------------------------------------------------------
+excel_as_csv <- function(path, sheet = 1, skip = 0) {
+  if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = "https://cloud.r-project.org")
+  if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
+  sheets <- readxl::excel_sheets(path)
+  sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
+  if (length(sh) != 1 || is.na(sh) || !sh %in% sheets)
+    stop("Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
+  tb <- readxl::read_excel(path, sheet = sh, skip = skip, .name_repair = "minimal", guess_max = 10000)
+  d <- as.data.frame(tb, stringsAsFactors = FALSE); names(d) <- names(tb)
+  empty <- as.matrix(as.data.frame(lapply(d, function(v) is.na(v) | (is.character(v) & trimws(v) == ""))))
+  keep_c <- if (ncol(d)) colSums(!empty) > 0 else logical(); keep_r <- if (ncol(d)) rowSums(!empty) > 0 else logical()
+  nm <- names(d); d <- d[keep_r, keep_c, drop = FALSE]; nm <- nm[keep_c]
+  if (!nrow(d) || !ncol(d)) stop("Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
+  blank <- !nzchar(trimws(nm))
+  if (sum(blank) >= max(1, ncol(d) - 1))
+    stop("The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
+  nm[blank] <- paste0("column_", which(blank)); nm <- make.unique(nm, sep = "_"); names(d) <- nm
+  for (j in seq_along(d)) if (inherits(d[[j]], c("POSIXct", "Date"))) d[[j]] <- format(d[[j]], "%Y-%m-%d %H:%M:%S")
+  for (j in seq_along(d)) if (is.character(d[[j]]) && all(is.na(d[[j]]) | grepl(" 00:00:00$", d[[j]]))) d[[j]] <- sub(" 00:00:00$", "", d[[j]])
+  out <- file.path(tempdir(), paste0(sub("\\.(xlsx|xlsm|xls)$", "", basename(path), ignore.case = TRUE), "_", gsub("[^A-Za-z0-9_-]+", "_", sh), ".csv"))
+  utils::write.csv(d, out, row.names = FALSE, na = "", fileEncoding = "UTF-8")
+  message("Read sheet '", sh, "' of ", basename(path), " (", nrow(d), " rows; columns: ", paste(nm, collapse = ", "), ")")
+  out
+}
+if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(xlsx|xlsm|xls)$", DATA_FILE, ignore.case = TRUE))
+  DATA_FILE <- excel_as_csv(DATA_FILE, if (exists("SHEET")) SHEET else 1, if (exists("SKIP")) SKIP else 0)
 
 ## =========================================================================
 ##  5. The figure: four classifiers compared by repeated stratified cross-validation.

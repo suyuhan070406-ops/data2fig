@@ -6,7 +6,7 @@
 ##  atoms ...): a, the points; b, the persistence barcode; c, the persistence diagram.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (SIMULATED: 240 cells on a noisy
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (SIMULATED: 240 cells on a noisy
                      # cell-cycle loop in three marker genes; not real data)
 ## Your CSV: one row per point (a cell, a sample, a patient, an atom), with two or more numeric
 ## feature columns (the coordinates) and, optionally, a group column. Rows missing a feature (or

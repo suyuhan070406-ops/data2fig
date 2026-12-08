@@ -7,7 +7,7 @@
 ##  randomness; c (with two or more types), the cross-type L function against independence.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (Hughes' amacrine cells in a rabbit retina,
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (Hughes' amacrine cells in a rabbit retina,
                      # from the R package spatstat.data)
 ## Your CSV: one row per point with its x and y position (in one unit) and, optionally, its type.
 ## Rows missing a position (or the type) are excluded and counted.

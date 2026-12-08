@@ -7,7 +7,7 @@
 ##  Both modes produce the same source data and the same figure.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (pls::gasoline NIR spectra)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (pls::gasoline NIR spectra)
 ## Your CSV: one row per sample, with a sample ID column, a number column used to order
 ## and colour the spectra, and one column per wavelength named BAND_PREFIX + wavelength
 ## (nm900, nm902, ...). Samples missing the number or any spectral value are excluded

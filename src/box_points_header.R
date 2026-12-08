@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's InsectSprays data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's InsectSprays data)
 ## Your CSV: one row per observation (e.g. one field plot), with at least these two columns
 VALUE_COL   <- "count"   # the measured value: numbers, in the unit named in VALUE_LABEL
 GROUP_COL   <- "spray"   # the group of each row: text or whole numbers, 2 to 10 groups

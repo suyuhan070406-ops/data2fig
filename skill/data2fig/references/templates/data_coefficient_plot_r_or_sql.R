@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's swiss: 47 Swiss provinces, 1888)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's swiss: 47 Swiss provinces, 1888)
 ## Your CSV: one row per unit (province, patient, tract, ...) with a numeric outcome column and
 ## numeric predictor columns. Rows missing any of them are counted per field and left out;
 ## text in a number column stops the script. Each predictor is standardised (mean 0, s.d. 1),

@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (prostate microarrays singh2002, package sda)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (prostate microarrays singh2002, package sda)
 ## Your CSV: long format, one row per feature (gene, protein, ...) and sample, with the four
 ## columns below. Each sample belongs to one class; two classes are compared feature by
 ## feature (Welch t-test). Values must be numbers on the scale you want to compare (for

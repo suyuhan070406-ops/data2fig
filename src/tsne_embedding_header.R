@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (SeuratObject::pbmc_small)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (SeuratObject::pbmc_small)
 ## Your CSV: one row per cell (or other item), with its two embedding coordinates (t-SNE,
 ## UMAP, ...; numbers), its group (cluster or class; text or numbers) and the numeric column
 ## GENE shown in panel b (a marker gene, or any measurement; 0 = not detected). Other

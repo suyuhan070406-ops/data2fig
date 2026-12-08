@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's penguins data, R 4.5 or later)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's penguins data, R 4.5 or later)
 ## Your CSV: one row per observation, with at least these three columns. Rows missing any
 ## of the three are excluded and counted per column.
 X_COL     <- "flipper_len"   # predictor on the x axis: numbers, in the unit named in X_LABEL

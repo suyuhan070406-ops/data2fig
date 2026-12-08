@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (qqman::gwasResults, simulated)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (qqman::gwasResults, simulated)
 # Your CSV: one row per tested marker, with columns
 #   SNP  marker name (text, kept exactly as written, e.g. leading zeros)
 #   CHR  chromosome as a whole number (e.g. X = 23, Y = 24, MT = 25)

@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (metR's global air temperature field for one date, 9 July 2017)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (metR's global air temperature field for one date, 9 July 2017)
 # Your CSV: one row per point of a regular longitude-latitude grid, with columns
 #   lon  longitude in degrees (0 to 360 or -180 to 180; a range across 180 deg only if the grid is global)
 #   lat  latitude in degrees (-90 to 90); each lon-lat pair at most once at the level used

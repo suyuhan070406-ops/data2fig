@@ -7,7 +7,7 @@
 ##  Both modes produce the same source data and the same figure.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's Puromycin enzyme kinetics data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's Puromycin enzyme kinetics data)
 ## Your CSV: one row per rate measurement, with these three columns. A Michaelis-Menten
 ## curve, rate = Vmax * c / (Km + c), is fitted to each state. Rows missing any of the
 ## three are excluded and counted per column.

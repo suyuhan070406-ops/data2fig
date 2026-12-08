@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's ChickWeight data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's ChickWeight data)
 ## Your CSV: one row per measurement (long format), with these columns. Rows missing any
 ## of them are excluded and counted per column.
 X_COL      <- "Time"    # x value: numbers (time, angle, distance ...), in the unit named in X_LABEL

@@ -9,7 +9,7 @@
 ##  Both modes produce the same survival table and the same figure.
 ## =========================================================================
 MODE      <- "sql"   # "sql" or "r"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (NCCTG lung cancer
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (NCCTG lung cancer
                      # cohort from the survival package)
 ## Your CSV: one row per individual, with these three columns
 TIME_COL   <- "time"    # follow-up time from the start to the event or to censoring

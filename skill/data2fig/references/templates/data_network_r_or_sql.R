@@ -6,7 +6,7 @@
 ##  c, the most connected nodes (hubs).
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (the yeast protein interaction
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (the yeast protein interaction
                      # network of von Mering et al., 2002, from the R package igraphdata)
 ## Your CSV: one row per edge (an interaction, a connection), with two columns naming the two
 ## nodes. Edges are treated as undirected; repeated edges and self-loops are counted and dropped.

@@ -9,7 +9,7 @@
 ##  eyes closed from 30 s, when a 10 Hz alpha rhythm appears.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = the synthetic demo signal
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = the synthetic demo signal
 ## Your CSV: one row per sample, evenly spaced in time
 TIME_COL    <- "time_s"   # time in seconds
 VALUE_COL   <- "eeg_uv"   # the signal

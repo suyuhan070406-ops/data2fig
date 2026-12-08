@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (Lee et al. 2020 qPCR data from the rtpcr package)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (Lee et al. 2020 qPCR data from the rtpcr package)
 ## Your CSV: one row per well (column names set below; the demo uses its own):
 ##   condition   text, e.g. protocol or treatment; 1 to 3 conditions. The first condition in
 ##               the file at the first sampling point is the calibrator (fold change 1).

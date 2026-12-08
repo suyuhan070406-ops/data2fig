@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's Indometh data: indometacin in plasma)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's Indometh data: indometacin in plasma)
 ## Your CSV: one row per sample, with three columns (names set below): a subject column
 ## (who or what was sampled, text or number), an x column (e.g. time of the sample, a
 ## number) and a y column (the measured value, a number above 0: it is fitted and drawn on

@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (MASS::Pima.tr and Pima.te)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (MASS::Pima.tr and Pima.te)
 ## Your CSV: one row per case, with an outcome column holding exactly two values (read as
 ## text, e.g. Yes/No or 0/1), numeric predictor columns (any units) and a split column saying
 ## "train" or "test" in every row. Rows missing any of these fields are excluded and counted

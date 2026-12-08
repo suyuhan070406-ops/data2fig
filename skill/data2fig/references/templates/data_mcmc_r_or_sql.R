@@ -8,7 +8,7 @@
 ##  R-hat, effective sample size) and the maximum-likelihood estimates are in the legend.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo: 189 births (MASS::birthwt; Hosmer and
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo: 189 births (MASS::birthwt; Hosmer and
                      # Lemeshow): low birth weight against smoking and hypertension in pregnancy
 ## Your CSV: one row per subject
 MODEL       <- "logistic"           # "logistic": outcome 0/1 (odds ratios); "linear": numeric outcome

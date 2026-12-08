@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's warpbreaks data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's warpbreaks data)
 ## Your CSV: one row per observation, with at least these three columns
 VALUE_COL  <- "breaks"   # the measured value: numbers, in the unit named in VALUE_LABEL
 X_COL      <- "tension"  # grouping along the x axis: text or whole numbers, 2 to 8 groups

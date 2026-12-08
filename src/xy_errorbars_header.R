@@ -7,7 +7,7 @@
 ##  Both modes produce the same source data and the same figure.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's penguins data, R 4.5 or later)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's penguins data, R 4.5 or later)
 ## Your CSV: one row per individual, with these four columns. Rows missing any of them are
 ## excluded and counted per column.
 GROUP_COL <- "species"   # group (colour): text or whole numbers, 1 to 7 groups

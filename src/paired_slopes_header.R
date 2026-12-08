@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's sleep data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's sleep data)
 ## Your CSV: long format, one row per subject and condition (every subject measured under
 ## both conditions; a subject seen under one condition only is left out and counted)
 ID_COL     <- "ID"     # subject identifier: text or whole numbers

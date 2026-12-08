@@ -184,14 +184,13 @@ responde a tu pregunta o si se ve bien, así que mira la vista previa PNG. Regla
 
 ## Datos de Excel
 
-Los scripts leen archivos CSV. Para usar un libro de Excel:
+Los scripts de datos leen libros de Excel (.xlsx, .xlsm, .xls) además de archivos CSV.
 
-1. **Ordena la hoja:** una fila de encabezado arriba (nombres cortos, sin celdas combinadas) y debajo una fila por observación (un ratón, un paciente, una muestra) y una columna por variable; sin filas de título, totales ni notas; solo números en las columnas numéricas (`0.05`, no `<0.05` ni `5%`).
-2. **Conviértelo:** en Excel, *Archivo → Guardar como → CSV UTF-8 (delimitado por comas)*, una hoja cada vez; o abre [`tools/excel_to_csv.R`](tools/excel_to_csv.R), ajusta `EXCEL_FILE` y pulsa *Source*. Escribe un CSV por hoja junto al libro, quita filas y columnas vacías, escribe las fechas como `2026-12-07`, avisa si hay una fila de título, nombres de columna repetidos o texto en una columna numérica, e imprime la línea `DATA_FILE <- "…"` para pegar.
-3. **Apunta el script de la figura al CSV:** `DATA_FILE <- "…/results_Sheet1.csv"`, y ajusta los nombres de columna arriba.
+1. **Ordena la hoja:** una fila de encabezado arriba (nombres cortos, sin celdas combinadas) y debajo una fila por observación (un ratón, un paciente, una muestra) y una columna por variable; sin filas de totales ni notas; solo números en las columnas numéricas (`0.05`, no `<0.05` ni `5%`).
+2. **Apunta el script al libro:** `DATA_FILE <- "~/Desktop/results.xlsx"`. Se usa la primera hoja; añade `SHEET <- "Tumours"` (o un número) para otra, y `SKIP <- 1` si hay una fila de título sobre el encabezado. El script escribe esa hoja en un CSV temporal, quita filas y columnas vacías, escribe las fechas como `2026-12-07` y se detiene con un consejo si la hoja o el encabezado parecen incorrectos. Los modos R y SQL leen entonces la misma tabla.
+3. **Ajusta los nombres de columna arriba y pulsa *Source*.**
 
-Con la skill puedes darle a Claude el propio libro; comprueba la estructura, y el script que escribe lee el CSV.
-
+Para guardar una copia en CSV, o revisar antes un libro, abre [`tools/excel_to_csv.R`](tools/excel_to_csv.R), ajusta `EXCEL_FILE` y pulsa *Source*: escribe un CSV por hoja junto al libro y avisa de nombres de columna repetidos y de texto en columnas numéricas. Con la skill puedes darle a Claude el propio libro.
 ## Rutas de Windows
 
 Una barra invertida simple en una ruta de R detiene el script antes de que pueda ejecutarse ninguna comprobación. Usa
@@ -224,7 +223,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 356 de 356 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07: los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
+- **macOS:** el conjunto de pruebas pasa, 356 de 356 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07 (hora del centro de EE. UU.): los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.

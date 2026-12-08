@@ -207,3 +207,7 @@ data_spectrum,examples/data_spectrum_r_or_sql.R,,183,pass,sql;r
 byod_spectrum_tremor,tests/byod/spectrum_tremor.R,tests/byod/spectrum/test_tremor.csv,183,pass,sql;r
 doc_byod_spectrum,tests/byod/spectrum_doc.R,,165,pass,sql;r
 byod_spectrum_gap,tests/byod/spectrum_gap.R,tests/byod/spectrum/test_gap.csv,,blocked,
+byod_excel_box,tests/byod/excel_box.R,tests/byod/excel/test_lab.xlsx,89,pass,sql;r
+byod_excel_title,tests/byod/excel_title.R,tests/byod/excel/test_lab.xlsx,89,pass,sql;r
+byod_excel_noskip,tests/byod/excel_noskip.R,tests/byod/excel/test_lab.xlsx,,blocked,
+byod_excel_bad_sheet,tests/byod/excel_bad_sheet.R,tests/byod/excel/test_lab.xlsx,,blocked,

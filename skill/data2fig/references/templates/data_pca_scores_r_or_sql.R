@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's penguins data, needs R 4.5 or later)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's penguins data, needs R 4.5 or later)
 ## Your CSV: one row per case (a bird, a sample, a car), a group column (read as text; up to 7
 ## groups) and two or more numeric trait columns in any units (each trait is standardised to
 ## mean 0 and s.d. 1 before the PCA). Rows missing the group or any trait are excluded and

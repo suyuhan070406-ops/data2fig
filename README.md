@@ -176,14 +176,13 @@ question or whether it looks good, so look at the PNG preview. Rules and sources
 
 ## Data from Excel
 
-The scripts read CSV files. To use an Excel workbook:
+Data scripts read Excel workbooks (.xlsx, .xlsm, .xls) as well as CSV files.
 
-1. **Tidy the sheet:** one header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no title, totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`).
-2. **Convert it:** in Excel, *File → Save As → CSV UTF-8 (Comma delimited)*, one sheet at a time; or open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*. It writes one CSV per sheet next to the workbook, removes empty rows and columns, writes dates as `2026-12-07`, warns about a title row, repeated column names or text in a number column, and prints the `DATA_FILE <- "…"` line to paste.
-3. **Point the figure script at the CSV:** `DATA_FILE <- "…/results_Sheet1.csv"`, and set the column names at the top.
+1. **Tidy the sheet:** one header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`).
+2. **Point the script at the workbook:** `DATA_FILE <- "~/Desktop/results.xlsx"`. The first sheet is used; add `SHEET <- "Tumours"` (or a number) for another, and `SKIP <- 1` if a title row sits above the header. The script writes that sheet to a temporary CSV, removes empty rows and columns, writes dates as `2026-12-07`, and stops with advice if the sheet or header looks wrong. R and SQL mode then read the same table.
+3. **Set the column names at the top and press *Source*.**
 
-With the skill you can give Claude the workbook itself; it checks the layout, and the script it writes reads the CSV.
-
+To keep a CSV copy, or to check a workbook first, open [`tools/excel_to_csv.R`](tools/excel_to_csv.R), set `EXCEL_FILE` and press *Source*: it writes one CSV per sheet next to the workbook and reports repeated column names and text in number columns. With the skill you can give Claude the workbook itself.
 ## Windows paths
 
 A plain backslash in an R path stops the script before any check can run. Use forward slashes,
@@ -212,7 +211,7 @@ published policies are not known to this project.
 
 ## Status and limits
 
-- **macOS:** the test suite passes, 356 of 356 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07: the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
+- **macOS:** the test suite passes, 356 of 356 checks (R 4.5.2, Apple silicon). The author also tested by hand in RStudio on 2026-12-07 (US Central Time): the new examples in R and SQL mode, document mode, a figure that must be refused, and the skill in Claude.
 - **Windows:** one user followed the steps and saved a figure; the test suite has not been run on Windows.
 - **Linux:** untested. Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences

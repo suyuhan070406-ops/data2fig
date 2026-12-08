@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (nlme::Machines: 6 workers x 3 machines x 3 scores)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (nlme::Machines: 6 workers x 3 machines x 3 scores)
 ## Your CSV: one row per measurement, with the three columns below. Each subject (worker,
 ## mouse, donor, field block: the biological replicate) is measured, usually several times,
 ## under every condition; the test uses one mean per subject and condition. 2 to 6 subjects

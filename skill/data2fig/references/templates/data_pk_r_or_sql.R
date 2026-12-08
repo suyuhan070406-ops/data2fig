@@ -8,7 +8,7 @@
 ##  Non-compartmental summaries (AUC, Cmax, Tmax, half-life) per subject in the legend.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's Theoph: theophylline given by
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's Theoph: theophylline given by
                      # mouth to 12 subjects, Boeckmann, Sheiner and Beal, 1994)
 ## Your CSV: one row per sample, with these columns. The dose is given once, at time 0, by mouth.
 SUBJECT_COL <- "Subject"  # subject identifier

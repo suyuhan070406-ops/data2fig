@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (did package's mpdta: 500 US counties, 2003-2007)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (did package's mpdta: 500 US counties, 2003-2007)
 ## Your CSV: a panel, one row per unit and period, with four number columns (names set below):
 ##   unit id, period (whole numbers, e.g. years), outcome (in the unit of OUTCOME_NAME), and
 ##   the first period in which the unit is treated (0 = never treated; the never-treated units

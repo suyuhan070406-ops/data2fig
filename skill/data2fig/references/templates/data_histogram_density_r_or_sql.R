@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's faithful data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's faithful data)
 ## Your CSV: one row per observation, with at least this column (other columns are ignored)
 VALUE_COL   <- "eruptions"  # the measured value: numbers, in the unit named in VALUE_LABEL
 ## Wording and binning (NULL = the demo wording, or worked out from your data)

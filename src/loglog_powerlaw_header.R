@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (MASS::Animals: body and brain mass of 28 species)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (MASS::Animals: body and brain mass of 28 species)
 ## Your CSV: one row per item (species, sample, machine, ...) with the three columns below.
 ## X and Y must be numbers above 0 (log axes). Rows with a missing name, a missing value or a
 ## value of 0 or less are counted per field and left out; text in a number column stops the script.

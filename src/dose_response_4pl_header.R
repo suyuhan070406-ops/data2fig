@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL reads and checks the data; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (R's DNase ELISA data)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (R's DNase ELISA data)
 ## Your CSV: one row per well or measurement, with a concentration (or dose) column holding
 ## numbers greater than 0 (drawn on a log axis; rows at 0, e.g. blanks, are excluded and
 ## counted), a response column holding numbers, and optionally a run column (text; runs are

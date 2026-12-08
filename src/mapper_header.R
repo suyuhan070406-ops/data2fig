@@ -8,7 +8,7 @@
 ##  and separate groups in the data show as branches, loops and pieces of the graph.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (SIMULATED: 600 cells differentiating
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (SIMULATED: 600 cells differentiating
                      # from one stem state into two lineages, five marker genes; not real data)
 ## Your CSV: one row per point, two or more numeric feature columns and, optionally, a column
 ## to colour by. Rows missing a feature (or the colour column) are excluded and counted.

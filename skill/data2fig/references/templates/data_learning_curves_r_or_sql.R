@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (modeldata::ames, house sales in Ames, Iowa)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (modeldata::ames, house sales in Ames, Iowa)
 ## Your CSV: one row per observation, with a response column and predictor columns, all
 ## numbers (names set below), and optionally a column used to select rows. Rows with a
 ## missing value in any of these columns (or, with LOG_RESPONSE, a response of 0 or less)

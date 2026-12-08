@@ -4,7 +4,7 @@
 ##  MODE "sql": DuckDB SQL prepares the data inside the script; MODE "r": base R does.
 ## =========================================================================
 MODE      <- "r"     # "r" or "sql"
-DATA_FILE <- NULL    # path to your CSV; NULL = built-in demo data (SeuratObject's pbmc_small: 80 cells, 3 clusters)
+DATA_FILE <- NULL    # path to your CSV or Excel file (.xlsx; SHEET <- "name" picks a sheet); NULL = built-in demo data (SeuratObject's pbmc_small: 80 cells, 3 clusters)
 ## Your CSV: long format, one row per cell and gene, zeros included, with four columns:
 ##   cell    cell (or sample) id
 ##   cluster cluster label (text or numbers)

@@ -171,6 +171,10 @@ done
 for f in mcmc_linear mcmc_doc mcmc_bad; do
   cat src/mcmc_header.R tests/byod/src/${f}_settings.R src/kit.R src/mcmc_body.R > tests/byod/${f}.R
 done
+# Excel: a workbook read directly (tests/byod/excel), a sheet under a title row with SKIP; no SKIP and a missing sheet must stop
+for f in excel_box excel_title excel_noskip excel_bad_sheet; do
+  cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
+done
 # spectrum: synthetic tremor signal (tests/byod/spectrum), the demo in document mode; a gap in time must stop
 for f in spectrum_tremor spectrum_doc spectrum_gap; do
   cat src/spectrum_header.R tests/byod/src/${f}_settings.R src/kit.R src/spectrum_body.R > tests/byod/${f}.R
