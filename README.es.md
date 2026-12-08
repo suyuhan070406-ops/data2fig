@@ -15,7 +15,7 @@ la misma figura más grande para tareas, informes y tesis.
 |---|---|---|
 | ![Dispersión con rectas ajustadas](gallery/scatter_regression.png) | ![Curvas de supervivencia](gallery/survival.png) | ![Coloración de grafos](gallery/graph_colouring.png) |
 
-**[Menú de figuras: 69 tipos de figura en 66 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
+**[Menú de figuras: 72 tipos de figura en 69 scripts de ejemplo, cada uno con una imagen y una petición para copiar →](docs/figure-menu.md)**
 
 ## Qué obtienes
 
@@ -102,7 +102,7 @@ visualización lineal a toda la imagen; no hacen ninguna otra edición de píxel
 
 ## Matemáticas: ecuaciones diferenciales y grafos
 
-Ocho plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
+Nueve plantillas dibujan a partir de ecuaciones o de una lista de aristas en lugar de datos. Se configuran al principio
 del script; no hay archivo de datos ni modo SQL.
 
 | Plantilla | Qué dibuja |
@@ -116,6 +116,7 @@ del script; no hay archivo de datos ni modo SQL.
 | [Isomorfismo de grafos](examples/math_isomorphism.R) | para dos grafos dados por aristas u-v: si son el mismo grafo. Un isomorfismo hallado con la búsqueda VF2, mostrado al redibujar un grafo con la disposición del otro, o el invariante que demuestra que son distintos |
 | [Complejo simplicial](examples/math_simplicial.R) | para triángulos, aristas y vértices dados por nombre: el complejo dibujado en el plano, su característica de Euler V − E + F y sus números de Betti (piezas, agujeros, cavidades) a partir de las matrices de borde sobre Z/2 |
 | [Curva de potencia](examples/math_power.R) | para planificar un estudio: la potencia frente al tamaño muestral de una prueba t (dos grupos o datos pareados) o de dos proporciones, una curva por efecto supuesto, con el tamaño que cada una necesita para un 80% de potencia (distribución t no central exacta) |
+| [Ruido en la expresión génica (Gillespie)](examples/math_gillespie.R) | para gen → ARNm → proteína (o proteína producida y perdida directamente) con tasas dadas: número de copias por célula a lo largo del tiempo por simulación estocástica exacta, el promedio determinista y la dispersión entre células frente a la teoría (factor de Fano; binomial negativa o Poisson) |
 
 Todo se calcula (método de Newton, método de Runge–Kutta de cuarto orden, curvas de nivel cero en una malla, caminos
 aumentantes, algoritmos de Hierholzer y de Tarjan, búsqueda con retroceso) y la leyenda indica cómo y por qué se

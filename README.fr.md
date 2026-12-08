@@ -16,7 +16,7 @@ les thèses.
 |---|---|---|
 | ![Nuage de points avec droites ajustées](gallery/scatter_regression.png) | ![Courbes de survie](gallery/survival.png) | ![Coloration de graphe](gallery/graph_colouring.png) |
 
-**[Menu des figures : 69 types de figures dans 66 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
+**[Menu des figures : 72 types de figures dans 69 scripts d'exemple, chacun avec une image et une demande à copier →](docs/figure-menu.md)**
 
 ## Ce que vous obtenez
 
@@ -105,7 +105,7 @@ linéaire à toute l'image ; ils ne modifient aucun pixel autrement.
 
 ## Mathématiques : équations différentielles et graphes
 
-Huit modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
+Neuf modèles tracent à partir d'équations ou d'une liste d'arêtes plutôt que de données. Réglez-les en haut du
 script ; il n'y a ni fichier de données ni mode SQL.
 
 | Modèle | Ce qu'il trace |
@@ -119,6 +119,7 @@ script ; il n'y a ni fichier de données ni mode SQL.
 | [Isomorphisme de graphes](examples/math_isomorphism.R) | pour deux graphes donnés par des arêtes u-v : s'ils sont le même graphe. Un isomorphisme trouvé par la recherche VF2, montré en redessinant un graphe sur la disposition de l'autre, ou l'invariant qui prouve qu'ils diffèrent |
 | [Complexe simplicial](examples/math_simplicial.R) | pour des triangles, des arêtes et des sommets donnés par leur nom : le complexe dessiné dans le plan, sa caractéristique d'Euler V − E + F et ses nombres de Betti (morceaux, trous, cavités) à partir des matrices de bord sur Z/2 |
 | [Courbe de puissance](examples/math_power.R) | pour planifier une étude : la puissance en fonction de l'effectif pour un test t (deux groupes ou appariés) ou deux proportions, une courbe par effet supposé, avec l'effectif nécessaire à chacun pour 80 % de puissance (loi t non centrale exacte) |
+| [Bruit de l'expression génique (Gillespie)](examples/math_gillespie.R) | pour gène → ARNm → protéine (ou protéine produite et perdue directement) avec des taux donnés : le nombre de copies par cellule au cours du temps par simulation stochastique exacte, la moyenne déterministe et la dispersion entre cellules comparée à la théorie (facteur de Fano ; binomiale négative ou Poisson) |
 
 Tout est calculé (méthode de Newton, méthode de Runge–Kutta d'ordre quatre, courbes de niveau zéro sur une grille,
 chemins augmentants, algorithmes de Hierholzer et de Tarjan, recherche par retour sur trace) et la légende indique

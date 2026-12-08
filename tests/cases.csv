@@ -195,3 +195,15 @@ data_calibration,examples/data_calibration_r_or_sql.R,,89,pass,sql;r
 byod_calibration_overfit,tests/byod/calibration_overfit.R,tests/byod/calibration/test_overfit.csv,89,pass,sql;r
 doc_byod_calibration,tests/byod/calibration_doc.R,,133.5,pass,sql;r
 byod_calibration_percent,tests/byod/calibration_percent.R,tests/byod/calibration/test_percent.csv,,blocked,
+math_gillespie,examples/math_gillespie.R,,183,pass,
+doc_byod_gillespie_poisson,tests/byod/gillespie_poisson_doc.R,,165,pass,
+byod_gillespie_short,tests/byod/gillespie_short.R,,183,pass,
+byod_gillespie_bad,tests/byod/gillespie_bad.R,,,blocked,
+data_mcmc,examples/data_mcmc_r_or_sql.R,,183,pass,sql;r
+byod_mcmc_linear,tests/byod/mcmc_linear.R,,183,pass,sql;r
+doc_byod_mcmc,tests/byod/mcmc_doc.R,,165,pass,sql;r
+byod_mcmc_bad,tests/byod/mcmc_bad.R,,,blocked,
+data_spectrum,examples/data_spectrum_r_or_sql.R,,183,pass,sql;r
+byod_spectrum_tremor,tests/byod/spectrum_tremor.R,tests/byod/spectrum/test_tremor.csv,183,pass,sql;r
+doc_byod_spectrum,tests/byod/spectrum_doc.R,,165,pass,sql;r
+byod_spectrum_gap,tests/byod/spectrum_gap.R,tests/byod/spectrum/test_gap.csv,,blocked,

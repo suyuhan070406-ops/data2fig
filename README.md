@@ -12,7 +12,7 @@ give the same figure. A document mode prints the same figure larger for homework
 |---|---|---|
 | ![Scatter with fitted lines](gallery/scatter_regression.png) | ![Survival curves](gallery/survival.png) | ![Graph colouring](gallery/graph_colouring.png) |
 
-**[Figure menu: 69 figure types in 66 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
+**[Figure menu: 72 figure types in 69 example scripts, each with a picture and a request to copy →](docs/figure-menu.md)**
 
 ## What you get
 
@@ -94,7 +94,7 @@ they make no other pixel edits.
 
 ## Mathematics: differential equations and graphs
 
-Eight templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
+Nine templates draw from equations or an edge list instead of data. Set them at the top of the script; there is no
 data file and no SQL mode.
 
 | Template | What it draws |
@@ -108,6 +108,7 @@ data file and no SQL mode.
 | [Graph isomorphism](examples/math_isomorphism.R) | for two graphs given as u-v edges: whether they are the same graph. An isomorphism found by VF2 search, shown by redrawing one graph on the other's layout, or the invariant that proves they differ |
 | [Simplicial complex](examples/math_simplicial.R) | for triangles, edges and vertices given by name: the complex drawn in the plane, its Euler characteristic V − E + F and its Betti numbers (pieces, holes, cavities) from the boundary matrices over Z/2 |
 | [Power curve](examples/math_power.R) | for planning a study: power against sample size for a t-test (two groups or paired) or two proportions, one curve per assumed effect, with the sample size each needs for 80% power (exact noncentral t distribution) |
+| [Gene-expression noise (Gillespie)](examples/math_gillespie.R) | for gene → mRNA → protein (or protein made and lost directly) with given rates: single-cell copy numbers over time by exact stochastic simulation, the deterministic average, and the cell-to-cell spread against theory (Fano factor; negative binomial or Poisson) |
 
 Everything is computed (Newton's method, the fourth-order Runge–Kutta method, zero contours on a grid, augmenting
 paths, Hierholzer's and Tarjan's algorithms, backtracking search), and the legend says how and why the result holds.
