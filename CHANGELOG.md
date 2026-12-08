@@ -39,8 +39,9 @@
 **Quality**
 
 - Each new template was checked by an independent review and a fresh-user trial; the findings were fixed.
-- The test suite (now over 430 checks) runs on macOS, and GitHub Actions runs it on macOS, Windows and Linux after
-  every push.
+- The test suite (436 checks) passes on macOS, Windows and Linux: GitHub Actions runs it on all three after every
+  push. The runs on Windows and Linux led to three layout fixes (spectrogram colour-bar title, raincloud top margin,
+  Clausius-Clapeyron key spacing) and a sturdier cut-off check in the PDF audit.
 - READMEs in six languages, restructured and about a third shorter.
 
 ## v1.0 (2026-12-05)

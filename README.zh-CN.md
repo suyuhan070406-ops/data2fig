@@ -15,7 +15,7 @@ data2fig 是一个 Claude 技能，可以把你的数据或对示意图的描述
 
 ## 快速开始
 
-**用 Claude。** 先添加一次技能：把文件夹 [`skill/data2fig`](skill/data2fig) 复制到 `~/.claude/skills/`（Claude Code），或把它作为自定义技能上传（该文件夹的 `.zip` 压缩包，Claude 应用）。 现成的压缩包是[最新版本](https://github.com/suyuhan070406-ops/data2fig/releases/latest)里的 `data2fig-skill.zip`。
+**用 Claude。** 先添加一次技能：把文件夹 [`skill/data2fig`](skill/data2fig) 复制到 `~/.claude/skills/`（Claude Code），或把它作为自定义技能上传（该文件夹的 `.zip` 压缩包，Claude 应用）。 现成的压缩包是[最新版本](https://github.com/suyuhan070406-ops/data2fig/releases/latest)里的 `data2fig-skill.zip`。各版本的改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 1. **发送请求**，例如：
    ```

@@ -199,10 +199,10 @@ pictures here.
 
 | Figure | Use it when | Your files | Ask like this |
 |---|---|---|---|
-| **Gel or western blot with densitometry** ([template](../examples/byod_gel_blot_r_or_sql.R)) | showing bands and quantifying them against a loading control from the same membrane | the uncropped image (PNG or TIFF); a lane table (lane, sample, group); band boxes in pixels (as Fiji shows them); your ladder (kDa, pixel row). Optional: your own densitometry | *Data: blot.tif with lanes.csv, bands.csv and markers.csv; loading control GAPDH, same blot. Message: drug X lowers p-ERK relative to vehicle. R mode, 89 mm.* |
-| **Microscopy plate (channels and merge)** ([template](../examples/byod_microscopy_plate_r_or_sql.R)) | single-channel panels with a merge and a scale bar, from your raw exports | a CSV listing the image files, one row per channel (file, channel; optional plane, page, colour), and the pixel size in micrometres | *Data: channels.csv (dapi.tif, phalloidin.tif), 0.108 µm per pixel. Message: actin rings form around the nuclei. SQL mode, 183 mm.* |
-| **Gene-set enrichment dot plot** ([template](../examples/byod_enrichment_r_or_sql.R)) | showing which pathways or GO terms your enrichment tool found | the results table your tool wrote (clusterProfiler, GSEA, fgsea, g:Profiler, DAVID …); the script draws it and never runs a test itself | *Data: enrichGO_results.csv from clusterProfiler. Message: the up-regulated genes are enriched for interferon signalling. R mode, 89 mm.* |
-| **Powder XRD pattern with reference sticks** ([template](../examples/byod_xrd_r_or_sql.R)) | comparing a measured diffraction pattern with reference reflections | your pattern (.xy or .csv: 2θ and intensity) and either a peak list (2θ or d, intensity, hkl) or a cubic lattice constant and structure | *Data: sample.xy and the ICDD peak list ref.csv. Message: the film is single-phase cubic. R mode, 89 mm.* |
+| **Gel or western blot with densitometry** ([template](templates/byod_gel_blot_r_or_sql.R)) | showing bands and quantifying them against a loading control from the same membrane | the uncropped image (PNG or TIFF); a lane table (lane, sample, group); band boxes in pixels (as Fiji shows them); your ladder (kDa, pixel row). Optional: your own densitometry | *Data: blot.tif with lanes.csv, bands.csv and markers.csv; loading control GAPDH, same blot. Message: drug X lowers p-ERK relative to vehicle. R mode, 89 mm.* |
+| **Microscopy plate (channels and merge)** ([template](templates/byod_microscopy_plate_r_or_sql.R)) | single-channel panels with a merge and a scale bar, from your raw exports | a CSV listing the image files, one row per channel (file, channel; optional plane, page, colour), and the pixel size in micrometres | *Data: channels.csv (dapi.tif, phalloidin.tif), 0.108 µm per pixel. Message: actin rings form around the nuclei. SQL mode, 183 mm.* |
+| **Gene-set enrichment dot plot** ([template](templates/byod_enrichment_r_or_sql.R)) | showing which pathways or GO terms your enrichment tool found | the results table your tool wrote (clusterProfiler, GSEA, fgsea, g:Profiler, DAVID …); the script draws it and never runs a test itself | *Data: enrichGO_results.csv from clusterProfiler. Message: the up-regulated genes are enriched for interferon signalling. R mode, 89 mm.* |
+| **Powder XRD pattern with reference sticks** ([template](templates/byod_xrd_r_or_sql.R)) | comparing a measured diffraction pattern with reference reflections | your pattern (.xy or .csv: 2θ and intensity) and either a peak list (2θ or d, intensity, hkl) or a cubic lattice constant and structure | *Data: sample.xy and the ICDD peak list ref.csv. Message: the film is single-phase cubic. R mode, 89 mm.* |
 
 ---
 
@@ -210,4 +210,4 @@ pictures here.
 draw. It never invents data, and if you send only a picture of a chart, it asks for the
 numbers. The menu has 77 figure types with demo data plus the four templates above;
 the other types in the catalogue and their status are in
-[figure-catalogue.md](figure-catalogue.md).
+[figure-catalogue.md](https://github.com/suyuhan070406-ops/data2fig/blob/main/docs/figure-catalogue.md).

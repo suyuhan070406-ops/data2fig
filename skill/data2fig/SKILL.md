@@ -400,7 +400,8 @@ when they run it (macOS and Windows include Arial). Never set
   for data figures, `MODE` switches R/SQL and `DATA_FILE` points at their own CSV), where
   the files appear (`nature_figures/` in the working directory: the PDF is the submission
   file, SVG an editable copy, PNG a preview, TIFF for Extended Data; in document mode PDF,
-  SVG and PNG at the printed size, to insert at 100 % without rescaling), what you found in
+  SVG and PNG at the printed size, to insert at 100 % without rescaling; `<name>_legend.txt` is
+  the draft legend and `<name>_alt_text.txt` a short description for screen readers), what you found in
   the data, any assumption or exclusion, and that italics in the legend text (*n*, *P*,
   *t*) must be set when pasting it into the manuscript.
 - **Always add an "edit here" note**, in the user's language, as a short list of the exact lines

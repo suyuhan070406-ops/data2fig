@@ -15,7 +15,7 @@ data2fig는 데이터나 다이어그램 설명을 **하나의 R 스크립트**�
 
 ## 빠른 시작
 
-**Claude로 사용하기.** 스킬을 한 번만 추가합니다. 폴더 [`skill/data2fig`](skill/data2fig)를 `~/.claude/skills/`에 복사하거나(Claude Code), 사용자 지정 스킬로 업로드합니다(폴더의 `.zip`, Claude 앱). 바로 쓸 수 있는 zip은 [최신 릴리스](https://github.com/suyuhan070406-ops/data2fig/releases/latest)의 `data2fig-skill.zip`입니다.
+**Claude로 사용하기.** 스킬을 한 번만 추가합니다. 폴더 [`skill/data2fig`](skill/data2fig)를 `~/.claude/skills/`에 복사하거나(Claude Code), 사용자 지정 스킬로 업로드합니다(폴더의 `.zip`, Claude 앱). 바로 쓸 수 있는 zip은 [최신 릴리스](https://github.com/suyuhan070406-ops/data2fig/releases/latest)의 `data2fig-skill.zip`입니다. 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 1. **요청을 보냅니다.** 예:
    ```

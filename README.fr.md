@@ -15,7 +15,7 @@ L'étape de données s'écrit en R ou, en mode SQL, en DuckDB SQL ; les deux don
 
 ## Démarrage rapide
 
-**Avec Claude.** Ajoutez la skill une seule fois : copiez le dossier [`skill/data2fig`](skill/data2fig) dans `~/.claude/skills/` (Claude Code), ou importez-le comme skill personnalisée, un `.zip` du dossier (application Claude). Le zip prêt à l'emploi est `data2fig-skill.zip`, dans la [dernière version](https://github.com/suyuhan070406-ops/data2fig/releases/latest).
+**Avec Claude.** Ajoutez la skill une seule fois : copiez le dossier [`skill/data2fig`](skill/data2fig) dans `~/.claude/skills/` (Claude Code), ou importez-le comme skill personnalisée, un `.zip` du dossier (application Claude). Le zip prêt à l'emploi est `data2fig-skill.zip`, dans la [dernière version](https://github.com/suyuhan070406-ops/data2fig/releases/latest). Changements de chaque version : [CHANGELOG.md](CHANGELOG.md).
 
 1. **Envoyez une demande**, par exemple :
    ```

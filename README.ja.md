@@ -15,7 +15,7 @@ data2fig は、あなたのデータ、またはダイアグラムの説明を *
 
 ## クイックスタート
 
-**Claude を使う場合。** スキルを一度だけ追加します。フォルダ [`skill/data2fig`](skill/data2fig) を `~/.claude/skills/` にコピーするか（Claude Code）、カスタムスキルとしてアップロードします（フォルダの `.zip`、Claude アプリ）。 用意済みの zip は[最新リリース](https://github.com/suyuhan070406-ops/data2fig/releases/latest)の `data2fig-skill.zip` です。
+**Claude を使う場合。** スキルを一度だけ追加します。フォルダ [`skill/data2fig`](skill/data2fig) を `~/.claude/skills/` にコピーするか（Claude Code）、カスタムスキルとしてアップロードします（フォルダの `.zip`、Claude アプリ）。 用意済みの zip は[最新リリース](https://github.com/suyuhan070406-ops/data2fig/releases/latest)の `data2fig-skill.zip` です。各バージョンの変更点は [CHANGELOG.md](CHANGELOG.md) にあります。
 
 1. **依頼を送ります。** 例：
    ```

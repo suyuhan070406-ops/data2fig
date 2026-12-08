@@ -15,16 +15,24 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - `src/adapt_existing_ggplot_*` and `src/combine_panels_*` — the "adapt an existing ggplot" and "combine figures into one" scripts;
   `build.sh` builds them into `tools/adapt_existing_ggplot.R` and `tools/combine_panels.R` (and the skill's `references/templates/`). `tools/excel_to_csv.R` is a standalone converter. The kit's sections 7 and 8
   read Excel (`SHEET`, `SKIP`), European/BOM/tab CSVs, wide tables (`WIDE_COLS`) and own colours (`COLOURS`) before any
-  template code runs, so templates need no changes for them.
+  template code runs, and section 9 applies `GROUP_COLOURS` inside `nature_check()` and `save_nature()`, so templates
+  need no changes for them. `save_nature()` also saves `<name>.rds` (for `combine_panels.R`), and `write_text()` writes
+  `<name>_alt_text.txt` next to every `<name>_legend.txt`.
 - `skill/data2fig/SKILL.md` — the skill itself.
 - `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,
-  tricky correct figures must pass. `tools/run_tests.R` runs it.
+  tricky correct figures must pass. `tools/run_tests.R` runs it; `.github/workflows/tests.yml` runs it on macOS,
+  Windows and Linux after every push to `main` (results as downloadable artifacts).
+- `CHANGELOG.md` — what changed in each release; `gallery/` (built by `tools/make_gallery.sh`) — one PDF and PNG per
+  example.
 
 ## Every change
 
 1. Edit `src/` or `skill/data2fig/SKILL.md`, then `./build.sh`.
 2. Run `Rscript tools/run_tests.R` from the repository root. All rows must pass; a new check needs a new broken
-   figure in `tests/broken/src/` that proves it can fail.
+   figure in `tests/broken/src/` that proves it can fail. After pushing, the GitHub Actions run must pass on all three
+   systems (Linux writes PDFs with cairo, which places text slightly differently).
+3. Update all six READMEs (English first), `docs/figure-menu.md`, `CHANGELOG.md` and the gallery when what users see
+   changes.
 
 ## Rules that are easy to break
 
