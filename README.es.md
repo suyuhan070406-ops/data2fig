@@ -235,7 +235,7 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
   "not data";
 - las figuras en modo documento, comprobadas con los límites del modo documento.
 
-Última ejecución: [results/results.md](results/results.md), 356 de 356 comprobaciones pasan.
+Última ejecución: [results/results.md](results/results.md), 386 de 386 comprobaciones pasan.
 
 ## Aviso sobre los datos
 
@@ -249,7 +249,7 @@ de las políticas publicadas por Anthropic.
 
 ## Estado y limitaciones
 
-- **macOS:** el conjunto de pruebas pasa, 356 de 356 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07 (hora del centro de EE. UU.): los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
+- **macOS:** el conjunto de pruebas pasa, 386 de 386 comprobaciones (R 4.5.2, Apple silicon). El autor también lo probó a mano en RStudio el 2026-12-07 (hora del centro de EE. UU.): los ejemplos nuevos en modo R y SQL, el modo documento, una figura que debe ser rechazada y la skill en Claude.
 - **Windows:** un usuario siguió los pasos y guardó una figura; el conjunto de pruebas no se ha ejecutado en Windows.
 - **Linux:** sin probar. Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y
   explica cómo instalarla.
