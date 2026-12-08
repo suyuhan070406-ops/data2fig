@@ -1879,7 +1879,7 @@ p_c <- ggplot(sg, aes(time, f, fill = db_c)) + geom_raster(interpolate = FALSE) 
   scale_x_continuous(breaks = ax_t$breaks[ax_t$breaks >= tlim[1] & ax_t$breaks <= tlim[2]], limits = tlim, expand = c(0, 0)) +
   scale_y_continuous(breaks = fb[fb >= 0.499 * freq[2]], limits = c(0.499 * freq[2], F_MAX + 0.501 * freq[2]), expand = c(0, 0)) +
   labs(x = "Time (s)", y = "Frequency (Hz)") + theme_nature() +
-  theme(legend.position = "right", legend.title.position = "top", plot.margin = margin(1, 1, 1, 1, "mm"))
+  theme(legend.position = "right", legend.title.position = "top", legend.title = element_text(margin = margin(b = 2, unit = "mm")), plot.margin = margin(1, 1, 1, 1, "mm"))
 fig <- (if (doc) p_a / p_b / p_c + plot_layout(heights = c(HA, HB / 2, HB / 2)) else p_a / (p_b | p_c) + plot_layout(heights = c(HA, HB))) &
   theme(plot.tag = element_text(size = NATURE$tag_pt, face = "bold", family = FONT))
 if (!doc) fig[[2]] <- fig[[2]] + plot_layout(widths = c(1, 1.6))

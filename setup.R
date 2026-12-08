@@ -17,7 +17,9 @@ want <- if (ALL_EXAMPLES) c(core, examples) else core
 missing <- want[!vapply(want, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) {
   message("Installing ", length(missing), " package(s): ", paste(missing, collapse = ", "))
-  install.packages(missing, repos = "https://cloud.r-project.org")
+  repos <- getOption("repos")                        # a repository set up already (e.g. binary packages on Linux), else CRAN
+  if (is.null(repos) || !nzchar(repos[1]) || repos[1] == "@CRAN@") repos <- "https://cloud.r-project.org"
+  install.packages(missing, repos = repos)
 }
 still <- want[!vapply(want, requireNamespace, logical(1), quietly = TRUE)]
 message(if (length(still)) paste("Could not install:", paste(still, collapse = ", "))
