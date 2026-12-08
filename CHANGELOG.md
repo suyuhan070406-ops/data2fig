@@ -4,10 +4,16 @@
 
 - Packages install from the repository already set in R (a local mirror, Posit Package Manager), else CRAN.
 - A figure's `.rds` copy (for combining panels) keeps only the values the figure uses, not the whole workspace.
-- The skill joins the kit into the script with a command where it can, instead of retyping about 1,750 lines.
+- The skill joins the kit into the script with `scripts/assemble.sh` where it can run commands, instead of retyping
+  about 1,750 lines; the script also checks the result is pure ASCII and can run it once in a temporary folder.
+- The adapt tool now fixes every panel of a figure already joined with patchwork (sizes, colour-blind-safe palette)
+  and checks the panels; before, a patchwork stopped at the check.
 - Checks cover ggrepel labels; the adapt tool resizes rich-text and ggrepel labels and handles `size.unit = "pt"`.
 - CSV reading: no false encoding guess when a large file is cut mid-character; separators inside quoted column
   names are ignored; `.TXT`/`.TSV` in capitals are recognised.
+- Compressed tables (`.csv.gz`, `.tsv.gz`) are read, with the same separator and encoding detection.
+- Survival curves order unnamed groups the same way in every locale; the scatter-regression demo falls back to the
+  palmerpenguins package on R before 4.5; `build.sh` warns when the READMEs' script count no longer matches.
 
 ## v2.0 (2026-12-08)
 

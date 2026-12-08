@@ -77,7 +77,7 @@ if (length(bad)) stop(sprintf(paste("Column '%s' (STATUS_COL) holds %s, but EVEN
                               STATUS_COL, paste(head(sort(bad), 5), collapse = ", "), codes[1], codes[2]))
 grp <- as.character(obs$grp)
 present <- unique(grp)
-present <- if (!anyNA(suppressWarnings(as.numeric(present)))) present[order(as.numeric(present))] else sort(present)
+present <- if (!anyNA(suppressWarnings(as.numeric(present)))) present[order(as.numeric(present))] else sort(present, method = "radix")   # byte order, as DuckDB sorts, in any locale
 if (is.null(GROUP_NAMES)) GROUP_NAMES <- setNames(present, present)
 if (is.null(names(GROUP_NAMES))) stop('GROUP_NAMES needs names: c(value = "name in the key", ...).')
 if (length(setdiff(present, names(GROUP_NAMES))))

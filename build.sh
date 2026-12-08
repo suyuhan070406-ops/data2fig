@@ -188,7 +188,7 @@ done
 # adapting an existing ggplot: the demo, the translated matplotlib example, facets; a rainbow scale and a base-R plot must stop
 cat src/adapt_existing_ggplot_header.R src/kit.R src/adapt_existing_ggplot_body.R > tools/adapt_existing_ggplot.R
 cat src/combine_panels_header.R src/kit.R src/combine_panels_body.R > tools/combine_panels.R
-for f in adapt_matplotlib adapt_facets adapt_rainbow adapt_base; do
+for f in adapt_matplotlib adapt_facets adapt_patchwork adapt_rainbow adapt_base; do
   cat src/adapt_existing_ggplot_header.R tests/byod/src/${f}_settings.R src/kit.R src/adapt_existing_ggplot_body.R > tests/byod/${f}.R
 done
 # combining figures: two demos side by side, a lettered figure (a-c) above a box plot; a missing saved figure must stop
@@ -255,3 +255,6 @@ for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/byod_${f}_body.R > skill/data2fig/references/templates/byod_${f}_r_or_sql.R
 done
 echo "synced skill references"
+# the READMEs' count of example scripts must match examples/ (bring-your-own-data templates and the showcase not counted)
+n=$(ls examples/*.R | grep -v -e '/byod_' -e '/showcase_demo' | wc -l | tr -d ' ')
+for f in README*.md; do grep -q "$n" "$f" || echo "WARNING: $f does not mention $n (the number of example scripts): update its counts"; done

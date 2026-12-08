@@ -72,7 +72,7 @@ Every script starts with a short settings block. Change only that, and add the c
 
 - **Leave everything below the settings as it is.** When Claude writes a script, it ends its reply with the exact lines to change.
 - **Tidy table.** One header row at the top (short names, no merged cells), then one row per observation (a mouse, a patient, a sample) and one column per variable; no totals or notes rows; only numbers in number columns (`0.05`, not `<0.05` or `5%`). For an Excel sheet the script writes it to a temporary CSV, removes empty rows and columns, writes dates as `2026-12-07`, and stops with advice if the sheet or header looks wrong; R and SQL mode then read the same table.
-- **CSV formats are detected.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text), Excel's "CSV UTF-8", a CSV with a byte-order mark and a tab-separated file are read correctly without any setting.
+- **CSV formats are detected.** A CSV saved by a European Excel (semicolons, decimal commas, Windows text), Excel's "CSV UTF-8", a CSV with a byte-order mark and a tab-separated file are read correctly without any setting. Compressed files (`.csv.gz`, `.tsv.gz`) work too.
 - **Windows paths.** A plain backslash in an R path stops the script before any check can run. Use forward slashes, `"C:/data/my_file.csv"`, or put the path inside `r"( )"`, as in `r"(C:\data\my_file.csv)"`. Every data script repeats this in its header.
 
 ### Document mode

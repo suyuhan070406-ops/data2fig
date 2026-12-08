@@ -51,12 +51,16 @@ if (!(identical(CURVE, "line") || identical(CURVE, "log_y") || identical(CURVE, 
   stop('CURVE must be "line", "log_y" or "quadratic" (set it at the top of the script).')
 demo <- is.null(DATA_FILE)
 if (demo) {
-  if (!exists("penguins", where = asNamespace("datasets")))
-    stop("datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
-  input <- as.data.frame(datasets::penguins)[, c("species", "flipper_len", "body_mass")]
+  pen_src <- "datasets::penguins"
+  if (getRversion() >= "4.5.0") {
+    input <- as.data.frame(datasets::penguins)[, c("species", "flipper_len", "body_mass")]
+  } else if (requireNamespace("palmerpenguins", quietly = TRUE)) {     # R before 4.5: the same data
+    input <- as.data.frame(palmerpenguins::penguins)[, c("species", "flipper_length_mm", "body_mass_g")]
+    names(input) <- c("species", "flipper_len", "body_mass"); pen_src <- "palmerpenguins::penguins"
+  } else stop("The demo data datasets::penguins needs R 4.5 or later (or the palmerpenguins package); set DATA_FILE to a CSV instead.")
   input$species <- as.character(input$species)
   X_COL <- "flipper_len"; Y_COL <- "body_mass"; GROUP_COL <- "species"
-  message("Using the built-in demo data: datasets::penguins")
+  message("Using the built-in demo data: ", pen_src)
 } else message("Reading data from ", normalizePath(DATA_FILE))
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 low1 <- function(s) if (grepl("^[A-Z][a-z]", s)) paste0(tolower(substring(s, 1, 1)), substring(s, 2)) else s

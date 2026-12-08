@@ -10,7 +10,7 @@ SHEET      <- NULL            # NULL = every sheet; or a sheet name ("Sheet1") o
 SKIP       <- 0               # rows above the header row to skip (e.g. 1 if row 1 is a title)
 
 ## ---- nothing to change below -----------------------------------------------------------------
-if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = "https://cloud.r-project.org")
+if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = (function(r) if (is.null(r) || !nzchar(r[1]) || r[1] == "@CRAN@") "https://cloud.r-project.org" else r)(getOption("repos")))
 if (!file.exists(EXCEL_FILE)) stop("No file at ", EXCEL_FILE, " (working directory: ", getwd(), "); set EXCEL_FILE to the full path; nothing was written.")
 if (!grepl("\\.(xlsx|xlsm|xls)$", EXCEL_FILE, ignore.case = TRUE)) stop("EXCEL_FILE must end in .xlsx, .xlsm or .xls; nothing was written.")
 sheets <- readxl::excel_sheets(EXCEL_FILE)

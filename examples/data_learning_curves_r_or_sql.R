@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1824.
+## The figure itself (data step, drawing, legend) starts at line 1834.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -43,7 +43,8 @@ PREDICTOR_TEXT <- NULL                  # predictors in words for the legend (NU
 ## ---- 0. Packages (installs anything missing, once) -----------------------
 # packages come from the repository already set up in R (a local mirror, Posit Package Manager), else CRAN
 cran_repos <- function() { r <- getOption("repos")
-  if (is.null(r) || !nzchar(r[1]) || r[1] == "@CRAN@") "https://cloud.r-project.org" else r }
+  if (is.null(r) || !length(r)) return("https://cloud.r-project.org")
+  r[is.na(r) | !nzchar(r) | r == "@CRAN@"] <- "https://cloud.r-project.org"; r }
 need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
@@ -1548,11 +1549,15 @@ plot_globals <- function(plot, g = globalenv()) {
   skip_env <- function(e) identical(e, g) || identical(e, emptyenv()) || identical(e, baseenv()) ||
     isNamespace(e) || nzchar(environmentName(e))
   walk <- function(x, depth = 0) {
-    if (depth > 12 || is.null(x) || is.data.frame(x)) return(invisible())
+    if (is.null(x) || is.data.frame(x)) return(invisible())   # environments are visited once (seen), lists cannot loop
     if (is.function(x)) {
       if (!is.primitive(x)) {
-        names_in <<- c(names_in, tryCatch(codetools::findGlobals(x), error = function(e) character()))
-        e <- environment(x); if (!is.null(e) && !skip_env(e)) walk(e, depth + 1)
+        e <- environment(x)
+        # only a function that looks names up in the workspace can need a workspace value
+        # (functions from packages, ggplot2's own included, cannot), so only these are read
+        if (!is.null(e) && identical(topenv(e), g))
+          names_in <<- c(names_in, tryCatch(suppressWarnings(codetools::findGlobals(x)), error = function(e) character()))
+        if (!is.null(e) && !skip_env(e)) walk(e, depth + 1)
       }
     } else if (is.language(x)) {
       names_in <<- c(names_in, all.names(x))
@@ -1563,6 +1568,7 @@ plot_globals <- function(plot, g = globalenv()) {
         walk(tryCatch(get(v, x, inherits = FALSE), error = function(e) NULL), depth + 1)
     } else if (inherits(x, "S7_object")) {                 # ggplot2 4: a plot's parts are S7 properties
       at <- attributes(x); at$S7_class <- NULL; at$class <- NULL; walk(at, depth + 1)
+      if (typeof(x) == "list") walk(unclass(x), depth + 1)   # aes(), labels and themes are S7 lists
     } else if (is.list(x)) {
       for (v in x) walk(v, depth + 1)
     }
@@ -1698,17 +1704,21 @@ plain_csv <- function(d, path) {                       # numbers unquoted, text 
 clean_csv <- function(path) {
   if (!file.exists(path)) return(path)
   cut <- file.size(path) > 5e6
-  raw <- readBin(path, "raw", min(file.size(path), 5e6)); bom <- length(raw) >= 3 && all(raw[1:3] == as.raw(c(0xef, 0xbb, 0xbf)))
+  gz <- grepl("\\.gz$", path, ignore.case = TRUE)          # .csv.gz / .tsv.gz: read through gzfile()
+  if (gz) cut <- TRUE
+  zc <- gzfile(path, "rb"); raw <- readBin(zc, "raw", 5e6); close(zc); bom <- length(raw) >= 3 && all(raw[1:3] == as.raw(c(0xef, 0xbb, 0xbf)))
   body <- if (bom) raw[-(1:3)] else raw; body <- body[body != as.raw(0)]
   # a cut at 5 MB can split a character: allow up to 3 incomplete bytes at the end
-  utf8 <- any(vapply(0:(if (cut) min(3, length(body) - 1) else 0), function(k)
-    validUTF8(rawToChar(body[seq_len(length(body) - k)])), TRUE))
+  ok_k <- Filter(function(k) validUTF8(rawToChar(body[seq_len(length(body) - k)])),
+                 0:(if (cut) min(3, length(body) - 1) else 0))
+  utf8 <- length(ok_k) > 0
+  if (utf8) body <- body[seq_len(length(body) - ok_k[1])]  # drop a character split by the cut
   enc <- if (utf8) "UTF-8" else "CP1252"
   first <- readLines(textConnection(iconv(rawToChar(body), enc, "UTF-8")), n = 1, warn = FALSE)
   unq <- gsub('"[^"]*"', "", first)                       # separators inside quoted names do not count
   cnt <- function(ch) lengths(regmatches(unq, gregexpr(ch, unq, fixed = TRUE)))
   sep <- c(",", ";", "\t")[which.max(c(cnt(","), cnt(";"), cnt("\t")) + c(0.5, 0, 0))]
-  if (!bom && utf8 && sep == ",") return(path)          # a plain CSV: read as it is
+  if (!bom && utf8 && sep == "," && !gz) return(path)   # a plain CSV: read as it is (a .gz is unpacked below)
   con <- file(path, encoding = if (bom) "UTF-8-BOM" else enc)
   d <- utils::read.table(con, sep = sep, header = TRUE, colClasses = "character", check.names = FALSE, quote = "\"",
                          na.strings = c("NA", ""), comment.char = "", strip.white = TRUE, fill = TRUE)
@@ -1717,13 +1727,13 @@ clean_csv <- function(path) {
     v <- d[[j]]; ok <- is.na(v) | grepl("^[+-]?(\\d{1,3}(\\.\\d{3})+|\\d+)(,\\d+)?([eE][+-]?\\d+)?$", v)
     if (all(ok) && any(grepl(",", v[!is.na(v)]))) { d[[j]] <- sub(",", ".", gsub(".", "", v, fixed = TRUE), fixed = TRUE); conv <- c(conv, names(d)[j]) }
   }
-  out <- file.path(tempdir(), paste0("clean_", basename(sub("\\.(txt|tsv)$", ".csv", path, ignore.case = TRUE))))
+  out <- file.path(tempdir(), paste0("clean_", basename(sub("\\.(txt|tsv)$", ".csv", sub("\\.gz$", "", path, ignore.case = TRUE), ignore.case = TRUE))))
   plain_csv(d, out)
   message("Read ", basename(path), " as ", c("," = "comma", ";" = "semicolon", "\t" = "tab")[[sep]], "-separated", if (!utf8) ", Windows-1252 text" else "",
           if (bom) ", with a byte-order mark" else "", if (length(conv)) paste0("; decimal commas in: ", paste(conv, collapse = ", ")) else "")
   out
 }
-if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(csv|txt|tsv)$", DATA_FILE, ignore.case = TRUE))
+if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(csv|txt|tsv)(\\.gz)?$", DATA_FILE, ignore.case = TRUE))
   DATA_FILE <- clean_csv(DATA_FILE)
 if (exists("WIDE_COLS") && length(WIDE_COLS)) {
   if (!exists("DATA_FILE") || is.null(DATA_FILE)) message("WIDE_COLS applies to your own file; the demo data are used as they are.") else {

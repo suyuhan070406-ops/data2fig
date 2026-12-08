@@ -74,7 +74,7 @@ Cada script empieza con un bloque corto de ajustes. Cambia solo ese bloque y esc
 
 - **Deja todo lo que hay debajo de los ajustes como está.** Cuando Claude escribe un script, termina su respuesta con las líneas exactas que hay que cambiar.
 - **Tabla ordenada.** Una fila de encabezado arriba (nombres cortos, sin celdas combinadas), luego una fila por observación (un ratón, un paciente, una muestra) y una columna por variable; sin filas de totales ni de notas; solo números en las columnas numéricas (`0.05`, no `<0.05` ni `5%`). Con una hoja de Excel, el script la escribe en un CSV temporal, quita las filas y columnas vacías, escribe las fechas como `2026-12-07` y se detiene con un consejo si la hoja o el encabezado parecen incorrectos; después los modos R y SQL leen la misma tabla.
-- **Los formatos de CSV se detectan.** Un CSV guardado por un Excel europeo (punto y coma, comas decimales, texto de Windows), el "CSV UTF-8" de Excel, un CSV con marca de orden de bytes (BOM) y un archivo separado por tabuladores se leen correctamente sin ningún ajuste.
+- **Los formatos de CSV se detectan.** Un CSV guardado por un Excel europeo (punto y coma, comas decimales, texto de Windows), el "CSV UTF-8" de Excel, un CSV con marca de orden de bytes (BOM) y un archivo separado por tabuladores se leen correctamente sin ningún ajuste. También los archivos comprimidos (`.csv.gz`, `.tsv.gz`).
 - **Rutas de Windows.** Una barra invertida simple en una ruta de R detiene el script antes de que pueda ejecutarse ninguna comprobación. Usa barras normales, `"C:/data/my_file.csv"`, o pon la ruta dentro de `r"( )"`, como en `r"(C:\data\my_file.csv)"`. Todos los scripts de datos lo repiten en su cabecera.
 
 ### Modo documento

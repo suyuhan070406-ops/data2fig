@@ -16,7 +16,7 @@ WIDTH_MM       <- 89     # 89 (one column) or 183 (two columns)
 HEIGHT_MM      <- 70     # up to 170
 FIGURE_NAME    <- "fig_adapted"
 NATURE_COLOURS <- TRUE   # TRUE: discrete colours and fills use the colour-blind-safe palette (up to 7 groups)
-if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2", repos = "https://cloud.r-project.org")
+if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2", repos = (function(r) if (is.null(r) || !nzchar(r[1]) || r[1] == "@CRAN@") "https://cloud.r-project.org" else r)(getOption("repos")))
 library(ggplot2)
 my_plot <- local({
   ## ---- paste your code here -------------------------------------------------------------------

@@ -116,13 +116,13 @@ Assemble it in this order, exactly:
    `save_nature()`). Do not edit, shorten or reorder it; unused helpers are expected. It already installs ggplot2, svglite, ragg, systemfonts
    and pdftools.
    **When you can run commands or write files (Claude Code, a code tool), do not retype the
-   kit:** write the header and Section 5 to their own files and join the three, for example
-   `cat header.R <skill dir>/references/kit.R figure.R > my_figure.R`, then delete the two
-   parts. A template file holds the header and Section 5 together: split it at the banner
-   `##  5. The figure` (that banner line and everything after it is Section 5; a `_body.R`
-   template is Section 5 alone). Retyping about 1,750 lines
-   costs time and can drop or change a line; joining copies it exactly. Only where you
-   cannot run commands or create files, type the kit out in full.
+   kit:** write the header and Section 5 to their own files and run
+   `sh <skill dir>/scripts/assemble.sh my_figure.R header.R figure.R`. For a template that
+   holds both (a `_r_or_sql.R` or `math_` file), edit a copy and run
+   `sh <skill dir>/scripts/assemble.sh my_figure.R template_copy.R`: it splits at the
+   `##  5. The figure` banner. (A `_body.R` template is Section 5 alone.) The script copies
+   the kit exactly and checks the result is pure ASCII; retyping about 1,750 lines costs time
+   and can drop or change a line. Only where you cannot run commands, type the kit out in full.
 3. **Section 5, the figure**, written by you, following the rules below. The templates in
    `references/templates/` are complete, passing examples; start from the closest one:
    logic diagrams (recursion tree, state machine, DP table, graph algorithms, and for
@@ -360,7 +360,7 @@ Assemble it in this order, exactly:
 ## 4. Verify before you deliver (when you can run R)
 
 If you have a shell with `Rscript`, run the script in an empty temporary folder (with the
-data file) before replying. The kit prints a check table and a PDF audit; nothing is saved
+data file) before replying: `assemble.sh` does this when you add `--run [data file]`. The kit prints a check table and a PDF audit; nothing is saved
 unless both pass. If it stops, read the reason, fix the script, and run again (at most
 three failing rounds; then report what still fails). Then look at the PNG preview and fix
 anything a person would notice that the checks cannot: a label grazing a line within
@@ -368,8 +368,10 @@ anything a person would notice that the checks cannot: a label grazing a line wi
 put it on a white `geom_label` box), coincident points, a long unlabelled or empty axis stretch, a faint colour, an off-centre
 drawing, a crowded corner; re-run after each fix. Keep the script pure ASCII: some editing
 tools silently turn typed `\u` escapes into literal characters, so write R files through
-a shell heredoc or a script, and run `grep -nP '[^\x00-\x7F]' script.R` after every
-edit (it must print nothing). Deliver only a script you have seen pass. If you cannot run
+a shell heredoc or a script. With `assemble.sh`, make every fix in `header.R` or `figure.R`
+(not in the joined file, which the next run overwrites) and run it again: it must report ASCII.
+`--run` copies the data file into the temporary folder, so `DATA_FILE` there is its bare file
+name. Without the script, run `grep -nP '[^\x00-\x7F]' script.R` after every edit. Deliver only a script you have seen pass. If you cannot run
 R, say so in one line.
 
 **No Arial where you run it (e.g. a Linux sandbox).** Before drawing, the kit checks which
