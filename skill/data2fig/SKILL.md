@@ -76,6 +76,17 @@ source file. Only if they explicitly cannot provide them, read approximate value
 image into a clearly labelled block (`# APPROXIMATE values read from the image`), say so
 in your reply, and never state n or statistics the image does not show.
 
+**Choosing quickly.** When `references/figure-types.md` names a template for the figure, use it; its package list is
+background, not a reason to write custom code. Tie-breaks and trigger phrases:
+- every point for 2–5 groups of up to about 20 values: `data_box_points`; distribution shape or many points: `data_raincloud`;
+- "one column per time point / group" (wide table): the matching template plus `WIDE_COLS`;
+- "make group X grey / red": `GROUP_COLOURS <- c(X = "grey50")` (the colour checks still run; red is fine unless paired with green);
+- semicolon CSVs with decimal commas (German, French Excel) and Excel files are read as they are: just set `DATA_FILE`;
+- Kaplan–Meier with numbers at risk: `bio_survival_r_or_sql.R`; a power calculation needs the test and the assumed
+  effect (an SD or a baseline proportion for "a 20% difference"): ask for them;
+- gene lists for UpSet: one row per gene, one 0/1 column per list;
+- a before/after change in a signal's spectrum: `data_spectrum` with `EVENT_S`, not `data_paired_slopes`.
+
 ## 2. Look at the data before writing code
 
 If you can read the file, check its columns, types, n per group and missing values, and

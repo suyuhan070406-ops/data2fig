@@ -1484,12 +1484,24 @@ utf8_bytes <- function(x) {
   x
 }
 # A legend or any other text file, as UTF-8.
+alt_text <- function(legend) {                     # a short description for screen readers, from the legend
+  t <- sub("^Fig\\. \\|\\s*", "", legend)
+  sent <- strsplit(t, "(?<=\\.) (?=[A-Za-z])", perl = TRUE)[[1]]
+  m <- regmatches(t, gregexpr("(?<=\\. |^)([a-h](?:, [a-h])*), .*?(?=\\. [A-Za-z]|; |$)", t, perl = TRUE))[[1]]
+  m <- vapply(m, function(x) { if (lengths(regmatches(x, gregexpr("(", x, fixed = TRUE))) > lengths(regmatches(x, gregexpr(")", x, fixed = TRUE))))
+    x <- sub("\\s*\\([^()]*$", "", x); x }, "", USE.NAMES = FALSE)
+  out <- if (length(m)) paste0("Figure: ", sent[1], " ", paste0("Panel ", sub(", ", ": ", m, fixed = TRUE), ".", collapse = " "))
+         else paste0("Figure: ", paste(utils::head(sent, 2), collapse = " "))
+  if (nchar(out) > 600) { cut <- gregexpr("\\. ", substr(out, 1, 600))[[1]]; out <- substr(out, 1, max(cut)) }
+  out
+}
 write_text <- function(text, file) {
   if ((exists("COLOURS") && length(COLOURS)) || (exists("GROUP_COLOURS") && length(GROUP_COLOURS)))
     if (grepl("\\b(blue|orange|green|vermillion|purple|sky blue|yellow|grey|black)\\b", text, ignore.case = TRUE)) {
       text <- paste0(text, " [The colours were changed: check the colour names in this legend.]")
       message("Colours were changed: the legend names colours; check them.") }
   writeLines(utf8_bytes(text), file, useBytes = TRUE)
+  if (grepl("_legend\\.txt$", file)) writeLines(utf8_bytes(alt_text(text)), sub("_legend\\.txt$", "_alt_text.txt", file), useBytes = TRUE)
   invisible(file)
 }
 # A CSV as UTF-8 (text columns and column names), otherwise exactly as utils::write.csv().

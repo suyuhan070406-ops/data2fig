@@ -1488,12 +1488,24 @@ utf8_bytes <- function(x) {
   x
 }
 # A legend or any other text file, as UTF-8.
+alt_text <- function(legend) {                     # a short description for screen readers, from the legend
+  t <- sub("^Fig\\. \\|\\s*", "", legend)
+  sent <- strsplit(t, "(?<=\\.) (?=[A-Za-z])", perl = TRUE)[[1]]
+  m <- regmatches(t, gregexpr("(?<=\\. |^)([a-h](?:, [a-h])*), .*?(?=\\. [A-Za-z]|; |$)", t, perl = TRUE))[[1]]
+  m <- vapply(m, function(x) { if (lengths(regmatches(x, gregexpr("(", x, fixed = TRUE))) > lengths(regmatches(x, gregexpr(")", x, fixed = TRUE))))
+    x <- sub("\\s*\\([^()]*$", "", x); x }, "", USE.NAMES = FALSE)
+  out <- if (length(m)) paste0("Figure: ", sent[1], " ", paste0("Panel ", sub(", ", ": ", m, fixed = TRUE), ".", collapse = " "))
+         else paste0("Figure: ", paste(utils::head(sent, 2), collapse = " "))
+  if (nchar(out) > 600) { cut <- gregexpr("\\. ", substr(out, 1, 600))[[1]]; out <- substr(out, 1, max(cut)) }
+  out
+}
 write_text <- function(text, file) {
   if ((exists("COLOURS") && length(COLOURS)) || (exists("GROUP_COLOURS") && length(GROUP_COLOURS)))
     if (grepl("\\b(blue|orange|green|vermillion|purple|sky blue|yellow|grey|black)\\b", text, ignore.case = TRUE)) {
       text <- paste0(text, " [The colours were changed: check the colour names in this legend.]")
       message("Colours were changed: the legend names colours; check them.") }
   writeLines(utf8_bytes(text), file, useBytes = TRUE)
+  if (grepl("_legend\\.txt$", file)) writeLines(utf8_bytes(alt_text(text)), sub("_legend\\.txt$", "_alt_text.txt", file), useBytes = TRUE)
   invisible(file)
 }
 # A CSV as UTF-8 (text columns and column names), otherwise exactly as utils::write.csv().
@@ -1822,7 +1834,7 @@ equilibria <- function(mus) {
         r$x >= X_RANGE[1] - 1e-9 * sx & r$x <= X_RANGE[2] + 1e-9 * sx & r$y >= Y_RANGE[1] - 1e-9 * sy & r$y <= Y_RANGE[2] + 1e-9 * sy)
   ok[is.na(ok)] <- FALSE
   e <- data.frame(k = g$k[ok], mu = mu[ok], x = r$x[ok], y = r$y[ok])
-  e <- e[!duplicated(data.frame(e$k, round(e$x / sx, 5), round(e$y / sy, 5))), ]
+  e <- e[!duplicated(data.frame(e$k, round(e$x / sx, 4), round(e$y / sy, 4))), ]
   J <- suppressWarnings(jac(e$x, e$y, e$mu)); e$trace <- J$a + J$d; e$det <- J$a * J$d - J$b * J$c
   e$stable <- e$trace < 0 & e$det > 0
   e[order(e$k, e$x, e$y), ]
@@ -1858,7 +1870,7 @@ rk4 <- function(x, y, mu, h) {
   list(x = x + h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x), y = y + h / 6 * (k1y + 2 * k2y + 2 * k3y + k4y))
 }
 far <- function(x, y) !is.finite(x) | !is.finite(y) | abs(x - mean(X_RANGE)) > 20 * sx | abs(y - mean(Y_RANGE)) > 20 * sy
-mus_c <- sort(unique(c(seq(MU_RANGE[1], MU_RANGE[2], length.out = 41), MU_SHOW)))
+mus_c <- sort(unique(round(c(seq(MU_RANGE[1], MU_RANGE[2], length.out = 41), MU_SHOW), 10)))   # round: 0.6 and 0.6000000000000001 are one value
 eqc <- equilibria(mus_c); src <- eqc[!eqc$stable & eqc$det > 0, ]   # unstable foci and nodes (not saddles)
 settle <- function(mu, x0, y0, trace, det, n_st = 30000) {         # run every start at once; measure the last quarter
   lam <- abs(trace) / 2 + sqrt(pmax(trace^2 / 4 - det, 0)); p_lin <- 2 * pi / sqrt(pmax(det, 1e-12))

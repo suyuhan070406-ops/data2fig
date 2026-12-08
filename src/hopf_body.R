@@ -53,7 +53,7 @@ equilibria <- function(mus) {
         r$x >= X_RANGE[1] - 1e-9 * sx & r$x <= X_RANGE[2] + 1e-9 * sx & r$y >= Y_RANGE[1] - 1e-9 * sy & r$y <= Y_RANGE[2] + 1e-9 * sy)
   ok[is.na(ok)] <- FALSE
   e <- data.frame(k = g$k[ok], mu = mu[ok], x = r$x[ok], y = r$y[ok])
-  e <- e[!duplicated(data.frame(e$k, round(e$x / sx, 5), round(e$y / sy, 5))), ]
+  e <- e[!duplicated(data.frame(e$k, round(e$x / sx, 4), round(e$y / sy, 4))), ]
   J <- suppressWarnings(jac(e$x, e$y, e$mu)); e$trace <- J$a + J$d; e$det <- J$a * J$d - J$b * J$c
   e$stable <- e$trace < 0 & e$det > 0
   e[order(e$k, e$x, e$y), ]
@@ -89,7 +89,7 @@ rk4 <- function(x, y, mu, h) {
   list(x = x + h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x), y = y + h / 6 * (k1y + 2 * k2y + 2 * k3y + k4y))
 }
 far <- function(x, y) !is.finite(x) | !is.finite(y) | abs(x - mean(X_RANGE)) > 20 * sx | abs(y - mean(Y_RANGE)) > 20 * sy
-mus_c <- sort(unique(c(seq(MU_RANGE[1], MU_RANGE[2], length.out = 41), MU_SHOW)))
+mus_c <- sort(unique(round(c(seq(MU_RANGE[1], MU_RANGE[2], length.out = 41), MU_SHOW), 10)))   # round: 0.6 and 0.6000000000000001 are one value
 eqc <- equilibria(mus_c); src <- eqc[!eqc$stable & eqc$det > 0, ]   # unstable foci and nodes (not saddles)
 settle <- function(mu, x0, y0, trace, det, n_st = 30000) {         # run every start at once; measure the last quarter
   lam <- abs(trace) / 2 + sqrt(pmax(trace^2 / 4 - det, 0)); p_lin <- 2 * pi / sqrt(pmax(det, 1e-12))

@@ -246,7 +246,7 @@ cat src/hopf_header.R src/hopf_body.R > skill/data2fig/references/templates/math
 cat src/power_header.R src/power_body.R > skill/data2fig/references/templates/math_power.R
 cat src/gillespie_header.R src/gillespie_body.R > skill/data2fig/references/templates/math_gillespie.R
 cp src/dp_table_body.R skill/data2fig/references/templates/logic_dp_table_body.R
-for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
+for f in graph_algorithms topological_order graph_colouring stars_and_bars set_partitions slot_counting binary_search_tree hasse_diagram logic_circuit sorting_network max_flow timeline; do cp src/${f}_body.R skill/data2fig/references/templates/logic_${f}_body.R; done
 for f in gel_blot microscopy_plate enrichment xrd; do
   cat src/byod_${f}_header.R src/byod_${f}_body.R > skill/data2fig/references/templates/byod_${f}_r_or_sql.R
 done
