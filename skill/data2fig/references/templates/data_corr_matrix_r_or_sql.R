@@ -31,17 +31,19 @@ if (!METHOD %in% c("spearman", "pearson")) stop("METHOD must be \"spearman\" or 
 if (!ORDER %in% c("cluster", "as_is")) stop("ORDER must be \"cluster\" or \"as_is\"; nothing was saved.")
 if (is.null(ROW_NOUN)) ROW_NOUN <- if (demo) "women" else "rows"
 
+auto_num <- function(v) { x <- suppressWarnings(as.numeric(as.character(v))); ok <- mean(!is.na(x)) > 0.9   # numeric, not an id or a 0/1 code
+  x <- x[!is.na(x)]; ok && length(unique(x)) > 2 && !(all(x == round(x)) && length(unique(x)) == length(x) && all(diff(sort(x)) == 1)) }
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
 if (MODE == "sql") {
   con <- duck_raw(if (demo) input, DATA_FILE)
   qi <- function(s) as.character(DBI::dbQuoteIdentifier(con, s))
   have <- names(DBI::dbGetQuery(con, "SELECT * FROM raw_data LIMIT 0"))
   if (is.null(COLUMNS)) { ty <- DBI::dbGetQuery(con, "SELECT * FROM raw_data LIMIT 1000")
-    COLUMNS <- names(ty)[vapply(ty, function(v) is.numeric(v) || mean(!is.na(suppressWarnings(as.numeric(as.character(v))))) > 0.9, TRUE)] }
+    COLUMNS <- names(ty)[vapply(ty, auto_num, TRUE)] }
 } else {
   raw <- if (demo) input else read.csv(DATA_FILE, na.strings = c("NA", ""), check.names = FALSE)
   have <- names(raw)
-  if (is.null(COLUMNS)) COLUMNS <- names(raw)[vapply(raw, function(v) is.numeric(v) || mean(!is.na(suppressWarnings(as.numeric(as.character(v))))) > 0.9, TRUE)]
+  if (is.null(COLUMNS)) COLUMNS <- names(raw)[vapply(raw, auto_num, TRUE)]
 }
 miss <- setdiff(COLUMNS, have)
 if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set COLUMNS at the top; nothing was saved.")
@@ -77,7 +79,7 @@ cells <- do.call(rbind, lapply(seq_len(nrow(pairs)), function(m) { i <- pairs[m,
 ## ---- 5c. Draw --------------------------------------------------------------------------------------
 W <- 89; H <- 82; num <- function(v, d = 3) sub("^-", "\u2212", as.character(signif(v, d)))
 lab_o <- labs_[ord]
-cells$txt <- sub("^-", "\u2212", sub("^(-?)0\\.", "\\1.", formatC(cells$r, format = "f", digits = 2)))
+cells$txt <- sub("^(-?)0\\.", "\\1.", formatC(cells$r, format = "f", digits = 2)); cells$txt[cells$txt == "-.00"] <- ".00"; cells$txt <- sub("^-", "\u2212", cells$txt)
 cells$ink <- ifelse(abs(cells$r) > 0.6, "white", nature_pal[["ink"]])
 fig <- ggplot(cells, aes(col, row)) +
   geom_tile(aes(fill = r), colour = "white", linewidth = pt_line(0.5)) +
@@ -101,7 +103,7 @@ legend_txt <- paste0("Fig. | ", if (METHOD == "spearman") "Spearman rank" else "
   "Each cell gives the correlation of a pair (colour and value; blue negative, vermillion positive); outlined cells remain significant at 0.05 after Holm's correction for all ",
   nrow(cells), " pairs (", sum(cells$p_holm < 0.05), " of ", nrow(cells), "). ",
   if (ORDER == "cluster") "Variables are ordered by hierarchical clustering (average linkage on 1 \u2212 |r|), so related variables sit together. " else "",
-  "Strongest: ", top$var1, " and ", top$var2, ", r = ", num(top$r, 2), ". Correlation is not causation, and ",
+  "Variables: ", paste(labs_, collapse = ", "), ". Strongest: ", top$var1, " and ", top$var2, ", r = ", num(top$r, 2), ". Correlation is not causation, and ",
   if (METHOD == "spearman") "a rank correlation measures any steady increase or decrease, not only a straight line. " else "Pearson's r measures straight-line association only. ",
   if (n_in > n) paste0(n_in - n, " of ", n_in, if (n_in - n == 1) " rows was" else " rows were", " excluded for a missing value. ") else "",
   if (demo) "Data: Pima Indian women (Smith et al., 1988), MASS::Pima.te." else paste0("Data: ", basename(DATA_FILE), "."))

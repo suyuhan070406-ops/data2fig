@@ -105,10 +105,10 @@ src_df <- combos[, c(vs, "n")]; names(src_df) <- c(SET_COLS, "n")
 write_source(src_df, file.path("nature_figures", paste0(name, "_source_data.csv")))
 top <- shown[1, ]; top_sets <- SET_NAMES[vs %in% vs[unlist(top[vs]) == 1]]
 legend_txt <- paste0("Fig. | Overlap of ", k, " sets among ", n_items, " ", ITEM_NOUN, " (UpSet plot). ",
-  "Top, number of ", ITEM_NOUN, " in each exact combination of sets (", nrow(shown), if (nrow(cut)) paste0(" largest of ", nrow(combos)) else "", " combinations, largest first); ",
+  "Top, number of ", ITEM_NOUN, " in each exact combination of sets (", nrow(shown), if (nrow(cut)) paste0(" largest of ", nrow(combos)) else "", if (nrow(shown) == 1 && !nrow(cut)) " combination" else " combinations", ", largest first); ",
   "bottom right, the sets that make up each combination (filled dots joined by a line); bottom left, the size of each set (",
-  paste0(tolower(SET_NAMES[ord_set][k:1]), ", ", set_n[ord_set][k:1], collapse = "; "), "). ",
-  "The largest combination is ", paste(tolower(top_sets), collapse = " with "), if (length(top_sets) == 1) " alone" else "", ", ", top$n, " ", ITEM_NOUN, ". ",
+  paste0(SET_NAMES[ord_set][k:1], ", ", set_n[ord_set][k:1], collapse = "; "), "). ",
+  "The largest combination is ", paste(top_sets, collapse = " with "), if (length(top_sets) == 1) " alone" else "", ", ", top$n, " ", ITEM_NOUN, ". ",
   if (nrow(cut)) paste0("Not drawn: ", nrow(cut), " smaller combinations with ", sum(cut$n), " ", ITEM_NOUN, " in all. ") else "",
   if (!SHOW_EMPTY) paste0(none_n, " ", ITEM_NOUN, " were in none of the sets (not drawn). ") else "",
   if (n_in > n_items) paste0(n_in - n_items, " of ", n_in, if (n_in - n_items == 1) " rows was" else " rows were", " excluded for a missing or non-0/1 value. ") else "",

@@ -1804,6 +1804,8 @@ dens <- do.call(rbind, lapply(lev, function(g) { v <- pts$v[pts$grp == g]; d <- 
 dens$w <- 0.38 * dens$w / max(dens$w); dens$x <- match(dens$grp, lev)
 box <- do.call(rbind, lapply(lev, function(g) { v <- pts$v[pts$grp == g]; q <- stats::quantile(v, c(0.25, 0.5, 0.75), names = FALSE); iqr <- q[3] - q[1]
   data.frame(grp = g, x = match(g, lev), q1 = q[1], med = q[2], q3 = q[3], lo = min(v[v >= q[1] - 1.5 * iqr]), hi = max(v[v <= q[3] + 1.5 * iqr]), n = length(v)) }))
+if (stats::sd(pts$v) == 0) stop("Every value is the same; there is no distribution to show; nothing was saved.")
+flat <- names(grp_n)[tapply(pts$v, pts$grp, function(v) stats::sd(v) == 0)[names(grp_n)]]
 kw <- stats::kruskal.test(v ~ factor(grp), data = pts)
 set.seed(1); pts$jit <- stats::runif(n, -1, 1)
 
@@ -1817,6 +1819,7 @@ px_pt <- if (rain) pts$x - 0.22 + 0.1 * pts$jit else pts$x + 0.12 * pts$jit
 bx <- if (rain) box$x else box$x; bw <- if (rain) 0.05 else 0.06
 ax <- nice_axis(pts$v)
 rot <- max(text_width_mm(lev, NATURE$small_pt)) > 0.9 * (W - 16) / k   # tilt group names only when they do not fit
+if (max(text_width_mm(lev, NATURE$small_pt)) > 22) stop("Group names up to about 20 characters fit under the axis; the longest is ", lev[which.max(nchar(lev))], ". Shorten them (and explain in the legend); nothing was saved.")
 fig <- ggplot() +
   geom_polygon(data = poly, aes(px, py, group = grp), fill = tint(nature_pal[["blue"]], 0.65), colour = nature_pal[["blue"]], linewidth = pt_line(0.4)) +
   geom_point(data = transform(pts, px = px_pt), aes(px, v), shape = 16, size = 0.7, colour = nature_pal[["grey_dark"]], alpha = 0.8) +
@@ -1843,6 +1846,7 @@ legend_txt <- paste0("Fig. | ", VALUE_LABEL, " by ", tolower(GROUP_LABEL), " in 
   "Boxes: median (line) and interquartile range; whiskers to the most extreme value within 1.5 times the interquartile range. ",
   "Medians: ", paste0(box$grp, " ", num(box$med), collapse = ", "), ". Kruskal\u2013Wallis test across groups: H = ", num(kw$statistic), ", df = ", kw$parameter,
   ", P = ", fmt_p(kw$p.value), ". Densities from small groups are rough; the dots are the data. ",
+  if (length(flat)) paste0("All values are equal in: ", paste(flat, collapse = ", "), " (check the data). ") else "",
   if (n_in > n) paste0(n_in - n, " of ", n_in, if (n_in - n == 1) " rows was" else " rows were", " excluded for a missing value. ") else "",
   if (demo) "Data: chickwts (R datasets; Anonymous, 1948)." else paste0("Data: ", basename(DATA_FILE), "."))
 write_text(legend_txt, file.path("nature_figures", paste0(name, "_legend.txt")))

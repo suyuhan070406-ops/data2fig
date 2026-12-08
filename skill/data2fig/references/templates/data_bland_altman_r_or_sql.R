@@ -63,7 +63,9 @@ if (n < 10) stop("Fewer than 10 complete pairs; limits of agreement need more; n
 pts$mean <- (pts$a + pts$b) / 2
 if (PERCENT && any(pts$mean <= 0)) stop("PERCENT needs positive measurements; nothing was saved.")
 pts$diff <- if (PERCENT) 100 * (pts$b - pts$a) / pts$mean else pts$b - pts$a
-bias <- mean(pts$diff); s <- stats::sd(pts$diff); tq <- stats::qt(0.975, n - 1)
+bias <- mean(pts$diff); s <- stats::sd(pts$diff)
+if (!is.finite(s) || s <= 1e-9 * max(1, abs(pts$mean))) stop("The two methods differ by the same amount on every row (SD of the differences is 0): limits of agreement are undefined; nothing was saved.")
+tq <- stats::qt(0.975, n - 1)
 loa <- bias + c(-1, 1) * 1.96 * s
 ci_bias <- bias + c(-1, 1) * tq * s / sqrt(n); se_loa <- s * sqrt(3 / n)
 ci_lo <- loa[1] + c(-1, 1) * tq * se_loa; ci_hi <- loa[2] + c(-1, 1) * tq * se_loa
@@ -72,7 +74,7 @@ out_n <- sum(pts$diff < loa[1] | pts$diff > loa[2])
 
 ## ---- 5c. Draw --------------------------------------------------------------------------------------
 doc <- fig_spec()$target == "document"
-W <- if (doc) 110 else 183; H <- if (doc) 150 else 75; num <- function(v, d = 3) sub("^-", "\u2212", as.character(signif(v, d)))
+W <- if (doc) 110 else 183; H <- if (doc) 150 else 75; num <- function(v, d = 3) sub("^-", "\u2212", formatC(signif(v, d), digits = d, format = "fg", flag = "#"))
 u <- if (nzchar(UNIT)) paste0(" (", UNIT, ")") else ""
 ax <- nice_axis(c(pts$a, pts$b), n = 5)
 ax$limits[1] <- ax$limits[1] - 0.04 * diff(ax$limits)            # a gap at the corner keeps the two first labels apart
