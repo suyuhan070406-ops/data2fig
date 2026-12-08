@@ -15,7 +15,7 @@ El paso de datos se escribe en R o, en el modo SQL, en DuckDB SQL; ambos dan la 
 
 ## Inicio rápido
 
-**Con Claude.** Añade la skill una sola vez: copia la carpeta [`skill/data2fig`](skill/data2fig) en `~/.claude/skills/` (Claude Code) o súbela como skill personalizada, un `.zip` de la carpeta (app de Claude).
+**Con Claude.** Añade la skill una sola vez: copia la carpeta [`skill/data2fig`](skill/data2fig) en `~/.claude/skills/` (Claude Code) o súbela como skill personalizada, un `.zip` de la carpeta (app de Claude). El zip ya preparado es `data2fig-skill.zip`, en la [última versión](https://github.com/suyuhan070406-ops/data2fig/releases/latest).
 
 1. **Envía una petición**, por ejemplo:
    ```

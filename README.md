@@ -13,7 +13,7 @@ The data step is written in R or, in SQL mode, in DuckDB SQL; both give the same
 
 ## Quick start
 
-**With Claude.** Add the skill once: copy the folder [`skill/data2fig`](skill/data2fig) into `~/.claude/skills/` (Claude Code), or upload it as a custom skill, a `.zip` of the folder (Claude app).
+**With Claude.** Add the skill once: copy the folder [`skill/data2fig`](skill/data2fig) into `~/.claude/skills/` (Claude Code), or upload it as a custom skill, a `.zip` of the folder (Claude app). The ready-made zip is `data2fig-skill.zip` on the [latest release](https://github.com/suyuhan070406-ops/data2fig/releases/latest).
 
 1. **Send a request** such as:
    ```

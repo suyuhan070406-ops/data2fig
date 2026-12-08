@@ -1,0 +1,49 @@
+# Changelog
+
+## v2.0 (2026-12-08)
+
+**Figure types: 77 in 74 example scripts** (v1.0: 53 in 50; 24 new scripts).
+
+- New data templates (R or SQL mode): Bland–Altman agreement; waterfall and swimmer plots; UpSet plot; raincloud or
+  violin plot; correlation matrix; calibration of a clinical prediction model; Bayesian regression by MCMC; power
+  spectrum and spectrogram; pharmacokinetics (concentration–time, AUC); network modules and hubs; persistent homology (barcode and diagram); Mapper graph;
+  spatial point pattern (Voronoi, Ripley's L); several curves with bands in one panel.
+- New templates with no data: power curve; epidemic model (SIR/SEIR); Hopf bifurcation and limit cycle; gene-expression
+  noise (Gillespie); graph isomorphism; simplicial complex and Euler characteristic; bifurcation diagram; phase
+  portrait; slope field; graph properties.
+
+**Your data**
+
+- Excel workbooks are read directly (`SHEET`, `SKIP`); European CSVs (semicolons, decimal commas, Windows text), CSVs
+  with a byte-order mark and tab-separated files are recognised.
+- `WIDE_COLS` stacks a table with one column per group or time point; `COLOURS` replaces the palette and
+  `GROUP_COLOURS` gives a named group its own colour; the colour checks still apply.
+
+**Tools**
+
+- `tools/adapt_existing_ggplot.R` makes your own ggplot2 figure Nature-standard; the skill translates matplotlib or
+  seaborn code first.
+- `tools/combine_panels.R` combines figures from several scripts into one multi-panel figure (every script saves its
+  figure as `.rds`).
+- `tools/excel_to_csv.R` converts and checks a workbook.
+
+**Output**
+
+- Every figure also gets `<name>_alt_text.txt`, a short description for screen readers and submission systems.
+
+**Skill**
+
+- The figure list names the template for every figure type it has; the skill ships every diagram template, has
+  tie-breaks between similar templates, and ends each reply with the exact lines to change.
+
+**Quality**
+
+- Each new template was checked by an independent review and a fresh-user trial; the findings were fixed.
+- The test suite (now over 430 checks) runs on macOS, and GitHub Actions runs it on macOS, Windows and Linux after
+  every push.
+- READMEs in six languages, restructured and about a third shorter.
+
+## v1.0 (2026-12-05)
+
+First public version: one self-contained R script per figure, R or SQL mode, the kit's checks and PDF audit,
+document mode, the figure menu and gallery.
