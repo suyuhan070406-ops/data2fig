@@ -50,11 +50,11 @@ VALUE_NAME <- sub("\\s*\\([^()]*\\)\\s*$", "", VALUE_LABEL)    # the label witho
 value_name <- paste0(tolower(substring(VALUE_NAME, 1, 1)), substring(VALUE_NAME, 2))
 check_cols <- function(have) {
   miss <- setdiff(c(SUBJECT_COL, CONDITION_COL, VALUE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set SUBJECT_COL, CONDITION_COL and VALUE_COL at the top.")
 }
 need_numeric <- function(ok) if (!ok)
-  stop("Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
+  stop("D2F-E2002: ", "Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
 
 ## ---- 5a. Read, clean and average per subject (the only part that differs by MODE)
 if (MODE == "sql") {
@@ -98,7 +98,7 @@ rownames(pts) <- NULL; rownames(wm) <- NULL; wm$n <- as.integer(wm$n)
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (missing %s %d, %s %d, %s %d; a row can miss several)",
                 toupper(MODE), n_in, nrow(pts), n_in - nrow(pts), SUBJECT_COL, miss$worker,
                 CONDITION_COL, miss$machine, VALUE_COL, miss$score))
-if (nrow(pts) == 0) stop("No row has all three of ", SUBJECT_COL, ", ", CONDITION_COL, " and ", VALUE_COL, ".")
+if (nrow(pts) == 0) stop("D2F-E1001: ", "No row has all three of ", SUBJECT_COL, ", ", CONDITION_COL, " and ", VALUE_COL, ".")
 
 ## ---- 5b. Test on subject means (identical in both modes) -------------------
 workers <- sort(unique(pts$worker), method = "radix")
@@ -106,13 +106,13 @@ machines <- sort(unique(pts$machine), method = "radix")
 if (!is.null(CONDITION_ORDER)) {
   co <- as.character(CONDITION_ORDER)
   if (!setequal(co, machines) || anyDuplicated(co))
-    stop("CONDITION_ORDER must name each condition once. Column '", CONDITION_COL, "' holds: ",
+    stop("D2F-E1001: ", "CONDITION_ORDER must name each condition once. Column '", CONDITION_COL, "' holds: ",
          paste(machines, collapse = ", "))
   machines <- co
 }
-if (length(machines) < 2) stop("Column '", CONDITION_COL, "' holds only one condition (", machines,
+if (length(machines) < 2) stop("D2F-E3001: ", "Column '", CONDITION_COL, "' holds only one condition (", machines,
                                 "); the figure compares two or more.")
-if (length(workers) > 6) stop("Column '", SUBJECT_COL, "' holds ", length(workers), " subjects; the six ",
+if (length(workers) > 6) stop("D2F-E4003: ", "Column '", SUBJECT_COL, "' holds ", length(workers), " subjects; the six ",
                               "Okabe-Ito colours can tell at most 6 apart. Plot a subset of subjects.")
 W <- matrix(NA_real_, length(workers), length(machines), dimnames = list(workers, machines))
 W[cbind(match(wm$worker, workers), match(wm$machine, machines))] <- wm$mean
@@ -120,7 +120,7 @@ full <- rownames(W)[stats::complete.cases(W)]
 if (length(full) < length(workers))
   message(cap1(SUBJECTS_NOUN), " without a value under every condition (left out of the test): ",
           paste(setdiff(workers, full), collapse = ", "))
-if (length(full) < 2) stop("Fewer than two ", SUBJECTS_NOUN, " have a value under every condition; the test needs at least two.")
+if (length(full) < 2) stop("D2F-E3001: ", "Fewer than two ", SUBJECTS_NOUN, " have a value under every condition; the test needs at least two.")
 Wc <- W[full, , drop = FALSE]
 blk <- data.frame(worker = factor(rep(full, ncol(Wc)), levels = full),
                   machine = factor(rep(machines, each = nrow(Wc)), levels = machines), mean = c(Wc))

@@ -59,29 +59,29 @@ if (is.null(EVENTS_LABEL))  EVENTS_LABEL  <- if (demo) "Deaths" else "Events"
 if (is.null(ROW_NOUN))      ROW_NOUN      <- "patients"
 
 # Check the settings at the top before reading anything.
-if (!length(SUBGROUPS)) stop("SUBGROUPS is empty: list at least one subgroup column at the top of the script.")
+if (!length(SUBGROUPS)) stop("D2F-E1001: ", "SUBGROUPS is empty: list at least one subgroup column at the top of the script.")
 for (i in seq_along(SUBGROUPS)) {
   s <- SUBGROUPS[[i]]
   if (is.null(s$col) || is.null(s$title) || is.null(s$codes) == is.null(s$cut))
-    stop("SUBGROUPS entry ", i, " needs col, title and either codes or cut (see the top of the script).")
+    stop("D2F-E1001: ", "SUBGROUPS entry ", i, " needs col, title and either codes or cut (see the top of the script).")
   if (!is.null(s$codes) && (is.null(names(s$codes)) || any(names(s$codes) == "")))
-    stop("SUBGROUPS entry ", i, " (", s$col, "): codes must be named, e.g. codes = c(\"0\" = \"No\", \"1\" = \"Yes\").")
+    stop("D2F-E1001: ", "SUBGROUPS entry ", i, " (", s$col, "): codes must be named, e.g. codes = c(\"0\" = \"No\", \"1\" = \"Yes\").")
   if (!is.null(s$cut) && is.null(s$labels)) SUBGROUPS[[i]]$labels <- c(paste("Under", s$cut), paste(s$cut, "or over"))
   if (!is.null(s$cut) && length(SUBGROUPS[[i]]$labels) != 2)
-    stop("SUBGROUPS entry ", i, " (", s$col, "): a cut needs two labels (below the cut, at or above it).")
+    stop("D2F-E1001: ", "SUBGROUPS entry ", i, " (", s$col, "): a cut needs two labels (below the cut, at or above it).")
 }
 sg_cols <- vapply(SUBGROUPS, function(s) s$col, "")
 G <- paste0("g", seq_along(SUBGROUPS))                    # internal names of the subgroup columns
 need <- unique(c(TIME_COL, EVENT_COL, ARM_COL, KEEP_COL, sg_cols))
 check_cols <- function(have) {
   miss <- setdiff(need, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set the column names at the top of the script.")
 }
 check_types <- function(is_num) {
-  if (!is_num[[TIME_COL]]) stop("Column '", TIME_COL, "' (TIME_COL) must hold numbers.")
+  if (!is_num[[TIME_COL]]) stop("D2F-E2002: ", "Column '", TIME_COL, "' (TIME_COL) must hold numbers.")
   for (s in SUBGROUPS) if (!is.null(s$cut) && !is_num[[s$col]])
-    stop("Subgroup column '", s$col, "' is split at cut = ", s$cut, ", so it must hold numbers; give codes instead.")
+    stop("D2F-E2002: ", "Subgroup column '", s$col, "' is split at cut = ", s$cut, ", so it must hold numbers; give codes instead.")
 }
 num_like <- function(v) !is.na(suppressWarnings(as.numeric(as.character(v))))
 sql_num <- function(v) sprintf("CAST('%.17g' AS DOUBLE)", v)   # the exact same double in SQL
@@ -171,16 +171,16 @@ message(sprintf(paste0("[%s mode] rows read: %d%s; arm (%s) missing in %d, anoth
                 if (nzchar(other_txt)) paste0(" (", other_txt, ")") else "", cnt$n_arms, TIME_COL, cnt$na_time,
                 EVENT_COL, cnt$na_event, n_read - nrow(d), nrow(d)))
 message("Subgroup fields, missing in the two arms (left out of that subgroup only): ", miss_txt)
-if (cnt$n_arms == 0) stop("No rows have ", ARM_COL, " = ", ARM_TREAT, " or ", ARM_CONTROL,
+if (cnt$n_arms == 0) stop("D2F-E2004: ", "No rows have ", ARM_COL, " = ", ARM_TREAT, " or ", ARM_CONTROL,
                           "; set ARM_COL, ARM_TREAT and ARM_CONTROL at the top. Other values found: ", other_txt)
 if (sum(d$treat == 1) == 0 || sum(d$treat == 0) == 0)
-  stop("One arm has no usable rows (", ARM_COL, " = ", ARM_TREAT, ": ", sum(d$treat == 1), "; ", ARM_COL, " = ",
+  stop("D2F-E1001: ", "One arm has no usable rows (", ARM_COL, " = ", ARM_TREAT, ": ", sum(d$treat == 1), "; ", ARM_COL, " = ",
        ARM_CONTROL, ": ", sum(d$treat == 0), "); set ARM_TREAT and ARM_CONTROL at the top.")
-if (sum(d$event) == 0) stop("No events: no value of '", EVENT_COL, "' equals EVENT_VALUE = ", EVENT_VALUE, ".")
-if (any(d$time < 0)) stop("Column '", TIME_COL, "' has negative times; follow-up time must be 0 or more.")
+if (sum(d$event) == 0) stop("D2F-E3001: ", "No events: no value of '", EVENT_COL, "' equals EVENT_VALUE = ", EVENT_VALUE, ".")
+if (any(d$time < 0)) stop("D2F-E3001: ", "Column '", TIME_COL, "' has negative times; follow-up time must be 0 or more.")
 for (i in seq_along(SUBGROUPS))
   if (length(unique(stats::na.omit(d[[G[i]]]))) < 2)
-    stop("Subgroup '", SUBGROUPS[[i]]$title, "' (column ", sg_cols[i], ") has data in fewer than two of its groups; ",
+    stop("D2F-E3001: ", "Subgroup '", SUBGROUPS[[i]]$title, "' (column ", sg_cols[i], ") has data in fewer than two of its groups; ",
          "check its codes or cut in SUBGROUPS (", cnt[[paste0("unc_", G[i])]], " rows have values not in its codes; ",
          "values found in the column: ", paste(utils::head(found[[i]], 12), collapse = ", "),
          if (length(found[[i]]) > 12) ", ..." else "", ").")
@@ -229,7 +229,7 @@ rows$pos <- cumsum(c(0, ifelse(rows$kind[-1] == "heading", 1.4, 1)))   # a littl
 rows$y <- max(rows$pos) - rows$pos + 1
 y_head <- max(rows$y) + 1.2; yl <- c(0.4, y_head + 0.6)
 H <- ceiling(11 + 3.2 * diff(yl))                         # about 3.2 mm per row
-if (H > 170) stop("Too many rows for one figure (", nrow(rows), "); use fewer subgroups.")
+if (H > 170) stop("D2F-E4003: ", "Too many rows for one figure (", nrow(rows), "); use fewer subgroups.")
 rows$n_txt <- ifelse(rows$kind == "heading", "", as.character(rows$n))
 rows$e_txt <- ifelse(rows$kind == "heading", "", as.character(rows$events))
 rows$hr_txt <- ifelse(rows$kind == "heading", "", ifelse(is.na(rows$hr), "not estimable",
@@ -313,9 +313,9 @@ for (W in c(89, 183)) {
   W_for <- W - fixed_mm(p_tab + forest(ax0, 0.5) + plot_layout(widths = c(1, 1)), W, H) - W_tab
   if (W_for >= 25) break
 }
-if (W_for < 25) stop("The table leaves too little room for the forest; shorten the labels in SUBGROUPS.")
+if (W_for < 25) stop("D2F-E1001: ", "The table leaves too little room for the forest; shorten the labels in SUBGROUPS.")
 ax <- log_axis(rng[1], rng[2], W_for)
-if (any(est$lwr < ax$limits[1] | est$upr > ax$limits[2])) stop("An interval lies outside the axis.")
+if (any(est$lwr < ax$limits[1] | est$upr > ax$limits[2])) stop("D2F-E2005: ", "An interval lies outside the axis.")
 hj <- if (text_width_mm(x_title, NATURE$text_pt) > W_for) 1 else 0.5   # a long title is right-aligned
 p_forest <- forest(ax, hj)
 fig <- p_tab + p_forest + plot_layout(widths = c(W_tab, W_for))

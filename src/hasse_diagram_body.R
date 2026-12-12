@@ -10,7 +10,7 @@
 ## =========================================================================
 N <- 60
 if (length(N) != 1 || N != round(N) || N < 2)
-  stop("N must be one integer >= 2 (the divisors of 1 are a single point)")
+  stop("D2F-E1001: ", "N must be one integer >= 2 (the divisors of 1 are a single point)")
 
 ## ---- divisors, prime exponents, ranks ---------------------------------------------
 divs <- which(N %% seq_len(N) == 0)
@@ -108,7 +108,7 @@ if (kmax > 1 && DX < 2 * R + 1.5) {                    # crowded row: smaller ci
 }
 label_pt <- min(NATURE$text_pt, NATURE$text_pt * (2 * R - 1.6) / num_w)   # 0.8 mm clear each side
 if (label_pt < NATURE$min_pt)
-  stop("N = ", N, " has ", kmax, " divisors in one rank: too many for a ", W, " mm column")
+  stop("D2F-E4003: ", "N = ", N, " has ", kmax, " divisors in one rank: too many for a ", W, " mm column")
 M <- (W - (lab_w + GAP + 2 * R + (kmax - 1) * DX)) / 2  # equal left and right margin
 x0 <- M + lab_w + GAP + R + (kmax - 1) * DX / 2        # centre line of the node rows
 DY <- min(12.1, (NATURE$max_height_mm - 2 * (R + 1.6)) / max(1, length(levels_) - 1))

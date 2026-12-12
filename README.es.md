@@ -116,6 +116,20 @@ Para conservar una copia en CSV de un libro de Excel, o para revisarlo antes, ab
 
 Los paneles se vuelven a rotular a, b, c … (una figura que ya tenía paneles a–c conserva una letra por panel), la figura combinada se comprueba como cualquier otra y se arma una leyenda provisional a partir de las leyendas de los propios paneles. Un panel que recibe muy poco espacio se rechaza en lugar de apretarlo. Los diagramas que dibujan sus letras dentro del dibujo (modelo epidémico, Gillespie, isomorfismo de grafos) conservan esas letras: ponlos primero o edita las letras.
 
+### Línea de comandos, Docker y códigos de error
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R) se ejecuta desde una terminal en macOS, Linux y Windows (`Rscript skill/data2fig/scripts/data2fig.R <orden>`):
+
+| Orden | Qué hace |
+|---|---|
+| `doctor` | Comprueba este ordenador: versión de R, paquetes, Arial y un dispositivo PDF que incrusta fuentes |
+| `verify SCRIPT.R` | Rechaza un script cuyo kit se modificó o que redefine una función o regla del kit |
+| `audit FIGURA.pdf` | Comprueba un PDF terminado con el kit de confianza, fuera del script que lo creó (tamaño, fuentes, tamaños de texto, solapamientos, signos menos), y que ningún archivo cambió desde su registro de procedencia |
+| `render SCRIPT.R [DATOS]` | Verifica, ejecuta el script en una carpeta temporal vacía, audita sus PDF y solo entonces copia los archivos a `nature_figures/`; el informe deja la estadística como un punto aparte que debe revisar una persona |
+| `reproduce SCRIPT.R PROCEDENCIA.json [DATOS]` | Vuelve a ejecutar el script y compara byte a byte el SVG y los datos fuente con los guardados |
+
+[`Dockerfile`](Dockerfile) instala las mismas herramientas en un entorno aislado: sin red, datos de solo lectura, una única carpeta con escritura, sin root y con límites de CPU, memoria y tiempo ([docs/docker.md](docs/docker.md)). Cada mensaje de parada empieza con un código como `D2F-E2001` (falta una columna); [la tabla de códigos](skill/data2fig/references/error-codes.md) explica qué significa cada uno y qué hacer.
+
 ## Cómo se comprueba cada script a sí mismo
 
 Cada script lleva el mismo kit, [`src/kit.R`](src/kit.R), y se comprueba en tres etapas:
@@ -176,7 +190,7 @@ proceso de R. Cuando usas la skill en Claude, todo lo que le das (datos, nombres
 Anthropic según las condiciones de tu cuenta de Claude; este proyecto no conoce los detalles de conservación más allá
 de las políticas publicadas por Anthropic.
 
-**Los scripts son código.** Un script de figura es código R normal que se ejecuta con los permisos de tu usuario: léelo antes de ejecutarlo, como cualquier código escrito por una IA. Para confirmar que el kit del script (las reglas y las comprobaciones) no ha cambiado y que ninguna línea redefine una regla, ejecuta `sh skill/data2fig/scripts/assemble.sh --verify tu_script.R`. El registro de procedencia guarda el nombre del archivo de datos, no su carpeta.
+**Los scripts son código.** Un script de figura es código R normal que se ejecuta con los permisos de tu usuario: léelo antes de ejecutarlo, como cualquier código escrito por una IA. Para confirmar que el kit del script (las reglas y las comprobaciones) no ha cambiado y que ninguna línea redefine una regla, ejecuta `Rscript skill/data2fig/scripts/data2fig.R verify tu_script.R`. El registro de procedencia guarda el nombre del archivo de datos, no su carpeta. Para ejecutar un script aislado de tu ordenador, usa la imagen de Docker ([docs/docker.md](docs/docker.md)).
 
 ## Mapa del repositorio
 
@@ -189,6 +203,7 @@ de las políticas publicadas por Anthropic.
 | [`gallery/`](gallery) | Figuras renderizadas: vista previa PNG y PDF |
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Casos de prueba, el ejecutor y los últimos resultados |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Configuración de paquetes, una sola vez; notas para modificar el código con Claude Code |
+| [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | El entorno aislado (sin red, datos de solo lectura) |
 
 ## Créditos
 

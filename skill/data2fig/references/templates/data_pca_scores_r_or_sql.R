@@ -28,16 +28,16 @@ stopifnot(MODE %in% c("sql", "r"))
 demo <- is.null(DATA_FILE)
 if (demo) {
   if (!exists("penguins", where = asNamespace("datasets")))
-    stop("datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
+    stop("D2F-E6002: ", "datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
   input <- as.data.frame(datasets::penguins)[, c("species", "bill_len", "bill_dep", "flipper_len", "body_mass")]
   input$species <- as.character(input$species)
   message("Using the built-in demo data: datasets::penguins")
 } else message("Reading data from ", normalizePath(DATA_FILE))
 fields <- c(GROUP, TRAITS)
-if (length(TRAITS) < 2 || anyDuplicated(fields)) stop("Set GROUP and at least two different TRAITS columns in the header.")
+if (length(TRAITS) < 2 || anyDuplicated(fields)) stop("D2F-E3001: ", "Set GROUP and at least two different TRAITS columns in the header.")
 need_cols <- function(have) {
   miss <- setdiff(fields, have)
-  if (length(miss)) stop(sprintf("Column(s) %s not found in the data (it has: %s). Set GROUP and TRAITS in the header.",
+  if (length(miss)) stop("D2F-E2001: ", sprintf("Column(s) %s not found in the data (it has: %s). Set GROUP and TRAITS in the header.",
                                  paste(miss, collapse = ", "), paste(have, collapse = ", ")))
 }
 ts <- paste0("t", seq_along(TRAITS))            # internal trait names (any column name works)
@@ -82,25 +82,25 @@ for (t in ts) d[[t]] <- round(d[[t]], 10)
 d <- d[do.call(order, unname(as.list(d))), ]; rownames(d) <- NULL
 names(na_n) <- fields; names(bad_num) <- TRAITS
 if (any(bad_num > 0))
-  stop(sprintf("Trait column(s) with values that are not numbers: %s. TRAITS must be numeric columns.",
+  stop("D2F-E2002: ", sprintf("Trait column(s) with values that are not numbers: %s. TRAITS must be numeric columns.",
                paste(sprintf("%s (%d rows)", TRAITS[bad_num > 0], as.integer(bad_num[bad_num > 0])), collapse = ", ")))
 message(sprintf("[%s mode] rows read: %d; missing values: %s; rows excluded: %d (a row can miss several fields); used: %d",
                 toupper(MODE), as.integer(n_in), paste(sprintf("%s %d", fields, as.integer(na_n)), collapse = ", "),
                 as.integer(n_in - nrow(d)), nrow(d)))
-if (nrow(d) < 3) stop("Fewer than 3 complete rows: a PCA needs more data.")
+if (nrow(d) < 3) stop("D2F-E3001: ", "Fewer than 3 complete rows: a PCA needs more data.")
 flat <- vapply(ts, function(t) !all(is.finite(d[[t]])), logical(1))
-if (any(flat)) stop(sprintf("Trait(s) with the same value in every used row (cannot be standardised): %s. Remove them from TRAITS.",
+if (any(flat)) stop("D2F-E1001: ", sprintf("Trait(s) with the same value in every used row (cannot be standardised): %s. Remove them from TRAITS.",
                             paste(TRAITS[flat], collapse = ", ")))
 sp <- sort(unique(d$grp))
 if (length(sp) > length(nature_series))
-  stop(sprintf("Column %s has %d groups; the colour key can show at most %d. Merge groups or choose another GROUP column.",
+  stop("D2F-E2001: ", sprintf("Column %s has %d groups; the colour key can show at most %d. Merge groups or choose another GROUP column.",
                GROUP, length(sp), length(nature_series)))
 
 ## Wording: the header settings, or the demo's terms, or neutral terms from your columns
 if (is.null(TRAIT_NAMES)) TRAIT_NAMES <- if (demo) c("bill length", "bill depth", "flipper length", "body mass") else TRAITS
 if (is.null(GROUP_NOUN)) GROUP_NOUN <- if (demo) "species" else GROUP
 if (is.null(CASES)) CASES <- if (demo) "birds" else "cases"
-if (length(TRAIT_NAMES) != length(TRAITS)) stop("TRAIT_NAMES needs one name per TRAITS column.")
+if (length(TRAIT_NAMES) != length(TRAITS)) stop("D2F-E1001: ", "TRAIT_NAMES needs one name per TRAITS column.")
 show <- setNames(sp, sp)                                     # names in the key
 if (demo) show[sp == "Adelie"] <- "Ad\u00e9lie"
 

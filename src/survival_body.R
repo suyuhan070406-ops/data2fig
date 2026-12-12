@@ -27,10 +27,10 @@ if (is.null(SUBJECT_NOUN)) SUBJECT_NOUN <- if (demo) "patients" else "individual
 if (is.null(EVENT_NOUN))   EVENT_NOUN   <- if (demo) "deaths" else "events"
 DAYS <- c(days = 1, weeks = 7, months = 365.25 / 12, years = 365.25)
 for (u in c(TIME_UNIT_IN, TIME_UNIT_OUT)) if (!u %in% names(DAYS))
-  stop('TIME_UNIT_IN and TIME_UNIT_OUT must be "days", "weeks", "months" or "years"; got "', u, '".')
+  stop("D2F-E1001: ", 'TIME_UNIT_IN and TIME_UNIT_OUT must be "days", "weeks", "months" or "years"; got "', u, '".')
 check_cols <- function(have) {
   miss <- setdiff(c(TIME_COL, STATUS_COL, GROUP_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "),
                          ". The data have: ", paste(have, collapse = ", "),
                          ". Set TIME_COL, STATUS_COL and GROUP_COL at the top of the script.")
 }
@@ -65,13 +65,13 @@ message(sprintf(paste("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s i
                       "%d rows excluded (some may miss more than one); %d used"),
                 toupper(MODE), na$n_in, TIME_COL, na$t, STATUS_COL, na$st, GROUP_COL, na$grp,
                 na$n_in - nrow(obs), nrow(obs)))
-if (!nrow(obs)) stop("No complete rows: every row misses a time, status or group.")
-if (!is.numeric(obs$t)) stop("Column '", TIME_COL, "' (TIME_COL) must hold numbers (follow-up time in ",
+if (!nrow(obs)) stop("D2F-E2004: ", "No complete rows: every row misses a time, status or group.")
+if (!is.numeric(obs$t)) stop("D2F-E2002: ", "Column '", TIME_COL, "' (TIME_COL) must hold numbers (follow-up time in ",
                              TIME_UNIT_IN, "); it holds text.")
-if (any(obs$t < 0)) stop("Column '", TIME_COL, "' has negative times; follow-up time must be 0 or more.")
+if (any(obs$t < 0)) stop("D2F-E3001: ", "Column '", TIME_COL, "' has negative times; follow-up time must be 0 or more.")
 st <- as.character(obs$st); codes <- as.character(c(EVENT_VALUE, CENSOR_VALUE))
 bad <- setdiff(unique(st), codes)
-if (length(bad)) stop(sprintf(paste("Column '%s' (STATUS_COL) holds %s, but EVENT_VALUE = %s and",
+if (length(bad)) stop("D2F-E2001: ", sprintf(paste("Column '%s' (STATUS_COL) holds %s, but EVENT_VALUE = %s and",
                                     "CENSOR_VALUE = %s. Set them at the top of the script to the values",
                                     "your data use for an event and for censored."),
                               STATUS_COL, paste(head(sort(bad), 5), collapse = ", "), codes[1], codes[2]))
@@ -79,14 +79,14 @@ grp <- as.character(obs$grp)
 present <- unique(grp)
 present <- if (!anyNA(suppressWarnings(as.numeric(present)))) present[order(as.numeric(present))] else sort(present, method = "radix")   # byte order, as DuckDB sorts, in any locale
 if (is.null(GROUP_NAMES)) GROUP_NAMES <- setNames(present, present)
-if (is.null(names(GROUP_NAMES))) stop('GROUP_NAMES needs names: c(value = "name in the key", ...).')
+if (is.null(names(GROUP_NAMES))) stop("D2F-E1001: ", 'GROUP_NAMES needs names: c(value = "name in the key", ...).')
 if (length(setdiff(present, names(GROUP_NAMES))))
-  stop("GROUP_NAMES has no name for these values of ", GROUP_COL, ": ",
+  stop("D2F-E1001: ", "GROUP_NAMES has no name for these values of ", GROUP_COL, ": ",
        paste(setdiff(present, names(GROUP_NAMES)), collapse = ", "))
 groups <- names(GROUP_NAMES)[names(GROUP_NAMES) %in% present]; K <- length(groups)
 key_lab <- unname(GROUP_NAMES[groups])
-if (anyDuplicated(key_lab)) stop("GROUP_NAMES gives two groups the same name.")
-if (K > 4) stop(K, " groups in '", GROUP_COL, "' are too many curves for one panel (at most 4).")
+if (anyDuplicated(key_lab)) stop("D2F-E1001: ", "GROUP_NAMES gives two groups the same name.")
+if (K > 4) stop("D2F-E4003: ", K, " groups in '", GROUP_COL, "' are too many curves for one panel (at most 4).")
 surv_df <- data.frame(time = obs$t * DAYS[[TIME_UNIT_IN]] / DAYS[[TIME_UNIT_OUT]],
                       event = as.integer(st == codes[1]),
                       group = factor(unname(GROUP_NAMES[grp]), levels = key_lab))

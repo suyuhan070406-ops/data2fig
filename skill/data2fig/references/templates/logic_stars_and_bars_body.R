@@ -19,13 +19,13 @@ WIDTH_MM <- 89          # Nature: 89 (single column) or 183 (double column) for 
 # with 8-11 pt text and every length x 1.5; without it the figure is drawn for Nature.
 
 whole <- function(v, lo) is.numeric(v) && length(v) == 1 && !is.na(v) && v == round(v) && v >= lo
-if (!whole(N, 0)) stop("N must be one whole number >= 0 (the number of identical items).")
-if (!whole(K, 1)) stop("K must be one whole number >= 1 (the number of bins).")
+if (!whole(N, 0)) stop("D2F-E1001: ", "N must be one whole number >= 0 (the number of identical items).")
+if (!whole(K, 1)) stop("D2F-E1001: ", "K must be one whole number >= 1 (the number of bins).")
 N <- as.integer(N); K <- as.integer(K)
 if (is.null(COUNTS)) COUNTS <- N %/% K + as.integer(seq_len(K) > K - N %% K)
 if (!is.numeric(COUNTS) || length(COUNTS) != K || anyNA(COUNTS) || any(COUNTS < 0) ||
     any(COUNTS != round(COUNTS)) || sum(COUNTS) != N)
-  stop(sprintf("COUNTS must be %d whole numbers >= 0 that sum to N = %d, e.g. COUNTS <- c(%s), or NULL.",
+  stop("D2F-E1001: ", sprintf("COUNTS must be %d whole numbers >= 0 that sum to N = %d, e.g. COUNTS <- c(%s), or NULL.",
                K, N, paste(N %/% K + as.integer(seq_len(K) > K - N %% K), collapse = ", ")))
 COUNTS <- as.integer(COUNTS)
 # widths: Nature 89 or 183 mm; document mode any design width that prints within the text
@@ -34,13 +34,13 @@ spec_now <- fig_spec(); doc_mode <- spec_now$target == "document"
 W_MAX <- if (doc_mode) floor(spec_now$max_width_mm / spec_now$zoom) else max(NATURE$width_mm)
 if (doc_mode) {
   if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || is.na(WIDTH_MM) || WIDTH_MM <= 0)
-    stop(sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
+    stop("D2F-E1001: ", sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
   if (WIDTH_MM > W_MAX)
-    stop(sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
+    stop("D2F-E4003: ", sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
                         "width (DOC_WIDTH_MM): use WIDTH_MM <- %g (any width up to %g mm works)."),
                  WIDTH_MM, WIDTH_MM * spec_now$zoom, spec_now$zoom, spec_now$max_width_mm, W_MAX, W_MAX))
 } else if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || !WIDTH_MM %in% NATURE$width_mm)
-  stop("WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
+  stop("D2F-E1001: ", "WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
        floor(DOC$width_mm / DOC$scale), ").")
 
 ## ---- the arrangement, its 0/1 string, and back -----------------------------------
@@ -59,7 +59,7 @@ n_arr <- choose(N + K - 1, K - 1)                      # choose the k - 1 bar po
 # dynamic programming: f[m + 1] = ways to put m items into the bins so far (one bin: 1 way)
 f <- rep(1, N + 1)
 for (b in seq_len(K - 1)) f <- cumsum(f)
-if (f[N + 1] != n_arr) stop("The count by dynamic programming differs from the binomial coefficient.")
+if (f[N + 1] != n_arr) stop("D2F-E9002: ", "The count by dynamic programming differs from the binomial coefficient.")
 fmt <- function(v) format(v, big.mark = ",", scientific = FALSE, trim = TRUE)
 cat(sprintf("Stars and bars: n = %d, k = %d, %d positions, %s arrangement%s.\n", N, K, L, fmt(n_arr),
             if (n_arr == 1) "" else "s"))
@@ -86,13 +86,13 @@ U_at <- function(w) min(7, (w - 2 * EDGE - lab_w - GAP) / (L + 1))
 U <- U_at(W)                                           # one position (mm)
 need_u <- max(3.3, text_width_mm(as.character(max(L, 1)), PT_S) + 1)
 if (U < need_u)
-  stop(sprintf("n + k - 1 = %d positions do not fit in a %g mm wide figure: %s.", L, W,
+  stop("D2F-E1001: ", sprintf("n + k - 1 = %d positions do not fit in a %g mm wide figure: %s.", L, W,
                if (W < W_MAX && U_at(W_MAX) >= need_u) sprintf("use WIDTH_MM <- %g or smaller N and K", W_MAX) else
                  "use smaller N and K"))
 box_w <- (L + 1) * U                                   # walls one position beyond the ends
 CW <- max(box_w, eq_total)                             # content column
 if (lab_w + GAP + CW > W - 2 * EDGE)
-  stop("The count does not fit beside the row labels: ",
+  stop("D2F-E4003: ", "The count does not fit beside the row labels: ",
        if (W < W_MAX && lab_w + GAP + eq_total <= W_MAX - 2 * EDGE) sprintf("use WIDTH_MM <- %g.", W_MAX) else
          "use smaller N and K.")
 M <- (W - lab_w - GAP - CW) / 2                        # equal side margins
@@ -110,7 +110,7 @@ fits <- function(w) all(diff(bins$x) >= (head(w, -1) + w[-1]) / 2 + 1) &&
 one_line <- fits(w1)
 if (!one_line) {
   w2 <- pmax(rich_w(paste0("x", bins$bin), PT), text_width_mm(as.character(bins$items), PT))
-  if (!fits(w2)) stop("The bin labels do not fit: ",
+  if (!fits(w2)) stop("D2F-E1001: ", "The bin labels do not fit: ",
                       if (W < W_MAX) sprintf("use WIDTH_MM <- %g or fewer bins.", W_MAX) else "use fewer bins.")
 }
 

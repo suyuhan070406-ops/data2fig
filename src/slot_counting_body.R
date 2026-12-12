@@ -25,7 +25,7 @@ WIDTH_MM <- 89                             # Nature: 89 (single column) or 183 (
 # with 8-11 pt text and every length x 1.5; without it the figure is drawn for Nature.
 
 if (!is.list(SYMBOLS) || is.null(names(SYMBOLS)) || any(!nzchar(names(SYMBOLS))) || anyDuplicated(names(SYMBOLS)))
-  stop("SYMBOLS must be a list with one name per set, e.g. list(Letter = LETTERS, Digit = as.character(0:9)).")
+  stop("D2F-E1001: ", "SYMBOLS must be a list with one name per set, e.g. list(Letter = LETTERS, Digit = as.character(0:9)).")
 for (set_nm in names(SYMBOLS)) {             # a symbol listed twice is counted once: say so
   set_s <- as.character(SYMBOLS[[set_nm]]); set_dup <- unique(set_s[duplicated(set_s)])
   if (length(set_dup)) message(sprintf("Set %s lists %s more than once; each symbol is counted once (%d symbols).",
@@ -33,30 +33,30 @@ for (set_nm in names(SYMBOLS)) {             # a symbol listed twice is counted 
 }
 SYMBOLS <- lapply(SYMBOLS, function(s) unique(as.character(s)))
 if (!is.character(ITEM) || length(ITEM) != 1 || is.na(ITEM) || !nzchar(ITEM))
-  stop('ITEM must be one word or phrase for what is counted, e.g. ITEM <- "code".')
+  stop("D2F-E1001: ", 'ITEM must be one word or phrase for what is counted, e.g. ITEM <- "code".')
 if (is.null(ITEM_PLURAL))
   ITEM_PLURAL <- if (grepl("(s|x|z|ch|sh)$", ITEM)) paste0(ITEM, "es") else
     if (grepl("[^aeiou]y$", ITEM)) sub("y$", "ies", ITEM) else paste0(ITEM, "s")
 if (!is.character(ITEM_PLURAL) || length(ITEM_PLURAL) != 1 || is.na(ITEM_PLURAL) || !nzchar(ITEM_PLURAL))
-  stop('ITEM_PLURAL must be the plural of ITEM, e.g. ITEM_PLURAL <- "codes", or NULL.')
-if (any(lengths(SYMBOLS) == 0)) stop("Every set in SYMBOLS needs at least one symbol.")
+  stop("D2F-E1001: ", 'ITEM_PLURAL must be the plural of ITEM, e.g. ITEM_PLURAL <- "codes", or NULL.')
+if (any(lengths(SYMBOLS) == 0)) stop("D2F-E3001: ", "Every set in SYMBOLS needs at least one symbol.")
 if (!is.character(SLOTS) || length(SLOTS) < 1 || anyNA(SLOTS))
-  stop('SLOTS must give the set of each position, e.g. c("Letter", "Digit", "Digit").')
+  stop("D2F-E1001: ", 'SLOTS must give the set of each position, e.g. c("Letter", "Digit", "Digit").')
 bad <- setdiff(SLOTS, names(SYMBOLS))
-if (length(bad)) stop("SLOTS uses sets that SYMBOLS does not define: ", paste(bad, collapse = ", "))
+if (length(bad)) stop("D2F-E1001: ", "SLOTS uses sets that SYMBOLS does not define: ", paste(bad, collapse = ", "))
 # widths: Nature 89 or 183 mm; document mode any design width that prints within the text
 # width (DOC_WIDTH_MM, default 165 mm: designs up to 110 mm). W_MAX is the widest allowed.
 spec_now <- fig_spec(); doc_mode <- spec_now$target == "document"
 W_MAX <- if (doc_mode) floor(spec_now$max_width_mm / spec_now$zoom) else max(NATURE$width_mm)
 if (doc_mode) {
   if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || is.na(WIDTH_MM) || WIDTH_MM <= 0)
-    stop(sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
+    stop("D2F-E1001: ", sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
   if (WIDTH_MM > W_MAX)
-    stop(sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
+    stop("D2F-E4003: ", sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
                         "width (DOC_WIDTH_MM): use WIDTH_MM <- %g (any width up to %g mm works)."),
                  WIDTH_MM, WIDTH_MM * spec_now$zoom, spec_now$zoom, spec_now$max_width_mm, W_MAX, W_MAX))
 } else if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || !WIDTH_MM %in% NATURE$width_mm)
-  stop("WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
+  stop("D2F-E1001: ", "WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
        floor(DOC$width_mm / DOC$scale), ").")
 k <- length(SLOTS); A <- SYMBOLS[SLOTS]; size <- lengths(A)
 
@@ -77,7 +77,7 @@ if (NO_REPEATS && !is.null(clash_in(fill))) {
   fill <- order(size, seq_len(k))
   cl <- sort(clash_in(fill))
   if (length(cl))
-    stop(sprintf(paste0("The product rule does not apply directly: position %d (%s) and position %d (%s) share some ",
+    stop("D2F-E1001: ", sprintf(paste0("The product rule does not apply directly: position %d (%s) and position %d (%s) share some ",
                         "symbols but neither set contains the other, so with no repeats the choices for one depend on ",
                         "the symbol chosen for the other, whatever the order. Split the count into cases (for example ",
                         "by whether position %d uses one of the shared symbols) and draw each case."),
@@ -116,7 +116,7 @@ for (i in seq_len(k)) {
 }
 if (!is.null(codes)) {
   listed <- nrow(codes)
-  if (listed != total) stop("Listing the codes gives ", listed, ", not the product ", total, ".")
+  if (listed != total) stop("D2F-E9002: ", "Listing the codes gives ", listed, ", not the product ", total, ".")
 }
 cat(sprintf("Product rule: %s%s %s%s.\n", if (k > 1) paste0(paste(choices[fill], collapse = " x "), " = ") else "",
             total_txt, if (total == 1) ITEM else ITEM_PLURAL,
@@ -137,7 +137,7 @@ avail <- W - 2 * EDGE - lab_w - GAP
 XG <- if (k > 1) min(4.2, max(3.2, (avail - k * col_w) / (k - 1))) else 0   # column gap, holds the x sign
 tab_w <- k * col_w + (k - 1) * XG
 if (tab_w > avail)
-  stop(sprintf("%d positions do not fit in a %g mm wide figure: use %sfewer positions or shorter set names.",
+  stop("D2F-E1001: ", sprintf("%d positions do not fit in a %g mm wide figure: use %sfewer positions or shorter set names.",
                k, W, if (W < W_MAX) sprintf("WIDTH_MM <- %g, ", W_MAX) else ""))
 times <- " \u00d7 "
 prod_txt <- if (k == 1) total_txt else paste0(paste(big(choices[fill]), collapse = times), " = ", total_txt)
@@ -147,7 +147,7 @@ if (text_width_mm(prod_txt, prod_pt) > avail) {          # long products: equal 
   prod_txt <- paste0(paste0(big(rl$values), ifelse(rl$lengths > 1, md_sup(rl$lengths), ""), collapse = times),
                      " = ", total_txt)
   if (text_width_mm(gsub("<[^>]+>", "", prod_txt), prod_pt) > avail)
-    stop("The product does not fit: ", if (W < W_MAX) sprintf("use WIDTH_MM <- %g.", W_MAX) else "use fewer positions.")
+    stop("D2F-E4003: ", "The product does not fit: ", if (W < W_MAX) sprintf("use WIDTH_MM <- %g.", W_MAX) else "use fewer positions.")
 }
 
 ## ---- decision tree for the first two positions filled ------------------------------
@@ -187,7 +187,7 @@ if (show_tree) {
   tr <- build_tree(4)
   if (tr$w > tree_avail) tr <- build_tree(3)
   if (tr$w > tree_avail) tr <- build_tree(3, head2 = 1)
-  if (tr$w > tree_avail) stop("The decision tree does not fit: set SHOW_TREE <- FALSE",
+  if (tr$w > tree_avail) stop("D2F-E4003: ", "The decision tree does not fit: set SHOW_TREE <- FALSE",
                               if (W < W_MAX) sprintf(" or WIDTH_MM <- %g", W_MAX), ".")
 }
 

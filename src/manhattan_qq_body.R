@@ -21,9 +21,9 @@ if (demo) {
 units <- paste0(UNIT_NAME, "s"); groups <- paste0(GROUP_NAME, "s")
 check_cols <- function(have) {
   gone <- setdiff(FIELDS, have)
-  if (length(gone)) stop("The data need columns SNP, CHR, BP and P; missing: ", paste(gone, collapse = ", "), ".")
+  if (length(gone)) stop("D2F-E2001: ", "The data need columns SNP, CHR, BP and P; missing: ", paste(gone, collapse = ", "), ".")
 }
-need <- function(ok, what) if (!ok) stop(what)
+need <- function(ok, what) if (!ok) stop("D2F-E9001: ", what)
 msg_num <- "Columns CHR, BP and P must hold numbers (CHR as whole numbers: X = 23, Y = 24)."
 msg_int <- "CHR must be a whole number for every row (e.g. X = 23, Y = 24)."
 
@@ -106,7 +106,7 @@ if (MODE == "sql") {
 }
 zero <- zero[order(zero$chr, zero$bp, zero$snp, method = "radix"), , drop = FALSE]
 rownames(gw) <- NULL; rownames(chrom) <- NULL; rownames(zero) <- NULL
-if (nrow(gw) < 10) stop("Fewer than 10 rows with a P value in (0, 1]; nothing to plot.")
+if (nrow(gw) < 10) stop("D2F-E3001: ", "Fewer than 10 rows with a P value in (0, 1]; nothing to plot.")
 na_txt <- paste(sprintf("%s %d", FIELDS, unlist(miss[1, FIELDS])), collapse = ", ")
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (missing values: %s; %d rows miss any; P outside [0, 1]: %d; P = 0: %d)",
                 toupper(MODE), miss$n_in, nrow(gw), miss$n_in - nrow(gw), na_txt, miss$any_na, miss$bad_p, miss$p_zero))

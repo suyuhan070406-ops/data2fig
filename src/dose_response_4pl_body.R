@@ -18,10 +18,10 @@ if (demo) {
 } else message("Reading data from ", normalizePath(DATA_FILE))
 has_run <- !is.null(RUN_COL)
 fields <- c(CONC_COL, RESP_COL, RUN_COL)
-if (anyDuplicated(fields)) stop("CONC_COL, RESP_COL and RUN_COL must name different columns.")
+if (anyDuplicated(fields)) stop("D2F-E1001: ", "CONC_COL, RESP_COL and RUN_COL must name different columns.")
 need_cols <- function(have) {
   miss <- setdiff(fields, have)
-  if (length(miss)) stop(sprintf("Column(s) %s not found in the data (it has: %s). Set CONC_COL, RESP_COL and RUN_COL in the header.",
+  if (length(miss)) stop("D2F-E2001: ", sprintf("Column(s) %s not found in the data (it has: %s). Set CONC_COL, RESP_COL and RUN_COL in the header.",
                                  paste(miss, collapse = ", "), paste(have, collapse = ", ")))
 }
 
@@ -68,7 +68,7 @@ if (MODE == "sql") {
 rownames(d) <- NULL
 names(na_n) <- fields
 if (any(bad_num > 0))
-  stop(sprintf("Column(s) holding text where numbers are needed: %s. Check CONC_COL and RESP_COL in the header.",
+  stop("D2F-E2001: ", sprintf("Column(s) holding text where numbers are needed: %s. Check CONC_COL and RESP_COL in the header.",
                paste(sprintf("%s (%d rows)", c(CONC_COL, RESP_COL)[bad_num > 0], as.integer(bad_num[bad_num > 0])),
                      collapse = ", ")))
 n_ex <- as.integer(n_in - nrow(d))
@@ -78,7 +78,7 @@ message(sprintf("[%s mode] rows read: %d; missing values: %s; concentration 0 or
         sprintf("rows excluded: %d (a row can have several of these); used: %d", n_ex, nrow(d)))
 n_conc <- length(unique(d$conc)); n_run <- length(unique(d$run))
 if (n_conc < 4 || nrow(d) < 6)
-  stop(sprintf("A four-parameter logistic fit needs at least 4 different concentrations and 6 rows; the data have %d and %d.",
+  stop("D2F-E3001: ", sprintf("A four-parameter logistic fit needs at least 4 different concentrations and 6 rows; the data have %d and %d.",
                n_conc, nrow(d)))
 
 ## Wording: the header settings, or the demo's terms, or the column names
@@ -107,7 +107,7 @@ y_title <- sup(RESP_LABEL, TRUE)
 ## ---- 5b. Four-parameter logistic fit on log concentration (both modes) -----
 d$lc <- log(d$conc)
 m <- tryCatch(nls(resp ~ SSfpl(lc, A, B, xmid, scal), data = d),
-              error = function(e) stop("The four-parameter logistic fit did not converge (", conditionMessage(e),
+              error = function(e) stop("D2F-E3002: ", "The four-parameter logistic fit did not converge (", conditionMessage(e),
                                        "). The response must rise or fall in an S shape across the concentrations."))
 ## each parameter: profile-t 95 % CI, or the Wald interval when profiling fails for that parameter
 ci_of <- function(p) {

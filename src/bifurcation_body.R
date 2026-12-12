@@ -8,10 +8,10 @@
 ##     Demo message: the gene switches on above a threshold signal and stays on
 ##     when the signal falls back (bistability and hysteresis).   (89 x 70 mm)
 ## =========================================================================
-if (!is.function(F_X)) stop("F_X must be a function of x and mu, e.g. function(x, mu) mu * x - x^3; nothing was saved.")
+if (!is.function(F_X)) stop("D2F-E1001: ", "F_X must be a function of x and mu, e.g. function(x, mu) mu * x - x^3; nothing was saved.")
 rng_ok <- function(r) is.numeric(r) && length(r) == 2 && all(is.finite(r)) && r[1] < r[2]
-if (!rng_ok(MU_RANGE)) stop("MU_RANGE must be two numbers, smaller first; nothing was saved.")
-if (!rng_ok(X_RANGE)) stop("X_RANGE must be two numbers, smaller first; nothing was saved.")
+if (!rng_ok(MU_RANGE)) stop("D2F-E1001: ", "MU_RANGE must be two numbers, smaller first; nothing was saved.")
+if (!rng_ok(X_RANGE)) stop("D2F-E1001: ", "X_RANGE must be two numbers, smaller first; nothing was saved.")
 body_txt <- function(f) paste(deparse(body(f), width.cutoff = 500L), collapse = " ")
 demo <- is.null(SYSTEM_OF) && body_txt(F_X) == "mu + x^2/(1 + x^2) - 0.4 * x"
 if (is.null(MU_NAME)) MU_NAME <- if (demo) "s" else "\u03bc"
@@ -29,8 +29,8 @@ pad <- 0.03; P_MU <- MU_RANGE + c(-1, 1) * pad * sm; P_X <- X_RANGE + c(-1, 1) *
 ev <- function(x, mu) {
   one <- function(a, b) {
     r <- tryCatch(suppressWarnings(F_X(a, b)), error = function(e)
-      stop("F_X gives an error at x = ", signif(a, 4), ", mu = ", signif(b, 4), ": ", conditionMessage(e), "; nothing was saved."))
-    if (length(r) != 1L) stop("F_X must give one number for one point; nothing was saved.")
+      stop("D2F-E1001: ", "F_X gives an error at x = ", signif(a, 4), ", mu = ", signif(b, 4), ": ", conditionMessage(e), "; nothing was saved."))
+    if (length(r) != 1L) stop("D2F-E1001: ", "F_X must give one number for one point; nothing was saved.")
     r
   }
   n <- max(length(x), length(mu)); x <- rep_len(x, n); mu <- rep_len(mu, n)
@@ -49,9 +49,9 @@ Fx <- function(x, mu) (ev(x + hx, mu) - ev(x - hx, mu)) / (2 * hx)
 Fm <- function(x, mu) (ev(x, mu + hm) - ev(x, mu - hm)) / (2 * hm)
 Fxx <- function(x, mu) (ev(x + 1e3 * hx, mu) - 2 * ev(x, mu) + ev(x - 1e3 * hx, mu)) / (1e3 * hx)^2
 gv <- ev(rep(seq(x0, x0 + sx, length.out = 200), 200), rep(seq(m0, m0 + sm, length.out = 200), each = 200))
-if (all(is.na(gv))) stop("F_X gives no finite value in X_RANGE x MU_RANGE; nothing was saved.")
+if (all(is.na(gv))) stop("D2F-E1001: ", "F_X gives no finite value in X_RANGE x MU_RANGE; nothing was saved.")
 scale_f <- stats::median(abs(gv), na.rm = TRUE); if (!is.finite(scale_f) || scale_f == 0) scale_f <- max(abs(gv), na.rm = TRUE)
-if (!is.finite(scale_f) || scale_f == 0) stop("F_X is 0 everywhere in the region; nothing was saved.")
+if (!is.finite(scale_f) || scale_f == 0) stop("D2F-E1001: ", "F_X is 0 everywhere in the region; nothing was saved.")
 
 ## ---- 5b. Equilibria for each mu, their stability, and branches ----------------------
 NMU <- 401; mus <- seq(m0, m0 + sm, length.out = NMU)
@@ -71,8 +71,8 @@ roots_at <- function(mu) {
 }
 eqs <- do.call(rbind, lapply(seq_along(mus), function(i) { r <- roots_at(mus[i])
   if (length(r)) data.frame(i = i, mu = mus[i], x = r) else NULL }))
-if (is.null(eqs) || !nrow(eqs)) stop("No equilibrium lies in X_RANGE for any mu in MU_RANGE; widen the ranges; nothing was saved.")
-if (max(table(eqs$i)) > 12) stop("More than 12 equilibria at one mu: they are probably not isolated (a whole interval of ",
+if (is.null(eqs) || !nrow(eqs)) stop("D2F-E2005: ", "No equilibrium lies in X_RANGE for any mu in MU_RANGE; widen the ranges; nothing was saved.")
+if (max(table(eqs$i)) > 12) stop("D2F-E2005: ", "More than 12 equilibria at one mu: they are probably not isolated (a whole interval of ",
                                  "equilibria); nothing was saved.")
 eqs$fx <- Fx(eqs$x, eqs$mu)
 sx_tol <- 1e-6 * scale_f / sx

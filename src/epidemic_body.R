@@ -8,16 +8,16 @@
 ##     Demo message: with R0 = 2.5, the epidemic peaks after about seven weeks and
 ##     infects most of the population.                         (89 x 80 mm)
 ## =========================================================================
-if (!MODEL %in% c("SIR", "SEIR")) stop("MODEL must be \"SIR\" or \"SEIR\"; nothing was saved.")
+if (!MODEL %in% c("SIR", "SEIR")) stop("D2F-E1001: ", "MODEL must be \"SIR\" or \"SEIR\"; nothing was saved.")
 pos <- function(v) is.numeric(v) && length(v) == 1 && is.finite(v) && v > 0
-for (nm in c("N_POP", "BETA", "GAMMA", "DAYS")) if (!pos(get(nm))) stop(nm, " must be one positive number; nothing was saved.")
+for (nm in c("N_POP", "BETA", "GAMMA", "DAYS")) if (!pos(get(nm))) stop("D2F-E1001: ", nm, " must be one positive number; nothing was saved.")
 nonneg <- function(v) is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0
-for (nm in c("I0", "E0")) if (!nonneg(get(nm))) stop(nm, " must be one number, 0 or more; nothing was saved.")
+for (nm in c("I0", "E0")) if (!nonneg(get(nm))) stop("D2F-E3001: ", nm, " must be one number, 0 or more; nothing was saved.")
 if (MODEL == "SIR" && E0 > 0) { message("E0 is ignored: an SIR model has no exposed compartment."); E0 <- 0 }
-if (I0 + E0 <= 0) stop("Start with at least one infectious (I0) or, in SEIR, exposed (E0) person; nothing was saved.")
-if (MODEL == "SEIR" && !pos(SIGMA)) stop("SIGMA must be one positive number for an SEIR model; nothing was saved.")
-if (!is.numeric(IMMUNE0) || IMMUNE0 < 0 || IMMUNE0 >= 1) stop("IMMUNE0 must be a share from 0 to below 1; nothing was saved.")
-if (I0 + E0 + IMMUNE0 * N_POP >= N_POP) stop("I0, E0 and IMMUNE0 leave nobody susceptible; nothing was saved.")
+if (I0 + E0 <= 0) stop("D2F-E1001: ", "Start with at least one infectious (I0) or, in SEIR, exposed (E0) person; nothing was saved.")
+if (MODEL == "SEIR" && !pos(SIGMA)) stop("D2F-E1001: ", "SIGMA must be one positive number for an SEIR model; nothing was saved.")
+if (!is.numeric(IMMUNE0) || IMMUNE0 < 0 || IMMUNE0 >= 1) stop("D2F-E1001: ", "IMMUNE0 must be a share from 0 to below 1; nothing was saved.")
+if (I0 + E0 + IMMUNE0 * N_POP >= N_POP) stop("D2F-E1001: ", "I0, E0 and IMMUNE0 leave nobody susceptible; nothing was saved.")
 demo <- is.null(DISEASE) && MODEL == "SEIR" && isTRUE(all.equal(c(BETA, SIGMA, GAMMA), c(2.5 / 3, 1 / 2, 1 / 3)))
 if (is.null(DISEASE)) DISEASE <- if (demo) "an influenza-like infection (illustrative parameters)" else "the infection"
 library(patchwork)
@@ -33,7 +33,7 @@ deriv <- function(y) {                                          # y = S, E, I, R
   else c(-inf, 0, inf - GAMMA * y[3], GAMMA * y[3])
 }
 nt <- ceiling(DAYS / min(0.05, 0.05 / max(BETA, GAMMA, if (seir) SIGMA else 0)))   # step at most 0.05 day, finer for fast rates
-if (nt > 2e6) stop("The rates are too fast for DAYS (over 2 million steps); shorten DAYS; nothing was saved.")
+if (nt > 2e6) stop("D2F-E1001: ", "The rates are too fast for DAYS (over 2 million steps); shorten DAYS; nothing was saved.")
 dt <- DAYS / nt; y <- c(N_POP * (1 - IMMUNE0) - I0 - E0, if (seir) E0 else 0, I0, N_POP * IMMUNE0)
 out <- matrix(NA_real_, nt + 1, 4); out[1, ] <- y
 for (k in seq_len(nt)) {

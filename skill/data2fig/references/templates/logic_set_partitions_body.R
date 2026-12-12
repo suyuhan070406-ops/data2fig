@@ -21,15 +21,15 @@ WIDTH_MM <- 89               # Nature: 89 (single column) or 183 (double column)
 
 whole <- function(v, lo) is.numeric(v) && length(v) == 1 && !is.na(v) && v == round(v) && v >= lo
 if (!whole(N, 1))
-  stop("N must be one whole number >= 1: the set is {1, ..., N}. (The empty set, N = 0, has ",
+  stop("D2F-E2005: ", "N must be one whole number >= 1: the set is {1, ..., N}. (The empty set, N = 0, has ",
        "one partition, into 0 blocks: there is nothing to draw.)")
-if (N > 20) stop("N must be at most 20: larger Stirling and Bell numbers pass the exact range of R numbers ",
+if (N > 20) stop("D2F-E4003: ", "N must be at most 20: larger Stirling and Bell numbers pass the exact range of R numbers ",
                  "(and their partitions would not fit on a page anyway).")
 if (!whole(K, 1) || K > N)
-  stop(sprintf("K must be a whole number from 1 to N = %d: a set of %d elements has no partition into %s blocks.",
+  stop("D2F-E1001: ", sprintf("K must be a whole number from 1 to N = %d: a set of %d elements has no partition into %s blocks.",
                N, N, format(K)))
 N <- as.integer(N); K <- as.integer(K)
-if (!GROUP_BY %in% c("recurrence", "sizes")) stop('GROUP_BY must be "recurrence" or "sizes".')
+if (!GROUP_BY %in% c("recurrence", "sizes")) stop("D2F-E1001: ", 'GROUP_BY must be "recurrence" or "sizes".')
 # sizes: Nature 89 or 183 mm wide and at most 170 mm tall; document mode any design that
 # prints within the page (DOC_WIDTH_MM, default 165 mm, and 230 mm: designs up to 110 x 153 mm)
 spec_now <- fig_spec(); doc_mode <- spec_now$target == "document"
@@ -37,13 +37,13 @@ W_MAX <- if (doc_mode) floor(spec_now$max_width_mm / spec_now$zoom) else max(NAT
 H_MAX <- if (doc_mode) floor(spec_now$max_height_mm / spec_now$zoom) else NATURE$max_height_mm
 if (doc_mode) {
   if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || is.na(WIDTH_MM) || WIDTH_MM <= 0)
-    stop(sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
+    stop("D2F-E1001: ", sprintf("WIDTH_MM must be one number, the design width in mm (in document mode up to %g).", W_MAX))
   if (WIDTH_MM > W_MAX)
-    stop(sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
+    stop("D2F-E4003: ", sprintf(paste0("In document mode a %g mm design prints %g mm wide (x %g), more than the %g mm text ",
                         "width (DOC_WIDTH_MM): use WIDTH_MM <- %g (any width up to %g mm works)."),
                  WIDTH_MM, WIDTH_MM * spec_now$zoom, spec_now$zoom, spec_now$max_width_mm, W_MAX, W_MAX))
 } else if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || !WIDTH_MM %in% NATURE$width_mm)
-  stop("WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
+  stop("D2F-E1001: ", "WIDTH_MM must be 89 or 183 (with TARGET <- \"document\": any width up to ",
        floor(DOC$width_mm / DOC$scale), ").")
 
 ## ---- Stirling numbers of the second kind (recurrence) and Bell numbers ---------------
@@ -55,7 +55,7 @@ s_nk <- Snk(N, K)
 bell <- sum(S[N + 1, ])
 tri <- 1                                           # Bell triangle: a second way to B_n
 for (i in seq_len(N)) { nxt <- tail(tri, 1); for (v in tri) nxt <- c(nxt, tail(nxt, 1) + v); tri <- nxt }
-if (tri[1] != bell) stop("The Bell triangle and the sum of Stirling numbers disagree.")
+if (tri[1] != bell) stop("D2F-E9002: ", "The Bell triangle and the sum of Stirling numbers disagree.")
 
 ## ---- layout sizes first, so a drawing that cannot fit stops before the listing --------
 ink <- nature_pal[["ink"]]; signal <- nature_pal[["blue"]]
@@ -92,14 +92,14 @@ layout_h <- function(W) {                          # columns per group and heigh
 }
 lay <- layout_h(WIDTH_MM)
 if (lay$cpr[1] < 1) {
-  stop(sprintf(paste0("One partition of {1, ..., %d} into %d blocks is %.0f mm wide, more than the %g mm figure ",
+  stop("D2F-E1001: ", sprintf(paste0("One partition of {1, ..., %d} into %d blocks is %.0f mm wide, more than the %g mm figure ",
                       "allows: %s"), N, K, card_w, WIDTH_MM,
                if (WIDTH_MM < W_MAX && layout_h(W_MAX)$cpr[1] >= 1) sprintf("set WIDTH_MM <- %g.", W_MAX) else
                  "choose a smaller n."))
 }
 if (lay$h > H_MAX) {
   wide <- layout_h(W_MAX)
-  stop(sprintf("S(%d, %d) = %s partitions need about %.0f mm of height at %g mm wide (max %g mm%s): %s",
+  stop("D2F-E1001: ", sprintf("S(%d, %d) = %s partitions need about %.0f mm of height at %g mm wide (max %g mm%s): %s",
                N, K, format(s_nk, big.mark = ","), lay$h, WIDTH_MM, H_MAX,
                if (doc_mode) sprintf(", which prints %g mm tall in document mode", H_MAX * spec_now$zoom) else "",
                if (WIDTH_MM < W_MAX && wide$h <= H_MAX) sprintf("set WIDTH_MM <- %g.", W_MAX) else
@@ -121,7 +121,7 @@ rgs_all <- function(n, k) {
   do.call(rbind, out)
 }
 P <- rgs_all(N, K)
-if (nrow(P) != s_nk) stop("The listing and the recurrence disagree on S(n, k).")
+if (nrow(P) != s_nk) stop("D2F-E9002: ", "The listing and the recurrence disagree on S(n, k).")
 blocks <- lapply(seq_len(nrow(P)), function(r) split(seq_len(N), P[r, ]))
 block_txt <- vapply(blocks, function(b) paste0("{", vapply(b, paste, "", collapse = ", "), "}", collapse = ", "), "")
 sizes <- t(apply(P, 1, function(a) sort(tabulate(a, K), decreasing = TRUE)))
@@ -136,7 +136,7 @@ if (GROUP_BY == "recurrence") {
   alone <- if (N == 1) TRUE else P[, N] > apply(P[, -N, drop = FALSE], 1, max)
   grp <- ifelse(alone, 1L, 2L)
   if (sum(alone) != Snk(N - 1, K - 1) || sum(!alone) != K * Snk(N - 1, K))
-    stop("The listing does not split as S(n - 1, k - 1) + k S(n - 1, k).")
+    stop("D2F-E9001: ", "The listing does not split as S(n - 1, k - 1) + k S(n - 1, k).")
   grp_lab <- c(paste0("{", N, "} is a block: ", S_rich(N - 1, K - 1), " = ", Snk(N - 1, K - 1)),
                paste0(N, if (K == 1) " joins the only block: " else paste0(" joins one of the ", K, " blocks: "),
                       K, times, S_rich(N - 1, K), " = ", K * Snk(N - 1, K)))
@@ -149,7 +149,7 @@ if (GROUP_BY == "recurrence") {
   by_formula <- vapply(types, function(t) { s <- as.integer(strsplit(t, " \\+ ")[[1]])
     factorial(N) / (fac(s) * fac(table(s))) }, 1)
   if (!all(by_formula == tabulate(grp, length(types))))
-    stop("The listing disagrees with n! / (product of size! x product of multiplicity!).")
+    stop("D2F-E9002: ", "The listing disagrees with n! / (product of size! x product of multiplicity!).")
   grp_lab <- paste0("Block sizes ", types, ": ", by_formula, " partition", ifelse(by_formula == 1, "", "s"))
   eq1 <- paste0(S_rich(N, K), " = ", if (length(types) > 1) paste0(paste(by_formula, collapse = " + "), " = "), s_nk)
 }
@@ -178,7 +178,7 @@ fit_w <- function(s, pt) text_width_mm(plain(s), pt) <= W - 2 * EDGE
 eq_pt <- if (fit_w(eq1, PT) && (!SHOW_BELL || any(fit_w(eq2_all, PT)))) PT else PT_S
 eq2 <- eq2_all[fit_w(eq2_all, eq_pt)][1]
 if (!fit_w(eq1, eq_pt) || (SHOW_BELL && is.na(eq2)))
-  stop("The count line does not fit: set ", if (W < W_MAX) sprintf("WIDTH_MM <- %g or ", W_MAX) else "",
+  stop("D2F-E4003: ", "The count line does not fit: set ", if (W < W_MAX) sprintf("WIDTH_MM <- %g or ", W_MAX) else "",
        "SHOW_BELL <- FALSE.")
 gsz <- tabulate(grp)
 grid_w <- max(vapply(which(gsz > 0), function(g)

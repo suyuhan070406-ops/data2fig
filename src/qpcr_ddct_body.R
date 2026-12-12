@@ -18,11 +18,11 @@ if (demo) {
   input <- as.data.frame(e$data_Lee_etal2020qPCR)
   message("Using the built-in demo data: rtpcr::data_Lee_etal2020qPCR")
 } else message("Reading data from ", normalizePath(DATA_FILE))
-if (TARGET_GENE == REF) stop("TARGET_GENE and REF must be two different genes.")
+if (TARGET_GENE == REF) stop("D2F-E1001: ", "TARGET_GENE and REF must be two different genes.")
 need_cols <- c(CONDITION_COL, POINT_COL, REP_COL, paste0("Ct_", TARGET_GENE), paste0("Ct_", REF))
 col_check <- function(have) {
   gone <- setdiff(need_cols, have)
-  if (length(gone)) stop("Missing column(s): ", paste(gone, collapse = ", "), ". Set CONDITION_COL, POINT_COL, ",
+  if (length(gone)) stop("D2F-E2001: ", "Missing column(s): ", paste(gone, collapse = ", "), ". Set CONDITION_COL, POINT_COL, ",
                          "REP_COL, TARGET_GENE and REF in the settings to match your CSV (Ct columns are Ct_<gene>).")
 }
 cond_word <- if (demo) "protocol" else "condition"
@@ -93,7 +93,7 @@ if (MODE == "sql") {
                e_target = avg(w$e_t[i]), e_ref = avg(w$e_r[i]))
   }))
 }
-if (is.null(bio) || !nrow(bio)) stop("No well has all of ", paste(need_cols, collapse = ", "), ".")
+if (is.null(bio) || !nrow(bio)) stop("D2F-E2005: ", "No well has all of ", paste(need_cols, collapse = ", "), ".")
 ## Order (same rule in both modes): conditions as they first appear in the file,
 ## sampling points by the number in their label (D7, D12, ...), replicates by number.
 bio <- as.data.frame(bio)[, c("line", "point", "rep", "n_tech", "ct_target", "ct_ref", "dct", "e_target", "e_ref")]
@@ -119,7 +119,7 @@ message(sprintf(paste0("[%s mode] wells read: %d, used: %d, excluded: %d (missin
 mean_r <- function(v) Reduce(`+`, v) / length(v)
 n_eff <- setNames(as.integer(n_eff), c(TARGET_GENE, REF)); eff_gap <- n_used - n_eff
 if (xor(n_eff[1] > 0, n_eff[2] > 0))
-  stop("Efficiency values found for ", names(n_eff)[n_eff > 0], " but not for ", names(n_eff)[n_eff == 0],
+  stop("D2F-E2001: ", "Efficiency values found for ", names(n_eff)[n_eff > 0], " but not for ", names(n_eff)[n_eff == 0],
        ": supply per-well efficiencies for both genes (columns ", TARGET_GENE, " and ", REF, ") or for neither.")
 has_eff <- all(n_eff > 0)
 if (!has_eff) message("No efficiency values (columns ", TARGET_GENE, ", ", REF, "): E = 2 for both genes (Livak method).")
@@ -144,7 +144,7 @@ grp <- do.call(rbind, lapply(line_order, function(l) do.call(rbind, lapply(point
              fc_mean = 2^-(m - cal), fc_ci_lo = 2^-(m + h - cal), fc_ci_hi = 2^-(m - h - cal))
 }))))
 rownames(grp) <- NULL
-if (any(grp$n < 2)) stop("Every condition and sampling point needs at least two biological replicates (",
+if (any(grp$n < 2)) stop("D2F-E3001: ", "Every condition and sampling point needs at least two biological replicates (",
                          paste(sprintf("%s at %s: %d", grp$line, grp$point, grp$n)[grp$n < 2], collapse = "; "), ").")
 bio$line_f <- factor(bio$line, levels = line_order); bio$point_f <- factor(bio$point, levels = point_order)
 grp$line_f <- factor(grp$line, levels = line_order)
@@ -153,7 +153,7 @@ balanced <- length(unique(table(bio$line_f, bio$point_f))) == 1
 ## at every point (split-plot / repeated measures), so its values are not independent.
 bio$unit <- factor(paste(bio$line, bio$rep, sep = "\r"))
 if (REPEATED && all(table(bio$unit) == 1))
-  stop("REPEATED = TRUE, but no biological replicate was sampled at more than one point: set REPEATED <- FALSE.")
+  stop("D2F-E1001: ", "REPEATED = TRUE, but no biological replicate was sampled at more than one point: set REPEATED <- FALSE.")
 terms <- c(point = "point_f", line = "line_f", interaction = "point_f:line_f")
 model_name <- if (REPEATED) "linear mixed model" else "two-way ANOVA"
 anova_tab <- function(y, label) {
@@ -174,13 +174,13 @@ anova_tab <- function(y, label) {
   }
 }
 K <- length(line_order); J <- length(point_order)
-if (K > 3) stop("More than three conditions: this layout keeps three groups per sampling point legible.")
-if (J < 2) stop("At least two sampling points are needed.")
+if (K > 3) stop("D2F-E4003: ", "More than three conditions: this layout keeps three groups per sampling point legible.")
+if (J < 2) stop("D2F-E3001: ", "At least two sampling points are needed.")
 if (K > 1) {
   test <- anova_tab(bio$dct_w, if (has_eff) "efficiency-weighted dCt" else "dCt")
   ## Sensitivity check when efficiencies were used: the same ANOVA assuming E = 2 (Livak).
   if (has_eff) test <- rbind(test, anova_tab(bio$dct, "dCt assuming E = 2"))
-} else stop("Only one condition: this figure compares 2 or 3 conditions across sampling points.")
+} else stop("D2F-E3001: ", "Only one condition: this figure compares 2 or 3 conditions across sampling points.")
 
 ## ---- 5c. Draw ---------------------------------------------------------------
 W <- 89; H <- 75

@@ -13,18 +13,18 @@ meas  <- as.character(MEASURE_COLS)
 extra <- if (length(EXTRA_COL)) as.character(EXTRA_COL)[1]
 grp   <- as.character(GROUP_COL)[1]
 if (!length(meas) || !length(grp) || is.na(grp))
-  stop("Set MEASURE_COLS (at least one column) and GROUP_COL in the settings at the top.")
+  stop("D2F-E2001: ", "Set MEASURE_COLS (at least one column) and GROUP_COL in the settings at the top.")
 FIELDS <- c(meas, extra, grp)                                     # every field the figure uses
-if (anyDuplicated(FIELDS)) stop("MEASURE_COLS, EXTRA_COL and GROUP_COL must name different columns.")
+if (anyDuplicated(FIELDS)) stop("D2F-E1001: ", "MEASURE_COLS, EXTRA_COL and GROUP_COL must name different columns.")
 STEP_COLS <- Filter(length, list(meas, extra, grp))              # the exclusion steps, in order
 if (demo) {
   if (!exists("penguins", where = asNamespace("datasets")))
-    stop("datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
+    stop("D2F-E6002: ", "datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
   input <- as.data.frame(datasets::penguins)
   fac <- vapply(input, is.factor, logical(1)); input[fac] <- lapply(input[fac], as.character)
   message("Using the built-in demo data: datasets::penguins")
 } else {
-  if (!file.exists(DATA_FILE)) stop("DATA_FILE not found: ", DATA_FILE)
+  if (!file.exists(DATA_FILE)) stop("D2F-E1001: ", "DATA_FILE not found: ", DATA_FILE)
   message("Reading data from ", normalizePath(DATA_FILE))
 }
 # wording: the column names, or the demo wording, or FIELD_LABELS
@@ -43,11 +43,11 @@ if (is.null(MEASURE_NOUN))
   MEASURE_NOUN <- if (demo) "a body measurement" else if (length(meas) == 1) lab(meas) else "a measurement"
 check_cols <- function(d) {                                       # stop on data that do not match
   gone <- setdiff(FIELDS, names(d))
-  if (length(gone)) stop("Column(s) not found in the data: ", paste(gone, collapse = ", "),
+  if (length(gone)) stop("D2F-E2001: ", "Column(s) not found in the data: ", paste(gone, collapse = ", "),
                          ". The data have: ", paste(names(d), collapse = ", "),
                          ". Set MEASURE_COLS, EXTRA_COL and GROUP_COL at the top of the script.")
   txt <- meas[!vapply(d[meas], is.numeric, logical(1))]
-  if (length(txt)) stop("MEASURE_COLS must be numeric columns; not numeric: ", paste(txt, collapse = ", "),
+  if (length(txt)) stop("D2F-E2002: ", "MEASURE_COLS must be numeric columns; not numeric: ", paste(txt, collapse = ", "),
                         ". Mark a missing value with an empty cell or NA, not with text.")
 }
 grp_chr <- function(v) if (is.numeric(v))                         # same group names in both modes
@@ -92,10 +92,10 @@ if (MODE == "sql") {
 }
 n_read <- as.integer(n_read); n_step <- as.integer(n_step); n_both <- as.integer(n_both)
 by_g <- data.frame(g = grp_chr(by_g$g), n = as.integer(by_g$n))
-if (!nrow(by_g)) stop("No records are left after the exclusions: check MEASURE_COLS, EXTRA_COL and GROUP_COL.")
+if (!nrow(by_g)) stop("D2F-E2004: ", "No records are left after the exclusions: check MEASURE_COLS, EXTRA_COL and GROUP_COL.")
 if (length(GROUP_ORDER)) {
   unl <- setdiff(by_g$g, as.character(GROUP_ORDER))
-  if (length(unl)) stop("GROUP_ORDER leaves out these values of ", grp, ": ", paste(unl, collapse = ", "))
+  if (length(unl)) stop("D2F-E1001: ", "GROUP_ORDER leaves out these values of ", grp, ": ", paste(unl, collapse = ", "))
   by_g <- by_g[order(match(by_g$g, as.character(GROUP_ORDER))), ]
 } else {
   num <- suppressWarnings(as.numeric(by_g$g))
@@ -116,7 +116,7 @@ steps <- data.frame(box    = paste0("excluded_missing_", c("measurement", extra,
 steps$left <- n_read - c(0L, cumsum(n_step))[seq_along(n_step)]   # records left before each step
 n_excl <- sum(steps$n)
 n_an <- n_read - n_excl
-if (sum(by_g$n) != n_an) stop("Group counts do not add up to the records analysed.")
+if (sum(by_g$n) != n_an) stop("D2F-E9002: ", "Group counts do not add up to the records analysed.")
 steps <- steps[c(rep(TRUE, nrow(steps) - 1), steps$n[nrow(steps)] > 0), ]   # group step only if used
 miss_pos <- miss[miss > 0]
 message(sprintf("[%s mode] rows read: %d; missing values per field: %s%s", toupper(MODE), n_read,
@@ -162,7 +162,7 @@ row_w <- k * w_sp + (k - 1) * SP_GAP
 ext_l <- max(row_w / 2, b_read$w / 2, b_an$w / 2)
 ext_r <- max(row_w / 2, b_read$w / 2, b_an$w / 2, SIDE + b_excl$w)
 if (ext_l + ext_r > W - 2 * M) W <- NATURE$width_mm[["double"]]   # many groups: double column
-if (ext_l + ext_r > W - 2 * M) stop("The flow chart is wider than ", W, " mm: shorten the labels.")
+if (ext_l + ext_r > W - 2 * M) stop("D2F-E4003: ", "The flow chart is wider than ", W, " mm: shorten the labels.")
 x0 <- W / 2 + (ext_l - ext_r) / 2     # trunk: equal margins left and right
 # vertical positions measured down from the top, then flipped
 t_read <- 0

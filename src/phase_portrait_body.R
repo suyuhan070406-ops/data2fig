@@ -10,14 +10,14 @@
 ##     stable separatrix splits the plane.                      (89 x 80 mm)
 ## =========================================================================
 if (!is.function(F_X) || !is.function(F_Y))
-  stop("F_X and F_Y must be functions of x and y, e.g. F_X <- function(x, y) x * (1 - y); nothing was saved.")
+  stop("D2F-E1001: ", "F_X and F_Y must be functions of x and y, e.g. F_X <- function(x, y) x * (1 - y); nothing was saved.")
 rng_ok <- function(r) is.numeric(r) && length(r) == 2 && all(is.finite(r)) && r[1] < r[2]
-if (!rng_ok(X_RANGE)) stop("X_RANGE must be two numbers, smaller first, e.g. X_RANGE <- c(0, 3); nothing was saved.")
-if (!rng_ok(Y_RANGE)) stop("Y_RANGE must be two numbers, smaller first, e.g. Y_RANGE <- c(0, 3); nothing was saved.")
+if (!rng_ok(X_RANGE)) stop("D2F-E1001: ", "X_RANGE must be two numbers, smaller first, e.g. X_RANGE <- c(0, 3); nothing was saved.")
+if (!rng_ok(Y_RANGE)) stop("D2F-E1001: ", "Y_RANGE must be two numbers, smaller first, e.g. Y_RANGE <- c(0, 3); nothing was saved.")
 if (!TRAJ_TIME %in% c("both", "forward"))
-  stop("TRAJ_TIME must be \"both\" or \"forward\"; nothing was saved.")
+  stop("D2F-E1001: ", "TRAJ_TIME must be \"both\" or \"forward\"; nothing was saved.")
 if (!is.null(LYAPUNOV) && !is.function(LYAPUNOV))
-  stop("LYAPUNOV must be a function of x and y, e.g. function(x, y) x^2 + y^2; nothing was saved.")
+  stop("D2F-E1001: ", "LYAPUNOV must be a function of x and y, e.g. function(x, y) x^2 + y^2; nothing was saved.")
 body_txt <- function(f) paste(deparse(body(f), width.cutoff = 500L), collapse = " ")
 demo <- is.null(SYSTEM_OF) && body_txt(F_X) == "x * (3 - x - 2 * y)" && body_txt(F_Y) == "y * (2 - x - y)"
 if (is.null(X_NAME)) X_NAME <- "x"
@@ -37,9 +37,9 @@ pad <- 0.03; P_X <- X_RANGE + c(-1, 1) * pad * sx; P_Y <- Y_RANGE + c(-1, 1) * p
 ev <- function(f, x, y, nm) {
   one <- function(a, b) {                                   # one point
     r <- tryCatch(suppressWarnings(f(a, b)), error = function(e)
-      stop(nm, " gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
+      stop("D2F-E2005: ", nm, " gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
            ". Check the equation at the top of the script; nothing was saved."))
-    if (length(r) != 1L) stop(nm, " must give one number for one point; it gave ", length(r), "; nothing was saved.")
+    if (length(r) != 1L) stop("D2F-E1001: ", nm, " must give one number for one point; it gave ", length(r), "; nothing was saved.")
     r
   }
   v <- tryCatch(suppressWarnings(f(x, y)), error = function(e) NULL)
@@ -69,7 +69,7 @@ zx <- matrix(gv[, 1], ng, ng); zy <- matrix(gv[, 2], ng, ng)
 inside_g <- rep(gx, ng) >= x0 & rep(gx, ng) <= x0 + sx & rep(gy, each = ng) >= y0 & rep(gy, each = ng) <= y0 + sy
 bad_g <- inside_g & (is.na(gv[, 1]) | is.na(gv[, 2]))
 if (all(bad_g[inside_g]))
-  stop("F_X or F_Y gives no finite value anywhere in X_RANGE x Y_RANGE; nothing was saved.")
+  stop("D2F-E1001: ", "F_X or F_Y gives no finite value anywhere in X_RANGE x Y_RANGE; nothing was saved.")
 n_bad <- sum(bad_g); n_in_g <- sum(inside_g)
 
 typ_speed <- stats::median(sqrt((gv[inside_g, 1] / sx)^2 + (gv[inside_g, 2] / sy)^2), na.rm = TRUE)
@@ -116,7 +116,7 @@ for (i in order(found[, 3])) {
   eqs <- rbind(eqs, found[i, 1:2])
 }
 if (nrow(eqs) > 25)
-  stop(nrow(eqs), " equilibria found in the region: they are probably not isolated (a whole curve of them). ",
+  stop("D2F-E2005: ", nrow(eqs), " equilibria found in the region: they are probably not isolated (a whole curve of them). ",
        "A phase portrait needs isolated equilibria; nothing was saved.")
 eqs[abs(eqs[, 1]) < 1e-8 * sx, 1] <- 0; eqs[abs(eqs[, 2]) < 1e-8 * sy, 2] <- 0
 eqs <- eqs[order(eqs[, 1], eqs[, 2]), , drop = FALSE]
@@ -143,7 +143,7 @@ for (i in seq_len(nrow(eqs))) if (classify(jac(eqs[i, 1], eqs[i, 2])) == "degene
 }
 n_deg <- sum(vapply(seq_len(nrow(eqs)), function(i) classify(jac(eqs[i, 1], eqs[i, 2])) == "degenerate", TRUE))
 if (n_deg >= 3)
-  stop(n_deg, " degenerate equilibria (a zero eigenvalue) found in the region: they probably form a whole curve or ",
+  stop("D2F-E2005: ", n_deg, " degenerate equilibria (a zero eigenvalue) found in the region: they probably form a whole curve or ",
        "line of equilibria, which a phase portrait cannot show as isolated points; nothing was saved.")
 eq_df <- do.call(rbind, lapply(seq_len(nrow(eqs)), function(i) {
   J <- jac(eqs[i, 1], eqs[i, 2]); e <- eig(J); type <- classify(J)
@@ -196,14 +196,14 @@ starts <- STARTS
 if (is.null(starts)) starts <- expand.grid(x = x0 + (seq_len(4) - 0.5) / 4 * sx, y = y0 + (seq_len(3) - 0.5) / 3 * sy)
 if (!is.data.frame(starts) || !all(c("x", "y") %in% names(starts)) || !nrow(starts) ||
     !is.numeric(starts$x) || !is.numeric(starts$y) || anyNA(starts$x) || anyNA(starts$y))
-  stop("STARTS must be a data frame with numeric columns x and y, e.g. data.frame(x = c(1, 2), y = c(1, 1)); nothing was saved.")
+  stop("D2F-E1001: ", "STARTS must be a data frame with numeric columns x and y, e.g. data.frame(x = c(1, 2), y = c(1, 1)); nothing was saved.")
 sq <- to_q(starts$x, starts$y)
 if (any(sq < 0 | sq > 1))
-  stop("Every point in STARTS must lie inside X_RANGE and Y_RANGE; ", sum(rowSums(sq < 0 | sq > 1) > 0),
+  stop("D2F-E2005: ", "Every point in STARTS must lie inside X_RANGE and Y_RANGE; ", sum(rowSums(sq < 0 | sq > 1) > 0),
        " do not; nothing was saved.")
 hl <- HIGHLIGHT
 if (!is.null(hl) && (!is.numeric(hl) || any(hl != round(hl)) || any(hl < 1 | hl > nrow(starts))))
-  stop("HIGHLIGHT must give row numbers of STARTS (1 to ", nrow(starts), "); nothing was saved.")
+  stop("D2F-E1001: ", "HIGHLIGHT must give row numbers of STARTS (1 to ", nrow(starts), "); nothing was saved.")
 paths <- list()                                            # each in time order, q coordinates
 for (i in seq_len(nrow(sq))) {
   fw <- flow(sq[i, ], 1)
@@ -307,7 +307,7 @@ if (!is.null(REF_LINES)) {
   rl <- REF_LINES
   if (!is.data.frame(rl) || !all(c("intercept", "slope") %in% names(rl)) || !nrow(rl) ||
       !is.numeric(rl$intercept) || !is.numeric(rl$slope) || anyNA(rl$intercept) || anyNA(rl$slope))
-    stop("REF_LINES must be a data frame with numeric columns intercept and slope (and optionally label), e.g. ",
+    stop("D2F-E1001: ", "REF_LINES must be a data frame with numeric columns intercept and slope (and optionally label), e.g. ",
          "data.frame(intercept = 0, slope = 1, label = \"y = x\"); nothing was saved.")
   if (!"label" %in% names(rl)) rl$label <- ifelse(is.finite(rl$slope),
     paste0(Y_NAME, " = ", num(rl$intercept), " + ", num(rl$slope), X_NAME), paste0(X_NAME, " = ", num(rl$intercept)))
@@ -315,7 +315,7 @@ if (!is.null(REF_LINES)) {
     xy <- if (is.finite(rl$slope[i])) cbind(P_X, rl$intercept[i] + rl$slope[i] * P_X) else
       cbind(rep(rl$intercept[i], 2), P_Y)
     pcs <- clip_poly(to_q(xy[, 1], xy[, 2]))
-    if (!length(pcs)) stop("Reference line ", i, " (", rl$label[i], ") does not cross the plotted region; nothing was saved.")
+    if (!length(pcs)) stop("D2F-E2005: ", "Reference line ", i, " (", rl$label[i], ") does not cross the plotted region; nothing was saved.")
     k <- paste0("ref", i); ref_lab[k] <- as.character(rl$label[i])
     for (pc in pcs) { pid <- pid + 1
       ref_rows[[length(ref_rows) + 1]] <- data.frame(piece = pid, kind = k, x = x0 + pc[, 1] * sx, y = y0 + pc[, 2] * sy) }
@@ -326,7 +326,7 @@ lyap <- data.frame(piece = integer(), kind = character(), x = numeric(), y = num
 if (!is.null(LYAPUNOV)) {
   zv <- matrix(ev(LYAPUNOV, rep(gx, ng), rep(gy, each = ng), "LYAPUNOV"), ng, ng)
   vin <- zv[matrix(inside_g, ng, ng)]
-  if (all(is.na(vin))) stop("LYAPUNOV gives no finite value in the region; nothing was saved.")
+  if (all(is.na(vin))) stop("D2F-E1001: ", "LYAPUNOV gives no finite value in the region; nothing was saved.")
   v_lev <- if (!is.null(V_LEVELS)) sort(V_LEVELS) else {
     b <- pretty(c(min(vin, na.rm = TRUE), stats::quantile(vin, 0.5, na.rm = TRUE)), 6)
     b <- b[b > min(vin, na.rm = TRUE) & b < max(vin, na.rm = TRUE)]; utils::head(b, 5) }

@@ -108,7 +108,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.0.2"   # written into each figure's provenance record
+KIT_VERSION <- "2.1.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -157,7 +157,7 @@ fig_spec <- function() {
     w <- gsub("[^a-z]", "", tolower(target))
     if (w %in% c("doc", "docs", "document", "documents") ||
         (nchar(w) >= 6 && utils::adist(w, "document")[1, 1] <= 2))
-      stop(sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
+      stop("D2F-E1001: ", sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
                           "(Without TARGET, or with TARGET <- \"nature\", the figure is drawn for Nature.)"),
                    target))
   }
@@ -166,10 +166,10 @@ fig_spec <- function() {
                 min_pt = NATURE$min_pt, max_pt = NATURE$max_pt, tag_pt = NATURE$tag_pt))
   wmax <- get0("DOC_WIDTH_MM", ifnotfound = DOC$width_mm)
   if (!is.numeric(wmax) || length(wmax) != 1 || !is.finite(wmax) || wmax <= 0)
-    stop("DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
+    stop("D2F-E1001: ", "DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
   hmax <- get0("DOC_HEIGHT_MM", ifnotfound = DOC$max_height_mm)
   if (!is.numeric(hmax) || length(hmax) != 1 || !is.finite(hmax) || hmax <= 0 || hmax > DOC$max_height_mm)
-    stop(sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
+    stop("D2F-E1001: ", sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
                         "may be, in mm (e.g. 200 to leave room for a caption)."), DOC$max_height_mm))
   list(target = "document", name = "document", zoom = DOC$scale,
        text = function(pt) ifelse(pt > 0, pt + DOC$text_add_pt, pt),
@@ -223,7 +223,7 @@ nature_pdf_device <- function(family = FONT) {
     return(function(filename, width, height, bg = "white", ...)
       grDevices::quartz(type = "pdf", file = filename, width = width,
                         height = height, bg = bg))
-  stop("No PDF device can embed ", family, ": install Cairo support or use the SVG.")
+  stop("D2F-E6001: ", "No PDF device can embed ", family, ": install Cairo support or use the SVG.")
 }
 
 # The family the kit asks for: Arial, else Helvetica (the first one installed). With
@@ -298,7 +298,7 @@ local({
             "so with them a text-width failure (cut off, overlap, labels inside) may come from the font.")
     return(invisible())
   }
-  stop(paste0(
+  stop("D2F-E6001: ", paste0(
     "This computer would set the text in ", if (length(fu$bad)) fu$bad[1] else "no font at all",
     ", not Arial or Helvetica (Arial is missing, or the PDF device cannot use it). Nature accepts only ",
     "Arial or Helvetica, so the kit stops before drawing: nothing was drawn and nothing was saved. ",
@@ -934,7 +934,7 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     out[nrow(out) + 1, ] <<- list(check, if (isTRUE(ok)) "PASS" else if (soft) "WARN" else "FAIL", detail)
   }
   if (inherits(plot, "patchwork"))
-    stop("Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
+    stop("D2F-E1001: ", "Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
   parts <- if (inherits(plot, "ggplot")) list(plot) else plot
   sp <- fig_spec(); zoom <- sp$zoom
   if (sp$target == "nature") {
@@ -1362,10 +1362,10 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     message("Only the Font row fails, because Arial is not installed here (DATA2FIG_CHECK_WITHOUT_ARIAL); ",
             "the other checks continue, and nothing will be saved.")
   if (strict && any(fail)) {
-    if (sp$target == "nature") stop("Figure fails the Nature spec: fix the FAIL rows above before saving.")
+    if (sp$target == "nature") stop("D2F-E4001: ", "Figure fails the Nature spec: fix the FAIL rows above before saving.")
     too_big <- doc_size_problem(width_mm, height_mm, sp)
     other <- any(fail & !out$check %in% c("Width", "Height"))
-    stop("Figure fails the document spec: ", if (!is.null(too_big)) too_big,
+    stop("D2F-E4001: ", "Figure fails the document spec: ", if (!is.null(too_big)) too_big,
          if (is.null(too_big)) "fix the FAIL rows above before saving."
          else if (other) " Then fix the other FAIL rows above.")
   }
@@ -1693,9 +1693,9 @@ save_nature <- function(plot, name, width_mm, height_mm,
   sp <- fig_spec()
   if (sp$target == "document") {
     too_big <- doc_size_problem(width_mm, height_mm, sp)
-    if (!is.null(too_big)) stop(too_big, " Nothing was saved.")
+    if (!is.null(too_big)) stop("D2F-E4003: ", too_big, " Nothing was saved.")
     if (!inherits(plot, "ggplot"))
-      stop("Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
+      stop("D2F-E1001: ", "Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
            ". Pass the ggplot or patchwork object, or set TARGET <- \"nature\". Nothing was saved.")
     plot <- zoom_plot(plot, sp)
     width_mm <- width_mm * sp$zoom; height_mm <- height_mm * sp$zoom
@@ -1723,7 +1723,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
            paste(audit$hyphen_minus, collapse = ", ")) else "PASS"))
   if (length(audit$bad_fonts) || length(audit$overlaps) || length(audit$bad_sizes) || length(audit$outside) ||
       length(crossed) || length(audit$hyphen_minus))
-    stop("Rendered PDF fails the audit above: nothing was saved.",
+    stop("D2F-E4002: ", "Rendered PDF fails the audit above: nothing was saved.",
          if (length(audit$bad_fonts) && check_without_arial())
            paste0(" (DATA2FIG_CHECK_WITHOUT_ARIAL: the fonts fail because Arial is not installed here; the ",
                   "other lines are measured in the substitute font, which has Arial's widths only if it is ",
@@ -1759,20 +1759,20 @@ save_nature <- function(plot, name, width_mm, height_mm,
 # ---------------------------------------------------------------------------
 excel_as_csv <- function(path, sheet = 1, skip = 0) {
   if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = cran_repos())
-  if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
+  if (!file.exists(path)) stop("D2F-E2003: ", "No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
   sheets <- readxl::excel_sheets(path)
   sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
   if (length(sh) != 1 || is.na(sh) || !sh %in% sheets)
-    stop("Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
+    stop("D2F-E2003: ", "Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
   tb <- readxl::read_excel(path, sheet = sh, skip = skip, .name_repair = "minimal", guess_max = 10000)
   d <- as.data.frame(tb, stringsAsFactors = FALSE); names(d) <- names(tb)
   empty <- as.matrix(as.data.frame(lapply(d, function(v) is.na(v) | (is.character(v) & trimws(v) == ""))))
   keep_c <- if (ncol(d)) colSums(!empty) > 0 else logical(); keep_r <- if (ncol(d)) rowSums(!empty) > 0 else logical()
   nm <- names(d); d <- d[keep_r, keep_c, drop = FALSE]; nm <- nm[keep_c]
-  if (!nrow(d) || !ncol(d)) stop("Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
+  if (!nrow(d) || !ncol(d)) stop("D2F-E2003: ", "Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
   blank <- !nzchar(trimws(nm))
   if (sum(blank) >= max(1, ncol(d) - 1))
-    stop("The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
+    stop("D2F-E2003: ", "The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
   nm[blank] <- paste0("column_", which(blank)); nm <- make.unique(nm, sep = "_"); names(d) <- nm
   for (j in seq_along(d)) if (inherits(d[[j]], c("POSIXct", "Date"))) d[[j]] <- format(d[[j]], "%Y-%m-%d %H:%M:%S")
   for (j in seq_along(d)) if (is.character(d[[j]]) && all(is.na(d[[j]]) | grepl(" 00:00:00$", d[[j]]))) d[[j]] <- sub(" 00:00:00$", "", d[[j]])
@@ -1844,9 +1844,9 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
     nt <- if (exists("NAMES_TO")) NAMES_TO else "group"; vt <- if (exists("VALUES_TO")) VALUES_TO else "value"
     wd <- utils::read.csv(DATA_FILE, check.names = FALSE, colClasses = "character", na.strings = c("NA", ""))
     miss <- setdiff(WIDE_COLS, names(wd))
-    if (length(miss)) stop("WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
+    if (length(miss)) stop("D2F-E2001: ", "WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
     ids <- setdiff(names(wd), WIDE_COLS)
-    if (any(c(nt, vt) %in% ids)) stop("The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
+    if (any(c(nt, vt) %in% ids)) stop("D2F-E1001: ", "The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
     long <- do.call(rbind, lapply(WIDE_COLS, function(w) { x <- wd[ids]; x[[nt]] <- w; x[[vt]] <- wd[[w]]; x }))
     long <- long[!is.na(long[[vt]]) & nzchar(trimws(long[[vt]])), , drop = FALSE]
     DATA_FILE <- plain_csv(long, file.path(tempdir(), paste0("long_", basename(DATA_FILE))))
@@ -1855,11 +1855,11 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
 }
 if (exists("COLOURS") && length(COLOURS)) {
   series_names <- c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow")
-  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
+  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("D2F-E1001: ", "COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
   bad <- setdiff(names(COLOURS), names(nature_pal))
-  if (length(bad)) stop("COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E1001: ", "COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
   okc <- vapply(COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
   nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
   nature_series <- unname(nature_pal[series_names])
   message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
@@ -1913,15 +1913,15 @@ recolour <- function(p) {
 }
 apply_group_colours <- function(p) {
   if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(p)
-  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
+  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("D2F-E1001: ", "GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
   okc <- vapply(GROUP_COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
   assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen)
   p <- swap_fixed(recolour(p))
   lv <- get("levels", .gc_seen)
-  if (!length(lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
   p
 }
 apply_group_colours_list <- function(l) {
@@ -1930,9 +1930,9 @@ apply_group_colours_list <- function(l) {
   out <- lapply(l, function(p) { if (!inherits(p, "ggplot")) return(p); assign("levels", character(), envir = .gc_seen)
     q <- recolour(p); all_lv <<- c(all_lv, get("levels", .gc_seen)); q })
   out <- lapply(out, function(p) if (inherits(p, "ggplot")) swap_fixed(p) else p)
-  if (!length(all_lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(all_lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), all_lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
   out
 }
 
@@ -1980,7 +1980,7 @@ if (length(need_set)) {
           "Set at the top of the script:\n", paste(need_set, collapse = ""),
           "Optional: DATA_FILE <- \"densitometry.csv\" (columns lane, band, intensity,\n",
           "  loading_control_intensity) to use your own densitometry; NULL = the script measures the boxes.")
-  halt("Nothing was drawn: set ", and_list(c("IMAGE_FILE", "LANE_FILE", "BAND_FILE", "MARKER_FILE", "LOADING_CONTROL",
+  halt("D2F-E1001: ", "Nothing was drawn: set ", and_list(c("IMAGE_FILE", "LANE_FILE", "BAND_FILE", "MARKER_FILE", "LOADING_CONTROL",
        "SAME_BLOT")[c(is.null(IMAGE_FILE), is.null(LANE_FILE), is.null(BAND_FILE), is.null(MARKER_FILE),
        is.null(LOADING_CONTROL), is.null(SAME_BLOT))]), " at the top of the script (listed above), then press Source again.")
 }
@@ -1989,44 +1989,44 @@ one_txt <- function(x) is.character(x) && length(x) == 1 && !is.na(x) && nzchar(
 opt_txt <- function(x) is.null(x) || one_txt(x)
 quoted_flag <- function(x) is.character(x) && length(x) == 1 && !is.na(x) && toupper(trimws(x)) %in% c("TRUE", "FALSE", "T", "F")
 if (quoted_flag(SAME_BLOT))
-  halt("SAME_BLOT is the text \"", SAME_BLOT, "\" in quotes, which R does not read as a yes: write SAME_BLOT <- TRUE ",
+  halt("D2F-E1001: ", "SAME_BLOT is the text \"", SAME_BLOT, "\" in quotes, which R does not read as a yes: write SAME_BLOT <- TRUE ",
        "without quotes.")
 if (!isTRUE(SAME_BLOT))
-  halt("SAME_BLOT is not TRUE. Nature asks that the loading control comes from the same blot as the target ",
+  halt("D2F-E1001: ", "SAME_BLOT is not TRUE. Nature asks that the loading control comes from the same blot as the target ",
        "bands, and this script normalises only within one membrane (or gel). If the loading control was run on another ",
        "gel, it is a sample-processing control: show that blot separately and do not divide by it.")
-if (!one_txt(LOADING_CONTROL)) halt("LOADING_CONTROL must be one band name in quotes, e.g. \"GAPDH\".")
+if (!one_txt(LOADING_CONTROL)) halt("D2F-E1001: ", "LOADING_CONTROL must be one band name in quotes, e.g. \"GAPDH\".")
 if (!one_txt(ASSAY) || !ASSAY %in% c("immunoblot", "gel"))
-  halt("ASSAY must be \"immunoblot\" (western blot) or \"gel\" (bands detected in the gel itself: Coomassie, stain-free, ",
+  halt("D2F-E1001: ", "ASSAY must be \"immunoblot\" (western blot) or \"gel\" (bands detected in the gel itself: Coomassie, stain-free, ",
        "in-gel fluorescence, DNA or RNA gel).")
 MU <- if (one_txt(MARKER_UNIT)) c(kda = "kDa", bp = "bp", kb = "kb")[tolower(trimws(MARKER_UNIT))] else NA
-if (is.na(MU)) halt("MARKER_UNIT must be \"kDa\" (protein ladder), \"bp\" or \"kb\" (DNA or RNA ladder).")
+if (is.na(MU)) halt("D2F-E1001: ", "MARKER_UNIT must be \"kDa\" (protein ladder), \"bp\" or \"kb\" (DNA or RNA ladder).")
 MU <- unname(MU)
 if (!is.character(IMAGE_FILE) || !length(IMAGE_FILE) || anyNA(IMAGE_FILE))
-  halt("IMAGE_FILE must be the path to your blot image in quotes, e.g. \"blot.tif\" (or several: c(\"a.tif\", \"b.tif\")).")
+  halt("D2F-E1001: ", "IMAGE_FILE must be the path to your blot image in quotes, e.g. \"blot.tif\" (or several: c(\"a.tif\", \"b.tif\")).")
 for (s in c("LANE_FILE", "BAND_FILE", "MARKER_FILE", if (!is.null(DATA_FILE)) "DATA_FILE")) {
   v <- get(s)
-  if (!one_txt(v)) halt(s, " must be the path to one CSV file in quotes.")
+  if (!one_txt(v)) halt("D2F-E1001: ", s, " must be the path to one CSV file in quotes.")
   if (grepl("\\.(png|tiff?|jpe?g)$", v, ignore.case = TRUE))
-    halt(s, " is an image (", basename(v), "); it must be a CSV table (see the columns at the top of the script).")
+    halt("D2F-E2001: ", s, " is an image (", basename(v), "); it must be a CSV table (see the columns at the top of the script).")
 }
 for (f in c(IMAGE_FILE, LANE_FILE, BAND_FILE, MARKER_FILE, DATA_FILE))
-  if (!file.exists(f)) halt("File not found: ", f, " (the working directory is ", getwd(), "). Give the full path.")
-if (!one_num(WIDTH_MM) || !WIDTH_MM %in% c(89, 183)) halt("WIDTH_MM must be 89 (single column) or 183 (double column).")
+  if (!file.exists(f)) halt("D2F-E2003: ", "File not found: ", f, " (the working directory is ", getwd(), "). Give the full path.")
+if (!one_num(WIDTH_MM) || !WIDTH_MM %in% c(89, 183)) halt("D2F-E1001: ", "WIDTH_MM must be 89 (single column) or 183 (double column).")
 if (!is.null(STRIP_PAD_PX) && (!one_num(STRIP_PAD_PX) || STRIP_PAD_PX < 0 || STRIP_PAD_PX != round(STRIP_PAD_PX)))
-  halt("STRIP_PAD_PX must be NULL (automatic) or a whole number of pixels, 0 or more.")
-if (quoted_flag(BANDS_DARK)) halt("BANDS_DARK is the text \"", BANDS_DARK, "\" in quotes: write BANDS_DARK <- TRUE or ",
+  halt("D2F-E3001: ", "STRIP_PAD_PX must be NULL (automatic) or a whole number of pixels, 0 or more.")
+if (quoted_flag(BANDS_DARK)) halt("D2F-E1001: ", "BANDS_DARK is the text \"", BANDS_DARK, "\" in quotes: write BANDS_DARK <- TRUE or ",
                                   "BANDS_DARK <- FALSE without quotes.")
-if (!isTRUE(BANDS_DARK) && !isFALSE(BANDS_DARK)) halt("BANDS_DARK must be TRUE (dark bands on light) or FALSE (light bands on dark).")
+if (!isTRUE(BANDS_DARK) && !isFALSE(BANDS_DARK)) halt("D2F-E1001: ", "BANDS_DARK must be TRUE (dark bands on light) or FALSE (light bands on dark).")
 if (!is.null(DISPLAY_RANGE) && (!is.numeric(DISPLAY_RANGE) || length(DISPLAY_RANGE) != 2 || anyNA(DISPLAY_RANGE) ||
                                 DISPLAY_RANGE[2] <= DISPLAY_RANGE[1]))
-  halt("DISPLAY_RANGE must be NULL or two pixel values c(black, white) with black < white, e.g. c(0, 40000).")
+  halt("D2F-E1001: ", "DISPLAY_RANGE must be NULL or two pixel values c(black, white) with black < white, e.g. c(0, 40000).")
 if (!opt_txt(REFERENCE_GROUP) || !opt_txt(GROUP_TITLE) || !opt_txt(LEGEND_TITLE) || !opt_txt(REPRESENTATIVE_OF) ||
     !opt_txt(LANE_IS) || !opt_txt(QUANT_METHOD))
-  halt("REFERENCE_GROUP, GROUP_TITLE, LEGEND_TITLE, LANE_IS, QUANT_METHOD and REPRESENTATIVE_OF must be NULL or one ",
+  halt("D2F-E1001: ", "REFERENCE_GROUP, GROUP_TITLE, LEGEND_TITLE, LANE_IS, QUANT_METHOD and REPRESENTATIVE_OF must be NULL or one ",
        "piece of text in quotes.")
 if (!is.null(Y_TITLE) && (!is.character(Y_TITLE) || anyNA(Y_TITLE) || !length(Y_TITLE)))
-  halt("Y_TITLE must be NULL or text in quotes (one per target band, or one for all).")
+  halt("D2F-E1001: ", "Y_TITLE must be NULL or text in quotes (one per target band, or one for all).")
 need_pkg <- function(p)
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 need_pkg("patchwork")
@@ -2043,7 +2043,7 @@ read_tab <- function(file) {
   message("Reading ", path)
   # same checks in both modes: separator from the header line, and every line as many fields as the header
   txt <- csv_lines(path)
-  if (!length(txt) || !nzchar(trimws(txt[1]))) halt(basename(file), " is empty or its first line (the header) is blank.")
+  if (!length(txt) || !nzchar(trimws(txt[1]))) halt("D2F-E2003: ", basename(file), " is empty or its first line (the header) is blank.")
   seps <- c(",", ";", "\t")
   n_hdr <- vapply(seps, function(s) { tc <- textConnection(txt[1]); on.exit(close(tc))
     as.numeric(utils::count.fields(tc, sep = s, quote = "\"", comment.char = "")[1]) }, 1)
@@ -2055,7 +2055,7 @@ read_tab <- function(file) {
   if (length(nf) == length(txt)) {
     blank <- grepl("^[[:space:],;]*$", txt)
     bad <- which(!blank & !is.na(nf) & nf != nf[1])
-    if (length(bad)) halt(basename(file), ": CSV line ", bad[1], " has ", nf[bad[1]], " fields but the header (line 1) has ",
+    if (length(bad)) halt("D2F-E2003: ", basename(file), ": CSV line ", bad[1], " has ", nf[bad[1]], " fields but the header (line 1) has ",
                           nf[1], if (length(bad) > 1) paste0(" (also line(s) ", paste(utils::head(bad[-1], 8), collapse = ", "), ")") else "",
                           if (nf[bad[1]] > nf[1]) ". Remove the extra separator (often one at the end of the line)" else
                             ". Add the missing value(s) (leave a value empty between two separators if it is missing)",
@@ -2081,13 +2081,13 @@ tab_dens <- if (!is.null(DATA_FILE)) read_tab(DATA_FILE) else NULL
 ## ---- 5c. Check the tables (identical in both modes) -------------------------
 need_cols <- function(x, cols, header) {
   miss <- setdiff(cols, names(x))
-  if (length(miss)) halt(attr(x, "file"), " needs the column(s) ", paste(miss, collapse = ", "), "; it has: ",
+  if (length(miss)) halt("D2F-E2001: ", attr(x, "file"), " needs the column(s) ", paste(miss, collapse = ", "), "; it has: ",
                          paste(names(x), collapse = ", "), ". Expected header: ", header)
-  if (!nrow(x)) halt(attr(x, "file"), " has no rows.")
+  if (!nrow(x)) halt("D2F-E2003: ", attr(x, "file"), " has no rows.")
 }
 no_gaps <- function(x, cols) {
   m <- is.na(x[cols]); r <- which(rowSums(m) > 0)
-  if (length(r)) halt(attr(x, "file"), ": every row needs ", paste(cols, collapse = ", "), "; a value is missing on CSV line(s) ",
+  if (length(r)) halt("D2F-E2004: ", attr(x, "file"), ": every row needs ", paste(cols, collapse = ", "), "; a value is missing on CSV line(s) ",
                       paste(utils::head(attr(x, "line")[r], 10), collapse = ", "), ".")
 }
 fiji_hint <- paste0(" If these come from Fiji, remove the image's spatial scale (Analyze > Set Scale > Click to Remove ",
@@ -2095,7 +2095,7 @@ fiji_hint <- paste0(" If these come from Fiji, remove the image's spatial scale 
 num_col <- function(x, col, whole = FALSE, lo = -Inf, hint = "") {
   v <- x[[col]]; n <- suppressWarnings(as.numeric(v))
   bad <- !is.na(v) & (is.na(n) | !is.finite(n) | n < lo | (whole & abs(n - round(n)) > 1e-9))
-  if (any(bad)) halt("Column ", col, " of ", attr(x, "file"), " must hold ", if (whole) "whole numbers" else "numbers",
+  if (any(bad)) halt("D2F-E2001: ", "Column ", col, " of ", attr(x, "file"), " must hold ", if (whole) "whole numbers" else "numbers",
                      if (lo > -Inf) paste0(" of at least ", lo) else "", "; found '",
                      paste(utils::head(v[bad], 5), collapse = "', '"), "' on CSV line(s) ",
                      paste(utils::head(attr(x, "line")[bad], 10), collapse = ", "), ".",
@@ -2105,7 +2105,7 @@ num_col <- function(x, col, whole = FALSE, lo = -Inf, hint = "") {
 }
 one_gel <- function(x) for (nm in intersect(c("gel", "blot", "membrane"), names(x))) {
   u <- unique(stats::na.omit(x[[nm]]))
-  if (length(u) > 1) halt(attr(x, "file"), " lists ", length(u), " values in column ", nm, " (",
+  if (length(u) > 1) halt("D2F-E2001: ", attr(x, "file"), " lists ", length(u), " values in column ", nm, " (",
                           paste(utils::head(u, 5), collapse = ", "), "). This script draws and quantifies ONE blot: ",
                           "Nature does not accept quantitative comparison across gels. Make one figure per blot.")
 }
@@ -2117,12 +2117,12 @@ no_gaps(tab_lane, c("lane", "sample", "group"))
 lanes <- data.frame(lane = num_col(tab_lane, "lane", whole = TRUE, lo = 1), sample = tab_lane$sample,
                     grp = tab_lane$group, stringsAsFactors = FALSE)
 if (anyDuplicated(lanes$lane))
-  halt(attr(tab_lane, "file"), " lists gel lane(s) ", paste(unique(lanes$lane[duplicated(lanes$lane)]), collapse = ", "),
+  halt("D2F-E2005: ", attr(tab_lane, "file"), " lists gel lane(s) ", paste(unique(lanes$lane[duplicated(lanes$lane)]), collapse = ", "),
        " twice: each lane can be shown once.")
 lanes$ord <- seq_len(nrow(lanes))
 groups <- unique(lanes$grp)
 if (!is.null(REFERENCE_GROUP) && !REFERENCE_GROUP %in% groups)
-  halt("REFERENCE_GROUP \"", REFERENCE_GROUP, "\" is not a group in ", attr(tab_lane, "file"), "; groups: ",
+  halt("D2F-E1001: ", "REFERENCE_GROUP \"", REFERENCE_GROUP, "\" is not a group in ", attr(tab_lane, "file"), "; groups: ",
        paste(groups, collapse = ", "), ".")
 message(sprintf("[%s mode] %s: %d rows read, %d lanes shown in %d groups (%s)", toupper(MODE), attr(tab_lane, "file"),
                 attr(tab_lane, "n_read"), nrow(lanes), length(groups), paste(groups, collapse = ", ")))
@@ -2136,33 +2136,33 @@ read_blot <- function(f) {
     x <- round(x * (2^bits - 1))
   } else if (ext %in% c("tif", "tiff")) {
     need_pkg("tiff"); info <- tiff::readTIFF(f, all = TRUE, info = TRUE, payload = FALSE)
-    if (nrow(info) > 1) halt(nm, " has ", nrow(info), " pages: save each exposure or channel as its own file ",
+    if (nrow(info) > 1) halt("D2F-E1001: ", nm, " has ", nrow(info), " pages: save each exposure or channel as its own file ",
                              "and list them all in IMAGE_FILE.")
     if (!is.null(info$sample.format) && grepl("float", info$sample.format[1], ignore.case = TRUE))
-      halt(nm, " is a ", info$bits.per.sample[1], "-bit floating-point TIFF, i.e. a processed copy (such as Fiji's ",
+      halt("D2F-E1001: ", nm, " is a ", info$bits.per.sample[1], "-bit floating-point TIFF, i.e. a processed copy (such as Fiji's ",
            "32-bit type). Export the original 8- or 16-bit image from the imager or scanner software (Nature asks for ",
            "the unprocessed original) and set IMAGE_FILE to it.")
     x <- tiff::readTIFF(f, as.is = TRUE, info = TRUE); bits <- attr(x, "bits.per.sample")
     x <- array(as.numeric(x), dim(x))
-  } else halt("Image type '.", ext, "' is not supported (", nm, "): export the blot as PNG or TIFF ",
+  } else halt("D2F-E2003: ", "Image type '.", ext, "' is not supported (", nm, "): export the blot as PNG or TIFF ",
               "(not JPEG, which changes pixel values).")
   if (length(dim(x)) == 3) {
     k <- dim(x)[3]
     if (k == 2) x <- x[, , 1]
     else if (all(x[, , 1] == x[, , 2]) && all(x[, , 1] == x[, , 3])) x <- x[, , 1]
-    else halt(nm, " is a colour image. Export each channel of the blot as its own greyscale file and list the ",
+    else halt("D2F-E2001: ", nm, " is a colour image. Export each channel of the blot as its own greyscale file and list the ",
               "files in IMAGE_FILE (with an image column in BAND_FILE).")
   }
-  if (anyNA(x)) halt(nm, " contains ", sum(is.na(x)), " missing (NaN) pixel values.")
+  if (anyNA(x)) halt("D2F-E2005: ", nm, " contains ", sum(is.na(x)), " missing (NaN) pixel values.")
   list(v = matrix(as.numeric(x), nrow(x), ncol(x)), vmax = 2^bits - 1, bits = bits, depth = paste0(bits, "-bit"), name = nm)
 }
 imgs <- lapply(normalizePath(IMAGE_FILE), read_blot)
 img_names <- vapply(imgs, `[[`, "", "name")
-if (anyDuplicated(img_names)) halt("Two files in IMAGE_FILE have the same name (", img_names[duplicated(img_names)][1],
+if (anyDuplicated(img_names)) halt("D2F-E2001: ", "Two files in IMAGE_FILE have the same name (", img_names[duplicated(img_names)][1],
                                    "): rename one so the image column of BAND_FILE can tell them apart.")
 dims <- t(vapply(imgs, function(im) dim(im$v), integer(2)))
 if (nrow(unique(dims)) > 1)
-  halt("All images must be aligned exposures of the same membrane, with the same size; found ",
+  halt("D2F-E1001: ", "All images must be aligned exposures of the same membrane, with the same size; found ",
        paste(sprintf("%s %d x %d", img_names, dims[, 2], dims[, 1]), collapse = ", "), " (width x height in pixels).")
 h_px <- dims[1, 1]; w_px <- dims[1, 2]
 for (im in imgs) message(sprintf("  image %s: %d x %d pixels, %s greyscale, values %s to %s", im$name, w_px, h_px,
@@ -2227,23 +2227,23 @@ bx <- data.frame(lane = num_col(tab_band, "lane", whole = TRUE, lo = 1), band = 
                  x0 = xy$x0, x1 = xy$x1, y0 = xy$y0, y1 = xy$y1, line = attr(tab_band, "line"), stringsAsFactors = FALSE)
 if (length(imgs) > 1) {
   if (!"image" %in% names(tab_band))
-    halt("IMAGE_FILE lists ", length(imgs), " files, so ", attr(tab_band, "file"), " needs an image column saying which ",
+    halt("D2F-E1001: ", "IMAGE_FILE lists ", length(imgs), " files, so ", attr(tab_band, "file"), " needs an image column saying which ",
          "file each band is on (", paste(img_names, collapse = " or "), ").")
   no_gaps(tab_band, "image")
   bx$img <- match(basename(tab_band$image), img_names)
-  if (anyNA(bx$img)) halt("The image column of ", attr(tab_band, "file"), " names '", tab_band$image[is.na(bx$img)][1],
+  if (anyNA(bx$img)) halt("D2F-E2001: ", "The image column of ", attr(tab_band, "file"), " names '", tab_band$image[is.na(bx$img)][1],
                           "', which is not in IMAGE_FILE (", paste(img_names, collapse = ", "), ").")
 } else {
   bx$img <- 1L
   if ("image" %in% names(tab_band) && any(!is.na(tab_band$image) & basename(tab_band$image) != img_names[1]))
-    halt("The image column of ", attr(tab_band, "file"), " names a file that is not IMAGE_FILE (", img_names[1], ").")
+    halt("D2F-E2001: ", "The image column of ", attr(tab_band, "file"), " names a file that is not IMAGE_FILE (", img_names[1], ").")
 }
 bad <- bx$x1 < bx$x0 | bx$y1 < bx$y0 | bx$x1 > w_px - 1 | bx$y1 > h_px - 1
-if (any(bad)) halt(attr(tab_band, "file"), ": each box needs x_min <= x_max <= ", w_px - 1, " and y_min <= y_max <= ", h_px - 1,
+if (any(bad)) halt("D2F-E2005: ", attr(tab_band, "file"), ": each box needs x_min <= x_max <= ", w_px - 1, " and y_min <= y_max <= ", h_px - 1,
                    " (the image is ", w_px, " x ", h_px, " pixels, counted from 0); not so on CSV line(s) ",
                    paste(utils::head(bx$line[bad], 10), collapse = ", "), ".")
 if (is.null(DATA_FILE) && any(bx$y1 - bx$y0 < 2))
-  halt("To measure a band the box must be at least 3 pixel rows tall (its top and bottom rows give the background); ",
+  halt("D2F-E4003: ", "To measure a band the box must be at least 3 pixel rows tall (its top and bottom rows give the background); ",
        "too thin on CSV line(s) ", paste(utils::head(bx$line[bx$y1 - bx$y0 < 2], 10), collapse = ", "), " of ",
        attr(tab_band, "file"), ".")
 n_band_read <- attr(tab_band, "n_read")
@@ -2251,20 +2251,20 @@ off_lane <- !bx$lane %in% lanes$lane
 if (any(off_lane)) message(sprintf("  %s: %d rows for gel lane(s) not in %s (%s) are not used", attr(tab_band, "file"),
                                    sum(off_lane), attr(tab_lane, "file"), paste(sort(unique(bx$lane[off_lane])), collapse = ", ")))
 bx <- bx[!off_lane, , drop = FALSE]
-if (!nrow(bx)) halt(attr(tab_band, "file"), " has no rows for the lanes listed in ", attr(tab_lane, "file"), ".")
+if (!nrow(bx)) halt("D2F-E2003: ", attr(tab_band, "file"), " has no rows for the lanes listed in ", attr(tab_lane, "file"), ".")
 key <- paste(bx$lane, bx$band, sep = "\r")
-if (anyDuplicated(key)) halt(attr(tab_band, "file"), " has two boxes for lane ", bx$lane[duplicated(key)][1], ", band ",
+if (anyDuplicated(key)) halt("D2F-E2005: ", attr(tab_band, "file"), " has two boxes for lane ", bx$lane[duplicated(key)][1], ", band ",
                              bx$band[duplicated(key)][1], ": give one box per lane and band.")
 all_bands <- unique(bx$band)
-if (!LC %in% all_bands) halt("LOADING_CONTROL \"", LC, "\" is not a band in ", attr(tab_band, "file"), "; bands: ",
+if (!LC %in% all_bands) halt("D2F-E1001: ", "LOADING_CONTROL \"", LC, "\" is not a band in ", attr(tab_band, "file"), "; bands: ",
                              paste(all_bands, collapse = ", "), ".")
-if (length(all_bands) < 2) halt(attr(tab_band, "file"), " has only the loading control; add the target band(s).")
+if (length(all_bands) < 2) halt("D2F-E2005: ", attr(tab_band, "file"), " has only the loading control; add the target band(s).")
 img_of <- tapply(bx$img, bx$band, function(v) length(unique(v)))
-if (any(img_of > 1)) halt("Band ", names(img_of)[img_of > 1][1], " has boxes on more than one image: each band must ",
+if (any(img_of > 1)) halt("D2F-E9001: ", "Band ", names(img_of)[img_of > 1][1], " has boxes on more than one image: each band must ",
                           "come from one image.")
 miss <- expand.grid(lane = lanes$lane, band = all_bands, stringsAsFactors = FALSE)
 miss <- miss[!paste(miss$lane, miss$band, sep = "\r") %in% key, ]
-if (nrow(miss)) halt(attr(tab_band, "file"), " needs a box for every shown lane and band; missing: ",
+if (nrow(miss)) halt("D2F-E2004: ", attr(tab_band, "file"), " needs a box for every shown lane and band; missing: ",
                      paste(utils::head(sprintf("lane %d %s", miss$lane, miss$band), 8), collapse = ", "),
                      if (nrow(miss) > 8) ", ..." else "", ".")
 message(sprintf("  %s: %d rows read, %d boxes used (%d lanes x %d bands: %s)", attr(tab_band, "file"), n_band_read,
@@ -2272,16 +2272,16 @@ message(sprintf("  %s: %d rows read, %d boxes used (%d lanes x %d bands: %s)", a
 
 # markers: the user's ladder positions (never estimated)
 size_col <- intersect(c("size", "kda", "bp", "kb"), names(tab_mark))[1]
-if (is.na(size_col)) halt(attr(tab_mark, "file"), " needs a column size (or kda) with the ladder sizes and a column y ",
+if (is.na(size_col)) halt("D2F-E2001: ", attr(tab_mark, "file"), " needs a column size (or kda) with the ladder sizes and a column y ",
                           "with their pixel rows; it has: ", paste(names(tab_mark), collapse = ", "), ". Expected header: size,y")
 if (size_col != "size" && size_col != tolower(MU))
-  halt(attr(tab_mark, "file"), " gives the sizes in a column '", size_col, "', but MARKER_UNIT is \"", MU, "\": set MARKER_UNIT <- \"",
+  halt("D2F-E2001: ", attr(tab_mark, "file"), " gives the sizes in a column '", size_col, "', but MARKER_UNIT is \"", MU, "\": set MARKER_UNIT <- \"",
        c(kda = "kDa", bp = "bp", kb = "kb")[[size_col]], "\" (or name the column size).")
 need_cols(tab_mark, c(size_col, "y"), "size,y")
 no_gaps(tab_mark, c(size_col, "y"))
 mk <- data.frame(size = num_col(tab_mark, size_col, lo = 0), y = num_col(tab_mark, "y", TRUE, 0, fiji_hint))
-if (any(mk$size <= 0)) halt("Column ", size_col, " of ", attr(tab_mark, "file"), " must hold positive marker sizes.")
-if (any(mk$y > h_px - 1)) halt("Column y of ", attr(tab_mark, "file"), " must be a pixel row from 0 to ", h_px - 1, ".")
+if (any(mk$size <= 0)) halt("D2F-E2001: ", "Column ", size_col, " of ", attr(tab_mark, "file"), " must hold positive marker sizes.")
+if (any(mk$y > h_px - 1)) halt("D2F-E2001: ", "Column y of ", attr(tab_mark, "file"), " must be a pixel row from 0 to ", h_px - 1, ".")
 mk$label <- as.character(mk$size)
 message(sprintf("  %s: %d markers (%s %s)", attr(tab_mark, "file"), nrow(mk), paste(mk$label, collapse = ", "), MU))
 
@@ -2306,7 +2306,7 @@ if (!is.null(DATA_FILE)) {
                    stringsAsFactors = FALSE)
   n_dens_read <- attr(tab_dens, "n_read")
   unknown <- setdiff(unique(dn$band), c(all_bands))
-  if (length(unknown)) halt(attr(tab_dens, "file"), " quantifies band(s) ", paste(unknown, collapse = ", "), " that are not in ",
+  if (length(unknown)) halt("D2F-E1001: ", attr(tab_dens, "file"), " quantifies band(s) ", paste(unknown, collapse = ", "), " that are not in ",
                             attr(tab_band, "file"), ": every quantified band must be shown in panel a.")
   is_lc <- dn$band == LC
   if (any(is_lc)) message(sprintf("  %s: %d rows for the loading control itself are not used (its value belongs in ",
@@ -2316,13 +2316,13 @@ if (!is.null(DATA_FILE)) {
                                 sum(off), paste(sort(unique(dn$lane[off])), collapse = ", ")))
   dn <- dn[!is_lc & !off, , drop = FALSE]
   k2 <- paste(dn$lane, dn$band, sep = "\r")
-  if (anyDuplicated(k2)) halt(attr(tab_dens, "file"), " has two rows for lane ", dn$lane[duplicated(k2)][1], ", band ",
+  if (anyDuplicated(k2)) halt("D2F-E2005: ", attr(tab_dens, "file"), " has two rows for lane ", dn$lane[duplicated(k2)][1], ", band ",
                               dn$band[duplicated(k2)][1], ".")
   lc_var <- tapply(dn$lc, dn$lane, function(v) length(unique(stats::na.omit(v))) > 1)
   if (any(lc_var)) message("  note: loading_control_intensity differs between targets in lane(s) ",
                            paste(names(lc_var)[lc_var], collapse = ", "), "; each target is divided by the value on its own row")
   q_bands <- intersect(targets, unique(dn$band))
-  if (!length(q_bands)) halt(attr(tab_dens, "file"), " has no rows for a target band of the shown lanes.")
+  if (!length(q_bands)) halt("D2F-E2003: ", attr(tab_dens, "file"), " has no rows for a target band of the shown lanes.")
   if (length(setdiff(targets, q_bands)))
     message("  shown in panel a but not quantified (no rows in ", attr(tab_dens, "file"), "): ",
             paste(setdiff(targets, q_bands), collapse = ", "))
@@ -2352,7 +2352,7 @@ if (!is.null(DATA_FILE)) {
   })
   src_txt <- NULL
 }
-if (n_t > 8) halt(n_t, " target bands to quantify: at most 8 densitometry panels fit; make one figure per set of targets.")
+if (n_t > 8) halt("D2F-E4003: ", n_t, " target bands to quantify: at most 8 densitometry panels fit; make one figure per set of targets.")
 
 ## ---- 5d. Measure, normalise, summarise (the second part that differs by MODE) -
 ##  background of a box: interquartile mean of its top and bottom pixel rows;
@@ -2447,7 +2447,7 @@ if (MODE == "sql") {
 if (is.null(DATA_FILE)) {
   lc_m <- meas[meas$is_lc, ]
   if (sum(lc_m$intensity > 0) <= nrow(lc_m) / 2)
-    halt("The ", LC, " boxes measure at or below their local background in ", sum(lc_m$intensity <= 0), " of ", nrow(lc_m),
+    halt("D2F-E1001: ", "The ", LC, " boxes measure at or below their local background in ", sum(lc_m$intensity <= 0), " of ", nrow(lc_m),
          " lanes, so the bands look ", if (DARK) "LIGHTER" else "DARKER", " than the background. ", if (DARK)
            "If your blot has light bands on a dark background (fluorescence, digital chemiluminescence, raw imager TIFF), set BANDS_DARK <- FALSE. " else
            "If your blot has dark bands on a light background (film, Coomassie, inverted export), set BANDS_DARK <- TRUE. ",
@@ -2476,16 +2476,16 @@ if (n_out) message("  excluded (no ratio can be formed): ",
 if (nrow(le0)) message("  at or below background, kept at their value: ",
                        paste(sprintf("lane %d %s (%s)", le0$lane, le0$band, as.character(signif(le0$intensity, 4))), collapse = ", "))
 if (!is.null(ref) && anyNA(q$value))
-  halt("REFERENCE_GROUP \"", ref, "\" has no usable value for ", paste(unique(q$band[is.na(q$value)]), collapse = ", "),
+  halt("D2F-E1001: ", "REFERENCE_GROUP \"", ref, "\" has no usable value for ", paste(unique(q$band[is.na(q$value)]), collapse = ", "),
        ", so nothing can be set relative to it. Choose another group or set REFERENCE_GROUP <- NULL.")
 if (!is.null(ref) && nrow(q)) {
   ref_m <- tapply(q$ratio[q$grp == ref], q$band[q$grp == ref], mean)
   if (any(ref_m <= 0))
-    halt("The mean ratio of REFERENCE_GROUP \"", ref, "\" is not above 0 for ", paste(names(ref_m)[ref_m <= 0], collapse = ", "),
+    halt("D2F-E3001: ", "The mean ratio of REFERENCE_GROUP \"", ref, "\" is not above 0 for ", paste(names(ref_m)[ref_m <= 0], collapse = ", "),
          ": the target is not above background in that group, so nothing can be set relative to it. Choose another ",
          "group or set REFERENCE_GROUP <- NULL.")
 }
-if (!nrow(q)) halt("No ratio could be formed: every target value is missing, or the loading control is missing or not above 0 ",
+if (!nrow(q)) halt("D2F-E2005: ", "No ratio could be formed: every target value is missing, or the loading control is missing or not above 0 ",
                    "in every lane.")
 gone <- setdiff(targets, unique(q$band))
 if (length(gone)) {
@@ -2520,7 +2520,7 @@ tags_b <- letters[1 + seq_len(n_t)]
 y_titles <- if (is.null(Y_TITLE)) {
   if (is.null(ref)) paste0("Ratio of ", targets, " to ", LC) else paste0("Relative ", targets, "/", LC)
 } else if (length(Y_TITLE) == 1) rep(Y_TITLE, n_t) else if (length(Y_TITLE) == n_t) Y_TITLE else
-  halt("Y_TITLE has ", length(Y_TITLE), " entries; give one for all panels or one per target (", n_t, ": ",
+  halt("D2F-E1001: ", "Y_TITLE has ", length(Y_TITLE), " entries; give one for all panels or one per target (", n_t, ": ",
        paste(targets, collapse = ", "), ").")
 minus_lab <- function(b) sub("^-", "\u2212", scales::transform_identity()$format(b))
 swarm_mm <- function(y, dia) {                              # compact beeswarm: offsets (mm) along the category only
@@ -2625,7 +2625,7 @@ repeat {
   pr <- pr - 1
 }
 if (is.null(fit))
-  halt("The points of the densitometry panels do not fit side by side at ", W, " mm: a group has many lanes of nearly ",
+  halt("D2F-E3001: ", "The points of the densitometry panels do not fit side by side at ", W, " mm: a group has many lanes of nearly ",
        "equal value, which are spread sideways so that each can be seen. ",
        if (W < 183) "Set WIDTH_MM <- 183." else "Show fewer groups in one figure.")
 L <- fit$L; P <- fit$P; per_row <- L$pr; rows_b <- L$rows
@@ -2679,14 +2679,14 @@ runs$px <- runs$c1 - runs$c0 + 1
 n_run <- nrow(runs)
 if (n_run > 1) for (i in 1:(n_run - 1)) for (j in (i + 1):n_run)
   if (runs$c0[i] <= runs$c1[j] && runs$c0[j] <= runs$c1[i])
-    halt("The boxes of lanes ", runs$first[i], "-", runs$last[i], " and ", runs$first[j], "-", runs$last[j],
+    halt("D2F-E2005: ", "The boxes of lanes ", runs$first[i], "-", runs$last[i], " and ", runs$first[j], "-", runs$last[j],
          " overlap in x, so the same pixels would be shown twice at non-adjacent positions: narrow the boxes.")
 # markers inside each strip (exact rows), and label widths
 mk_in <- do.call(rbind, lapply(seq_len(n_strip), function(k) {
   m <- mk[mk$y >= strips[[k]]$r0 & mk$y <= strips[[k]]$r1, ]
   if (nrow(m)) data.frame(strip = k, m) else NULL
 }))
-if (is.null(mk_in)) halt("None of the markers in ", attr(tab_mark, "file"), " lies inside a cropped strip (rows ",
+if (is.null(mk_in)) halt("D2F-E1001: ", "None of the markers in ", attr(tab_mark, "file"), " lies inside a cropped strip (rows ",
                          paste(vapply(strips, function(s) paste0(s$r0, "-", s$r1), ""), collapse = ", "),
                          "). Nature asks for size markers beside every cropped blot: raise STRIP_PAD_PX ",
                          "until each strip includes at least one marker row.")
@@ -2699,7 +2699,7 @@ tot_px <- sum(runs$px)
 strip_px <- vapply(strips, function(s) s$r1 - s$r0 + 1, 1)
 lane_px <- stats::median(lane_x1 - lane_x0 + 1)
 s_w <- (W - 2 * side - tag_w - lc_w - bw - gap_run * (n_run - 1)) / tot_px
-if (s_w <= 0) halt("Band names and marker labels leave no room for the blot at ", W, " mm: shorten the band names or ",
+if (s_w <= 0) halt("D2F-E1001: ", "Band names and marker labels leave no room for the blot at ", W, " mm: shorten the band names or ",
                    "set WIDTH_MM <- 183.")
 s_lane <- 7 / lane_px                                       # at most 7 mm per lane at final size
 lane_mm_at <- function(s) {                                 # lane centres and edges in mm from the image's left edge
@@ -2741,7 +2741,7 @@ v_fixed <- function(s) {                                    # height of everythi
 s <- min(s_w, s_lane)
 for (it in 1:3) {
   s_h <- (NATURE$max_height_mm - rows_b * Hrow - v_fixed(s)) / sum(strip_px)
-  if (s_h <= 0) halt("The strips do not fit in Nature's 170 mm height above ", rows_b, " row(s) of densitometry panels: ",
+  if (s_h <= 0) halt("D2F-E1001: ", "The strips do not fit in Nature's 170 mm height above ", rows_b, " row(s) of densitometry panels: ",
                      "crop fewer rows (STRIP_PAD_PX), show fewer bands or targets",
                      if (W < 183) ", or set WIDTH_MM <- 183" else "", ".")
   s <- min(s_w, s_lane, s_h)

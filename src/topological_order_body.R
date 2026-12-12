@@ -13,10 +13,10 @@ arcs <- data.frame(from = c("A", "A", "G", "C", "C", "D", "E", "E", "F", "B"),
 
 ## ---- check the arcs ------------------------------------------------------------
 if (!nrow(arcs) || anyNA(arcs$from) || anyNA(arcs$to) || any(arcs$from == "" | arcs$to == ""))
-  stop("Every arc needs a `from` and a `to` node.")
-if (any(arcs$from == arcs$to)) stop("A node cannot depend on itself (self-loop): ",
+  stop("D2F-E2005: ", "Every arc needs a `from` and a `to` node.")
+if (any(arcs$from == arcs$to)) stop("D2F-E2005: ", "A node cannot depend on itself (self-loop): ",
                                     paste(unique(arcs$from[arcs$from == arcs$to]), collapse = ", "))
-if (anyDuplicated(arcs[, c("from", "to")])) stop("Each arc may be listed only once.")
+if (anyDuplicated(arcs[, c("from", "to")])) stop("D2F-E2005: ", "Each arc may be listed only once.")
 ids <- sort(unique(c(arcs$from, arcs$to)))
 
 ## ---- Kahn's algorithm with longest-path layers -----------------------------------
@@ -32,7 +32,7 @@ while (length(ready)) {
   }
 }
 if (length(order_out) < length(ids))
-  stop("The graph has a cycle, so no topological order exists. These nodes lie on a cycle ",
+  stop("D2F-E2005: ", "The graph has a cycle, so no topological order exists. These nodes lie on a cycle ",
        "or depend on one: ", paste(setdiff(ids, order_out), collapse = ", "), ".")
 message("Graph: ", length(ids), " nodes, ", nrow(arcs), " arcs, ", max(layer) + 1, " layers.")
 

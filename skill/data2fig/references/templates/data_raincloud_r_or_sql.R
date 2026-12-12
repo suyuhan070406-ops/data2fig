@@ -27,12 +27,12 @@ stopifnot(MODE %in% c("sql", "r"))
 demo <- is.null(DATA_FILE)
 if (demo) { input <- datasets::chickwts; input$feed <- as.character(input$feed)
   message("Using the built-in demo data: datasets::chickwts") } else message("Reading data from ", normalizePath(DATA_FILE))
-if (!STYLE %in% c("raincloud", "violin")) stop("STYLE must be \"raincloud\" or \"violin\"; nothing was saved.")
+if (!STYLE %in% c("raincloud", "violin")) stop("D2F-E1001: ", "STYLE must be \"raincloud\" or \"violin\"; nothing was saved.")
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- if (demo) "Weight at 6 weeks (g)" else VALUE_COL
 if (is.null(GROUP_LABEL)) GROUP_LABEL <- if (demo) "Feed" else GROUP_COL
 if (is.null(ROW_NOUN)) ROW_NOUN <- if (demo) "chicks" else "observations"
 need_cols <- function(have) { miss <- setdiff(c(VALUE_COL, GROUP_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set VALUE_COL and GROUP_COL at the top; nothing was saved.") }
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set VALUE_COL and GROUP_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
 if (MODE == "sql") {
@@ -52,19 +52,19 @@ if (MODE == "sql") {
 rownames(pts) <- NULL; n <- nrow(pts)
 message(sprintf("[%s mode] rows read: %d; %d complete rows", toupper(MODE), n_in, n))
 grp_n <- table(pts$grp); k <- length(grp_n)
-if (k < 2 || k > 10) stop("There are ", k, " groups; this figure shows 2 to 10; nothing was saved.")
-if (any(grp_n < 5)) stop("Group(s) with fewer than 5 values (", paste(names(grp_n)[grp_n < 5], collapse = ", "), "): show the points alone (box-plot template); nothing was saved.")
+if (k < 2 || k > 10) stop("D2F-E3001: ", "There are ", k, " groups; this figure shows 2 to 10; nothing was saved.")
+if (any(grp_n < 5)) stop("D2F-E3001: ", "Group(s) with fewer than 5 values (", paste(names(grp_n)[grp_n < 5], collapse = ", "), "): show the points alone (box-plot template); nothing was saved.")
 
 ## ---- 5b. Densities, boxes, test (same in both modes) -------------------------------------------------
 med <- tapply(pts$v, pts$grp, stats::median)
-lev <- if (!is.null(GROUP_ORDER)) { if (!setequal(GROUP_ORDER, names(grp_n))) stop("GROUP_ORDER must list exactly the groups: ", paste(names(grp_n), collapse = ", "), "; nothing was saved."); GROUP_ORDER } else names(sort(med))
+lev <- if (!is.null(GROUP_ORDER)) { if (!setequal(GROUP_ORDER, names(grp_n))) stop("D2F-E1001: ", "GROUP_ORDER must list exactly the groups: ", paste(names(grp_n), collapse = ", "), "; nothing was saved."); GROUP_ORDER } else names(sort(med))
 pts$x <- match(pts$grp, lev)
 dens <- do.call(rbind, lapply(lev, function(g) { v <- pts$v[pts$grp == g]; d <- stats::density(v, bw = "nrd0", from = min(v), to = max(v), n = 256)
   data.frame(grp = g, y = d$x, w = d$y) }))
 dens$w <- 0.38 * dens$w / max(dens$w); dens$x <- match(dens$grp, lev)
 box <- do.call(rbind, lapply(lev, function(g) { v <- pts$v[pts$grp == g]; q <- stats::quantile(v, c(0.25, 0.5, 0.75), names = FALSE); iqr <- q[3] - q[1]
   data.frame(grp = g, x = match(g, lev), q1 = q[1], med = q[2], q3 = q[3], lo = min(v[v >= q[1] - 1.5 * iqr]), hi = max(v[v <= q[3] + 1.5 * iqr]), n = length(v)) }))
-if (stats::sd(pts$v) == 0) stop("Every value is the same; there is no distribution to show; nothing was saved.")
+if (stats::sd(pts$v) == 0) stop("D2F-E2005: ", "Every value is the same; there is no distribution to show; nothing was saved.")
 flat <- names(grp_n)[tapply(pts$v, pts$grp, function(v) stats::sd(v) == 0)[names(grp_n)]]
 kw <- stats::kruskal.test(v ~ factor(grp), data = pts)
 set.seed(1); pts$jit <- stats::runif(n, -1, 1)
@@ -79,7 +79,7 @@ px_pt <- if (rain) pts$x - 0.22 + 0.1 * pts$jit else pts$x + 0.12 * pts$jit
 bx <- if (rain) box$x else box$x; bw <- if (rain) 0.05 else 0.06
 ax <- nice_axis(pts$v)
 rot <- max(text_width_mm(lev, NATURE$small_pt)) > 0.9 * (W - 16) / k   # tilt group names only when they do not fit
-if (max(text_width_mm(lev, NATURE$small_pt)) > 22) stop("Group names up to about 20 characters fit under the axis; the longest is ", lev[which.max(nchar(lev))], ". Shorten them (and explain in the legend); nothing was saved.")
+if (max(text_width_mm(lev, NATURE$small_pt)) > 22) stop("D2F-E4003: ", "Group names up to about 20 characters fit under the axis; the longest is ", lev[which.max(nchar(lev))], ". Shorten them (and explain in the legend); nothing was saved.")
 fig <- ggplot() +
   geom_polygon(data = poly, aes(px, py, group = grp), fill = tint(nature_pal[["blue"]], 0.65), colour = nature_pal[["blue"]], linewidth = pt_line(0.4)) +
   geom_point(data = transform(pts, px = px_pt), aes(px, v), shape = 16, size = 0.7, colour = nature_pal[["grey_dark"]], alpha = 0.8) +

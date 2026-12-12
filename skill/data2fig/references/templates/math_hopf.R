@@ -40,18 +40,18 @@ EQUATION  <- NULL  # the equations as printed in the legend; NULL = written from
 ##                                                              (183 x 66 mm)
 ## =========================================================================
 library(patchwork)
-for (nm in c("F_X", "F_Y")) if (!is.function(get(nm))) stop(nm, " must be a function of x, y and mu; nothing was saved.")
+for (nm in c("F_X", "F_Y")) if (!is.function(get(nm))) stop("D2F-E1001: ", nm, " must be a function of x, y and mu; nothing was saved.")
 rng_ok <- function(r) is.numeric(r) && length(r) == 2 && all(is.finite(r)) && r[2] > r[1]
-for (nm in c("MU_RANGE", "X_RANGE", "Y_RANGE")) if (!rng_ok(get(nm))) stop(nm, " must be two increasing numbers (from, to); nothing was saved.")
+for (nm in c("MU_RANGE", "X_RANGE", "Y_RANGE")) if (!rng_ok(get(nm))) stop("D2F-E1001: ", nm, " must be two increasing numbers (from, to); nothing was saved.")
 if (!is.numeric(MU_SHOW) || length(MU_SHOW) != 1 || !is.finite(MU_SHOW) || MU_SHOW < MU_RANGE[1] || MU_SHOW > MU_RANGE[2])
-  stop("MU_SHOW must be one value inside MU_RANGE; nothing was saved.")
-if (!is.numeric(T_END) || length(T_END) != 1 || !is.finite(T_END) || T_END <= 0) stop("T_END must be one positive number; nothing was saved.")
+  stop("D2F-E1001: ", "MU_SHOW must be one value inside MU_RANGE; nothing was saved.")
+if (!is.numeric(T_END) || length(T_END) != 1 || !is.finite(T_END) || T_END <= 0) stop("D2F-E1001: ", "T_END must be one positive number; nothing was saved.")
 sx <- diff(X_RANGE); sy <- diff(Y_RANGE)
 fx <- function(x, y, mu) F_X(x, y, mu) + 0 * x                   # + 0 * x: a constant becomes a vector
 fy <- function(x, y, mu) F_Y(x, y, mu) + 0 * x
 tst <- tryCatch(suppressWarnings(c(fx(X_RANGE[1] + c(0.3, 0.6) * sx, Y_RANGE[1] + c(0.4, 0.7) * sy, rep(MU_SHOW, 2)),
                                    fy(X_RANGE[1] + c(0.3, 0.6) * sx, Y_RANGE[1] + c(0.4, 0.7) * sy, rep(MU_SHOW, 2)))), error = function(e) NULL)
-if (length(tst) != 4) stop("F_X and F_Y must work on whole vectors of x, y and mu (use ifelse(), not if()); nothing was saved.")
+if (length(tst) != 4) stop("D2F-E1001: ", "F_X and F_Y must work on whole vectors of x, y and mu (use ifelse(), not if()); nothing was saved.")
 demo <- is.null(SYSTEM_OF) && identical(deparse(body(F_X)), "-x + 0.08 * y + x^2 * y") && identical(deparse(body(F_Y)), "mu - 0.08 * y - x^2 * y")
 if (is.null(SYSTEM_OF)) SYSTEM_OF <- if (demo) "Sel'kov's model of glycolysis (a = 0.08)" else "the system"
 if (is.null(MU_NAME)) MU_NAME <- if (demo) "b" else "\u03bc"
@@ -91,7 +91,7 @@ equilibria <- function(mus) {
 }
 mus <- seq(MU_RANGE[1], MU_RANGE[2], length.out = 161)
 eq <- equilibria(mus)
-if (!nrow(eq)) stop("No equilibrium was found inside X_RANGE and Y_RANGE for any mu in MU_RANGE; nothing was saved.")
+if (!nrow(eq)) stop("D2F-E2005: ", "No equilibrium was found inside X_RANGE and Y_RANGE for any mu in MU_RANGE; nothing was saved.")
 tr_at <- function(m, x0, y0) { r <- newton(x0, y0, m, 30); J <- jac(r$x, r$y, m); J$a + J$d }
 seg <- list(); hopf <- list()
 for (k in seq_len(length(mus) - 1)) { A <- eq[eq$k == k, ]; B <- eq[eq$k == k + 1, ]
@@ -155,7 +155,7 @@ kind <- if (is.null(hopf)) character() else {
 
 ## ---- 5c. The trajectory at MU_SHOW ----------------------------------------------------------------
 es <- eqc[abs(eqc$mu - MU_SHOW) < 1e-12, ]
-if (!nrow(es)) stop("No equilibrium inside X_RANGE and Y_RANGE at MU_SHOW; nothing was saved.")
+if (!nrow(es)) stop("D2F-E2005: ", "No equilibrium inside X_RANGE and Y_RANGE at MU_SHOW; nothing was saved.")
 e0 <- es[order(es$stable, -es$det), ][1, ]                         # an unstable one if there is one
 cyc_show <- cyc[abs(cyc$mu - MU_SHOW) < 1e-12, ]; has_cycle <- nrow(cyc_show) > 0
 p_show <- if (has_cycle) cyc_show$period[1] else 2 * pi / sqrt(max(e0$det, 1e-12))
@@ -164,7 +164,7 @@ x <- e0$x + (if (has_cycle || !e0$stable) 0.05 else 0.3) * sx; y <- e0$y
 tc <- data.frame(t = 0, x = x, y = y); keep <- unique(round(seq(1, n_c, length.out = 3000)))
 P <- matrix(NA_real_, n_c, 2)
 for (s in seq_len(n_c)) { r <- suppressWarnings(rk4(x, y, MU_SHOW, hc)); x <- r$x; y <- r$y; if (far(x, y)) break; P[s, ] <- c(x, y) }
-if (anyNA(P)) stop("The trajectory at MU_SHOW leaves the region (or the equations give NaN); nothing was saved.")
+if (anyNA(P)) stop("D2F-E2005: ", "The trajectory at MU_SHOW leaves the region (or the equations give NaN); nothing was saved.")
 tc <- rbind(tc, data.frame(t = keep * hc, x = P[keep, 1], y = P[keep, 2]))
 d_end <- sqrt(((es$x - P[n_c, 1]) / sx)^2 + ((es$y - P[n_c, 2]) / sy)^2); k_end <- which.min(d_end)
 end_txt <- if (d_end[k_end] < 0.01) { if (abs(es$x[k_end] - e0$x) < 1e-9 * sx && abs(es$y[k_end] - e0$y) < 1e-9 * sy) "returns to it" else

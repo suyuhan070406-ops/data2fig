@@ -38,8 +38,8 @@ POINTS_NOUN <- NULL  # what a point is, plural, e.g. "cells"
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("deldir", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
-if (!is.numeric(N_SIM) || N_SIM < 19 || N_SIM > 999) stop("N_SIM must be a number from 19 to 999; nothing was saved.")
-if (!CROSS_NULL %in% c("shift", "labels")) stop("CROSS_NULL must be \"shift\" or \"labels\"; nothing was saved.")
+if (!is.numeric(N_SIM) || N_SIM < 19 || N_SIM > 999) stop("D2F-E1001: ", "N_SIM must be a number from 19 to 999; nothing was saved.")
+if (!CROSS_NULL %in% c("shift", "labels")) stop("D2F-E1001: ", "CROSS_NULL must be \"shift\" or \"labels\"; nothing was saved.")
 demo <- is.null(DATA_FILE)
 if (demo) {
   if (!requireNamespace("spatstat.data", quietly = TRUE)) install.packages("spatstat.data", repos = cran_repos())
@@ -55,7 +55,7 @@ has_type <- !is.null(TYPE_COL) && nzchar(TYPE_COL)
 unit_txt <- if (is.null(UNIT)) "units" else UNIT
 need <- c(X_COL, Y_COL, if (has_type) TYPE_COL)
 need_cols <- function(have) { miss <- setdiff(need, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set X_COL, Y_COL and TYPE_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read the positions, count missing values (the only part that differs by MODE) ----------
@@ -91,23 +91,23 @@ if (MODE == "sql") {
 rownames(d) <- NULL; n <- nrow(d)
 message(sprintf("[%s mode] rows read: %d; missing or non-numeric %s in %d, %s in %d%s; %d used", toupper(MODE), cnt$n_in,
                 X_COL, cnt$na_x, Y_COL, cnt$na_y, if (has_type) sprintf(", %s missing in %d", TYPE_COL, cnt$na_t) else "", n))
-if (n < 10) stop("Only ", n, " points with a position: a spatial analysis needs at least 10; nothing was saved.")
+if (n < 10) stop("D2F-E3001: ", "Only ", n, " points with a position: a spatial analysis needs at least 10; nothing was saved.")
 if (anyDuplicated(d[, c("x", "y")])) message("Note: ", sum(duplicated(d[, c("x", "y")])), " points share a position with another.")
 win <- if (is.null(WINDOW)) c(range(d$x), range(d$y)) else WINDOW
 if (is.null(WINDOW) && (win[1] == win[2] || win[3] == win[4]))
-  stop("All points lie on one line, so the smallest rectangle holding them has no area; set WINDOW to the observed field; nothing was saved.")
+  stop("D2F-E1001: ", "All points lie on one line, so the smallest rectangle holding them has no area; set WINDOW to the observed field; nothing was saved.")
 if (!is.numeric(win) || length(win) != 4 || win[1] >= win[2] || win[3] >= win[4])
-  stop("WINDOW must be c(xmin, xmax, ymin, ymax) with xmin < xmax and ymin < ymax; nothing was saved.")
+  stop("D2F-E1001: ", "WINDOW must be c(xmin, xmax, ymin, ymax) with xmin < xmax and ymin < ymax; nothing was saved.")
 outside <- sum(d$x < win[1] | d$x > win[2] | d$y < win[3] | d$y > win[4])
-if (outside) stop(outside, if (outside == 1) " point lies" else " points lie", " outside WINDOW; set WINDOW to the observed field; nothing was saved.")
+if (outside) stop("D2F-E1001: ", outside, if (outside == 1) " point lies" else " points lie", " outside WINDOW; set WINDOW to the observed field; nothing was saved.")
 Wx <- win[2] - win[1]; Wy <- win[4] - win[3]; A <- Wx * Wy
 if (has_type) {
   types <- names(sort(table(d$type), decreasing = TRUE)); types <- types[order(-table(d$type)[types], types, method = "radix")]
   if (length(types) < 2) { has_type <- FALSE } else if (length(types) > 3)
-    stop(TYPE_COL, " has ", length(types), " types; at most 3 can be shown; nothing was saved.")
+    stop("D2F-E4003: ", TYPE_COL, " has ", length(types), " types; at most 3 can be shown; nothing was saved.")
 }
 rmax <- if (is.null(R_MAX)) min(Wx, Wy) / 4 else R_MAX
-if (!is.numeric(rmax) || rmax <= 0 || rmax > min(Wx, Wy) / 2) stop("R_MAX must be positive and at most half the shorter side of the window; nothing was saved.")
+if (!is.numeric(rmax) || rmax <= 0 || rmax > min(Wx, Wy) / 2) stop("D2F-E1001: ", "R_MAX must be positive and at most half the shorter side of the window; nothing was saved.")
 rs <- seq(0, rmax, length.out = 101)
 
 ## ---- 5b. Ripley's K and L (translation correction), envelopes, tests ------------------------------

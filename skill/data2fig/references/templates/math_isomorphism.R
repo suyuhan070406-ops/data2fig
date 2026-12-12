@@ -25,13 +25,13 @@ GRAPH_H  <- NULL
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph", repos = cran_repos())
 parse_edges <- function(txt, nm) {
   parts <- trimws(unlist(strsplit(paste(txt, collapse = ","), ",", fixed = TRUE))); parts <- parts[nzchar(parts)]
-  if (!length(parts)) stop(nm, " has no edges; nothing was saved.")
+  if (!length(parts)) stop("D2F-E2005: ", nm, " has no edges; nothing was saved.")
   pr <- strsplit(parts, "-", fixed = TRUE)
   bad <- parts[vapply(pr, function(p) length(p) != 2 || any(!nzchar(trimws(p))), TRUE)]
-  if (length(bad)) stop(nm, ": each edge must be written u-v; not: ", paste(bad, collapse = "; "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E2005: ", nm, ": each edge must be written u-v; not: ", paste(bad, collapse = "; "), "; nothing was saved.")
   e <- data.frame(from = trimws(vapply(pr, `[`, "", 1)), to = trimws(vapply(pr, `[`, "", 2)))
-  if (any(e$from == e$to)) stop(nm, ": loops are not drawn by this template; nothing was saved.")
-  if (anyDuplicated(t(apply(e, 1, sort)))) stop(nm, ": an edge is listed twice; nothing was saved.")
+  if (any(e$from == e$to)) stop("D2F-E2005: ", nm, ": loops are not drawn by this template; nothing was saved.")
+  if (anyDuplicated(t(apply(e, 1, sort)))) stop("D2F-E2005: ", nm, ": an edge is listed twice; nothing was saved.")
   e
 }
 eg <- parse_edges(EDGES_G, "EDGES_G"); eh <- parse_edges(EDGES_H, "EDGES_H")
@@ -39,11 +39,11 @@ demo <- is.null(GRAPH_G) && is.null(GRAPH_H) && identical(EDGES_G, "0-1, 1-2, 2-
 if (is.null(GRAPH_G)) GRAPH_G <- if (demo) "the Petersen graph" else "G"
 if (is.null(GRAPH_H)) GRAPH_H <- if (demo) "the Kneser graph K(5,2)" else "H"
 vg <- unique(c(rbind(eg$from, eg$to))); vh <- unique(c(rbind(eh$from, eh$to)))
-if (length(vg) > 20 || length(vh) > 20) stop("At most 20 vertices per graph can be drawn legibly here; nothing was saved.")
+if (length(vg) > 20 || length(vh) > 20) stop("D2F-E4003: ", "At most 20 vertices per graph can be drawn legibly here; nothing was saved.")
 for (L in list(list(LAYOUT_G, vg, "LAYOUT_G"), list(LAYOUT_H, vh, "LAYOUT_H"))) if (!is.null(L[[1]]) && length(extra <- setdiff(L[[1]]$vertex, L[[2]])))
-  stop(L[[3]], " names vertices with no edge (", paste(extra, collapse = ", "), "); every vertex must be in an edge here, so isolated vertices cannot be compared; nothing was saved.")
+  stop("D2F-E2005: ", L[[3]], " names vertices with no edge (", paste(extra, collapse = ", "), "); every vertex must be in an edge here, so isolated vertices cannot be compared; nothing was saved.")
 long <- c(vg, vh)[text_width_mm(c(vg, vh), NATURE$small_pt) > 2 * 3.2 - 0.8]
-if (length(long)) stop("Vertex names too wide for their circles: ", paste(unique(long), collapse = ", "), "; use names of up to 3 characters; nothing was saved.")
+if (length(long)) stop("D2F-E4003: ", "Vertex names too wide for their circles: ", paste(unique(long), collapse = ", "), "; use names of up to 3 characters; nothing was saved.")
 g <- igraph::graph_from_data_frame(eg, directed = FALSE, vertices = data.frame(name = vg))
 h <- igraph::graph_from_data_frame(eh, directed = FALSE, vertices = data.frame(name = vh))
 
@@ -53,7 +53,7 @@ map <- NULL
 if (iso) {
   m <- as.integer(igraph::isomorphisms(g, h, method = "vf2")[[1]])     # m[i]: the H vertex matched to G vertex i
   ok <- function(mm) all(apply(igraph::as_edgelist(g, names = FALSE), 1, function(e) igraph::are_adjacent(h, mm[e[1]], mm[e[2]])))
-  if (!ok(m)) { m2 <- order(m); if (ok(m2)) m <- m2 else stop("Internal check of the isomorphism failed; nothing was saved.") }
+  if (!ok(m)) { m2 <- order(m); if (ok(m2)) m <- m2 else stop("D2F-E9002: ", "Internal check of the isomorphism failed; nothing was saved.") }
   map <- data.frame(G = vg, H = vh[m])
 }
 inv <- function(x) list(vertices = igraph::vcount(x), edges = igraph::ecount(x), degrees = unname(sort(igraph::degree(x), decreasing = TRUE)),
@@ -67,7 +67,7 @@ fmt_inv <- function(k, v) switch(k, degrees = paste(v, collapse = ", "), biparti
 ## ---- 5b. Layouts and drawing on one canvas ------------------------------------------------------
 W <- 183; H <- 66; PW <- W / 3; R <- 3.2
 lay_of <- function(L, vs, kind) {
-  if (!is.null(L)) { if (!all(vs %in% L$vertex)) stop("A LAYOUT is missing positions for some vertices; nothing was saved.")
+  if (!is.null(L)) { if (!all(vs %in% L$vertex)) stop("D2F-E1001: ", "A LAYOUT is missing positions for some vertices; nothing was saved.")
     return(cbind(as.numeric(L$x[match(vs, L$vertex)]), as.numeric(L$y[match(vs, L$vertex)]))) }
   if (kind == "petersen") { a <- (90 - 72 * 0:4) * pi / 180; return(rbind(cbind(cos(a), sin(a)), 0.45 * cbind(cos(a), sin(a)))) }
   a <- (90 - 360 * (seq_along(vs) - 1) / length(vs)) * pi / 180; cbind(cos(a), sin(a))

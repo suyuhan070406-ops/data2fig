@@ -55,7 +55,7 @@ if (!demo && (!nzchar(xy_unit) && (is.null(X_TITLE) || is.null(Y_TITLE)) || !nzc
   message("No unit given: set XY_UNIT and Z_UNIT (or X_TITLE, Y_TITLE, Z_TITLE) in the header; ",
           "until then the check warns \"no unit in parentheses\".")
 cols <- c(x = X_COL, y = Y_COL, z = Z_COL)
-no_cols <- function(have) stop("The data need the columns ", paste(setdiff(cols, have), collapse = ", "),
+no_cols <- function(have) stop("D2F-E2001: ", "The data need the columns ", paste(setdiff(cols, have), collapse = ", "),
                                " (set X_COL, Y_COL and Z_COL in the header). Columns found: ",
                                paste(have, collapse = ", "), call. = FALSE)
 
@@ -94,7 +94,7 @@ if (MODE == "sql") {
 }
 rownames(grid) <- NULL
 if (any(n_bad > 0))
-  stop("Values that are not numbers: ", paste(sprintf("%s in %d rows", names(n_bad)[n_bad > 0], n_bad[n_bad > 0]),
+  stop("D2F-E2002: ", "Values that are not numbers: ", paste(sprintf("%s in %d rows", names(n_bad)[n_bad > 0], n_bad[n_bad > 0]),
        collapse = "; "), ". Fix them in the CSV (write missing values as empty cells or NA).", call. = FALSE)
 n_out <- n_in - nrow(grid)
 message(sprintf("[%s mode] cells read: %d, used: %d, excluded: %d; missing values: %s, total %d%s",
@@ -103,16 +103,16 @@ message(sprintf("[%s mode] cells read: %d, used: %d, excluded: %d; missing value
                 if (sum(n_na) > n_out) " (some rows miss more than one)" else ""))
 
 ## ---- 5b. Grid, contour levels and colour key (identical in both modes) ------
-if (nrow(grid) < 4) stop("Fewer than 4 complete cells: there is nothing to map.", call. = FALSE)
+if (nrow(grid) < 4) stop("D2F-E3001: ", "Fewer than 4 complete cells: there is nothing to map.", call. = FALSE)
 if (anyDuplicated(grid[c("x", "y")]))
-  stop(sum(duplicated(grid[c("x", "y")])), " rows repeat an (x, y) position already used: ",
+  stop("D2F-E2005: ", sum(duplicated(grid[c("x", "y")])), " rows repeat an (x, y) position already used: ",
        "the CSV must have one row per grid cell.", call. = FALSE)
 spacing <- function(u, what) {
   u <- sort(unique(u))
-  if (length(u) < 2) stop("Only one distinct ", what, " position: a map needs at least two.", call. = FALSE)
+  if (length(u) < 2) stop("D2F-E3001: ", "Only one distinct ", what, " position: a map needs at least two.", call. = FALSE)
   d <- min(diff(u)); k <- (u - u[1]) / d
   if (any(abs(k - round(k)) > 1e-6))
-    stop("The ", what, " positions are not equally spaced (smallest step ", signif(d, 4), "): this ",
+    stop("D2F-E1001: ", "The ", what, " positions are not equally spaced (smallest step ", signif(d, 4), "): this ",
          "figure needs a regular grid, so interpolate the data onto one first.", call. = FALSE)
   list(step = d, n = round(max(k)) + 1)
 }
@@ -121,7 +121,7 @@ n_holes <- gx$n * gy$n - nrow(grid)
 xlim <- range(grid$x) + c(-0.5, 0.5) * gx$step     # the frame is the edge of the outer cells,
 ylim <- range(grid$y) + c(-0.5, 0.5) * gy$step     # so the colour fills the panel
 zr <- range(grid$z)
-if (diff(zr) == 0) stop("The mapped value is constant (", zr[1], "): nothing to colour or contour.", call. = FALSE)
+if (diff(zr) == 0) stop("D2F-E2005: ", "The mapped value is constant (", zr[1], "): nothing to colour or contour.", call. = FALSE)
 zstep <- diff(pretty(zr, n = 6))[1]                       # contour interval from the data
 key_b <- signif(seq(floor(zr[1] / zstep + 1e-9), ceiling(zr[2] / zstep - 1e-9)) * zstep, 12)
 zlim  <- range(key_b)                                     # colour key ends at labelled ticks

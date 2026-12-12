@@ -27,10 +27,10 @@ quantity <- function(lab) {            # "Mass (carat)" -> "mass"; acronyms keep
 xq <- quantity(x_lab); yq <- quantity(y_lab)
 check_cols <- function(fields, is_num) {
   need <- c(X_COL, Y_COL); miss <- setdiff(need, fields)
-  if (length(miss)) stop(sprintf("Column(s) %s (X_COL / Y_COL) not in the data. Columns found: %s",
+  if (length(miss)) stop("D2F-E2001: ", sprintf("Column(s) %s (X_COL / Y_COL) not in the data. Columns found: %s",
                                  paste(miss, collapse = ", "), paste(fields, collapse = ", ")))
   bad <- need[!is_num[match(need, fields)]]
-  if (length(bad)) stop(sprintf("Column(s) %s must hold numbers only (check for text such as units or '<1').",
+  if (length(bad)) stop("D2F-E2002: ", sprintf("Column(s) %s must hold numbers only (check for text such as units or '<1').",
                                 paste(bad, collapse = ", ")))
 }
 q <- function(v) paste0('"', gsub('"', '""', v), '"')      # quote a column name for SQL
@@ -82,7 +82,7 @@ why_col <- sprintf(c("%s missing in %d", "%s missing in %d", "%s not above zero 
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (%s; a row can fail more than one)",
                 toupper(MODE), n_in, n_used, n_in - n_used, paste(why_col, collapse = ", ")))
 if (n_used < 3 || length(unique(obs$lx)) < 2)
-  stop(sprintf("Need at least 3 rows with both %s and %s above zero, and more than one distinct %s; found %d usable rows.",
+  stop("D2F-E3001: ", sprintf("Need at least 3 rows with both %s and %s above zero, and more than one distinct %s; found %d usable rows.",
                X_COL, Y_COL, X_COL, n_used))
 stopifnot(sum(bins$n) == n_used)
 bins$x0 <- (bins$ix - 0.5) * BIN; bins$x1 <- (bins$ix + 0.5) * BIN

@@ -39,53 +39,53 @@ if (!is_set(REF_FILE)) {
               vapply(names(crystal)[!crystal], item, ""))
 }
 if (length(need))
-  stop("Input missing: this script draws YOUR powder XRD pattern and contains no demo data, ",
+  stop("D2F-E1001: ", "Input missing: this script draws YOUR powder XRD pattern and contains no demo data, ",
        "so nothing was drawn.\nSet these at the top of the script, then press Source again:\n",
        paste(need, collapse = "\n"), call. = FALSE)
 use_list <- is_set(REF_FILE)
 if (use_list && (crystal[["LATTICE_A"]] || crystal[["STRUCTURE"]]))
-  stop("Set EITHER REF_FILE (a peak list) OR LATTICE_A and STRUCTURE (a computed cubic reference), not both.",
+  stop("D2F-E1001: ", "Set EITHER REF_FILE (a peak list) OR LATTICE_A and STRUCTURE (a computed cubic reference), not both.",
        call. = FALSE)
 for (k in c("DATA_FILE", "REF_FILE")) {
   f <- base::get(k)
   if (!is_set(f)) next
   if (!(is.character(f) && length(f) == 1))
-    stop(k, " must be one file name in quotes, e.g. \"scan.xy\" or \"C:/Users/me/data/scan.xy\".", call. = FALSE)
+    stop("D2F-E1001: ", k, " must be one file name in quotes, e.g. \"scan.xy\" or \"C:/Users/me/data/scan.xy\".", call. = FALSE)
   if (!file.exists(f) || dir.exists(f))
-    stop(k, " not found: ", f, " (the working directory is ", getwd(), "). Write the full path in quotes with ",
+    stop("D2F-E1001: ", k, " not found: ", f, " (the working directory is ", getwd(), "). Write the full path in quotes with ",
          "forward slashes, e.g. \"C:/Users/me/data/scan.xy\", or put the file in the working directory ",
          "(RStudio: Session > Set Working Directory > Choose Directory).", call. = FALSE)
 }
 for (k in c("SAMPLE_NAME", "REF_LABEL", "REF_SOURCE", "INTENSITY_UNIT", "PROCESSING"))
   if (!is.null(base::get(k)) && !(is.character(base::get(k)) && length(base::get(k)) == 1))
-    stop(k, " must be NULL or one piece of text in quotes.", call. = FALSE)
+    stop("D2F-E1001: ", k, " must be NULL or one piece of text in quotes.", call. = FALSE)
 if (crystal[["WAVELENGTH"]] && !(is.numeric(WAVELENGTH) && length(WAVELENGTH) == 1 &&
                                  WAVELENGTH > 0.1 && WAVELENGTH < 5))
-  stop("WAVELENGTH must be one number in angstrom between 0.1 and 5, e.g. 1.5406 for Cu K-alpha1.", call. = FALSE)
+  stop("D2F-E1001: ", "WAVELENGTH must be one number in angstrom between 0.1 and 5, e.g. 1.5406 for Cu K-alpha1.", call. = FALSE)
 if (use_list) {
   REF_POS_KIND <- tolower(REF_POS_KIND)
   if (!identical(REF_POS_KIND, "2theta") && !identical(REF_POS_KIND, "d"))
-    stop("REF_POS_KIND must be \"2theta\" (degrees) or \"d\" (d-spacing in angstrom).", call. = FALSE)
+    stop("D2F-E1001: ", "REF_POS_KIND must be \"2theta\" (degrees) or \"d\" (d-spacing in angstrom).", call. = FALSE)
   if (REF_POS_KIND == "d" && !crystal[["WAVELENGTH"]])
-    stop("REF_POS_KIND = \"d\" needs WAVELENGTH (angstrom) to turn the d-spacings into 2theta.", call. = FALSE)
+    stop("D2F-E1001: ", "REF_POS_KIND = \"d\" needs WAVELENGTH (angstrom) to turn the d-spacings into 2theta.", call. = FALSE)
   if (!(is.null(REF_HKL_COL) || (is.character(REF_HKL_COL) && length(REF_HKL_COL) %in% c(1, 3))))
-    stop("REF_HKL_COL must be NULL (no labels), one column name (e.g. \"hkl\") or three (c(\"h\", \"k\", \"l\")).",
+    stop("D2F-E1001: ", "REF_HKL_COL must be NULL (no labels), one column name (e.g. \"hkl\") or three (c(\"h\", \"k\", \"l\")).",
          call. = FALSE)
   if (REF_POS_KIND == "2theta" && !crystal[["WAVELENGTH"]])
     message("WAVELENGTH is not set: the legend asks you to state it. The 2theta positions in REF_FILE must be ",
             "for the wavelength you measured with.")
 } else {
   if (!(is.numeric(LATTICE_A) && length(LATTICE_A) == 1 && LATTICE_A > 0))
-    stop("LATTICE_A must be one positive number in angstrom, e.g. 5.431.", call. = FALSE)
+    stop("D2F-E1001: ", "LATTICE_A must be one positive number in angstrom, e.g. 5.431.", call. = FALSE)
   keys <- c(simple = "simple", sc = "simple", primitive = "simple", simplecubic = "simple", bcc = "bcc",
             bodycentredcubic = "bcc", bodycenteredcubic = "bcc", fcc = "fcc", facecentredcubic = "fcc",
             facecenteredcubic = "fcc", diamond = "diamond", diamondcubic = "diamond")
   STRUCT <- unname(keys[tolower(gsub("[^A-Za-z]", "", as.character(STRUCTURE)[1]))])
   if (is.na(STRUCT))
-    stop("STRUCTURE must be \"simple\", \"bcc\", \"fcc\" or \"diamond\"; found \"", STRUCTURE, "\".", call. = FALSE)
+    stop("D2F-E1001: ", "STRUCTURE must be \"simple\", \"bcc\", \"fcc\" or \"diamond\"; found \"", STRUCTURE, "\".", call. = FALSE)
 }
 if (!is.null(TTH_RANGE) && !(is.numeric(TTH_RANGE) && length(TTH_RANGE) == 2 && TTH_RANGE[1] < TTH_RANGE[2]))
-  stop("TTH_RANGE must be NULL or c(from, to) in degrees, with from < to.", call. = FALSE)
+  stop("D2F-E1001: ", "TTH_RANGE must be NULL or c(from, to) in degrees, with from < to.", call. = FALSE)
 message("Reading the measured pattern from ", normalizePath(DATA_FILE))
 if (use_list) message("Reading the reference peak list from ", normalizePath(REF_FILE))
 
@@ -114,7 +114,7 @@ show_line <- function(s) {
 }
 sep_name <- c("," = "commas", ";" = "semicolons", "\t" = "tabs", " " = "spaces")
 comma_stop <- function(k, i, s)
-  stop(k, " has numbers with a comma in them (line ", i, ": ", show_line(s), "): a decimal comma or a ",
+  stop("D2F-E1001: ", k, " has numbers with a comma in them (line ", i, ": ", show_line(s), "): a decimal comma or a ",
        "thousands separator. Save the file with a decimal point and no thousands separators: replace a ",
        "decimal comma by a point (10,02 -> 10.02) and delete a thousands separator (9,860 -> 9860).", call. = FALSE)
 file_lines <- function(f, k) {                         # non-blank lines with their line numbers
@@ -124,7 +124,7 @@ file_lines <- function(f, k) {                         # non-blank lines with th
     if (length(b) >= 2 && any(b == as.raw(0))) (if (b[2] == as.raw(0)) "UTF-16LE" else "UTF-16BE") else ""
   if (nzchar(utf16)) {
     txt <- iconv(list(b), utf16, "UTF-8")
-    if (is.na(txt)) stop(k, " holds bytes that are not text: save it as plain text (UTF-8).", call. = FALSE)
+    if (is.na(txt)) stop("D2F-E1001: ", k, " holds bytes that are not text: save it as plain text (UTF-8).", call. = FALSE)
     message(k, " is saved as Unicode (", utf16, "): read as such.")
   } else {
     if (length(b) >= 3 && all(b[1:3] == as.raw(c(0xef, 0xbb, 0xbf)))) b <- b[-(1:3)]
@@ -167,7 +167,7 @@ read_table <- function(L, k) {                         # header row, data rows, 
     isc <- lapply(fl, function(v) grepl(comma_rx, v))
     cm <- which(vapply(seq_along(fl), function(j) any(isc[[j]]) && sum(isn[[j]] | isc[[j]]) >= 2, NA))
     if (length(cm)) comma_stop(k, L$i[cm[1]], L$line[cm[1]])
-    stop(k, " has no rows that hold two numbers separated by ", sep_name[[sep]], ". Numbers need a decimal ",
+    stop("D2F-E2003: ", k, " has no rows that hold two numbers separated by ", sep_name[[sep]], ". Numbers need a decimal ",
          "point and no thousands separators.", call. = FALSE)
   }
   hdr <- NULL; top <- first - 1
@@ -179,7 +179,7 @@ read_table <- function(L, k) {                         # header row, data rows, 
   width <- if (is.null(hdr)) length(fl[[first]]) else length(hdr)
   ex <- rows[vapply(fl[rows], function(v) length(v) > width && any(nzchar(v[-seq_len(width)])), NA)]
   if (length(ex))
-    stop(k, " line ", L$i[ex[1]], " holds more values than ", if (is.null(hdr)) "the first data row" else
+    stop("D2F-E2003: ", k, " line ", L$i[ex[1]], " holds more values than ", if (is.null(hdr)) "the first data row" else
          "the header row has names", " (", show_line(L$line[ex[1]]), "): a comma inside a number (thousands ",
          "separator or decimal comma)? Use a decimal point and no thousands separators.", call. = FALSE)
   list(sep = sep, hdr = hdr, i = L$i[rows], lines = L$line[rows], fields = fl[rows], n_top = top,
@@ -204,7 +204,7 @@ if (meas_csv) {
   tb <- read_table(ml, "DATA_FILE")
   if (is.null(tb$hdr)) {
     if (!is.null(TTH_COL) || !is.null(INT_COL))
-      stop("DATA_FILE has no header row (its first line is data: ", show_line(tb$first_line), "), so TTH_COL ",
+      stop("D2F-E2003: ", "DATA_FILE has no header row (its first line is data: ", show_line(tb$first_line), "), so TTH_COL ",
            "and INT_COL cannot be found by name: set both to NULL (2theta and intensity are then the first two ",
            "columns) or add a header row.", call. = FALSE)
     message("DATA_FILE has no header row: its first two columns are read as 2theta and intensity.")
@@ -213,7 +213,7 @@ if (meas_csv) {
     want <- x_trim(c(if (is.null(TTH_COL)) tb$hdr[1] else TTH_COL, if (is.null(INT_COL)) tb$hdr[2] else INT_COL))
     miss <- setdiff(want, tb$hdr)
     if (length(miss))
-      stop("DATA_FILE (.csv) needs a 2theta column and an intensity column. Not found: ",
+      stop("D2F-E2003: ", "DATA_FILE (.csv) needs a 2theta column and an intensity column. Not found: ",
            paste(miss, collapse = ", "), ". Its header row (line ", tb$hdr_i, ", columns separated by ",
            sep_name[[tb$sep]], ") has: ", paste(tb$hdr, collapse = ", "),
            ". Set TTH_COL and INT_COL at the top of the script to two of these names.", call. = FALSE)
@@ -239,14 +239,14 @@ if (meas_csv) {
     tab <- table(n_lead[dl]); n_val <- as.integer(names(tab)[which.max(tab)])
     if (n_val >= 4) {
       j <- dl[n_lead[dl] == n_val][1]
-      stop("DATA_FILE looks like a counts-only file: its lines hold ", n_val, " numbers each (line ", ml$i[j],
+      stop("D2F-E1001: ", "DATA_FILE looks like a counts-only file: its lines hold ", n_val, " numbers each (line ", ml$i[j],
            ": ", show_line(ml$line[j]), "), as in a Rigaku .asc or GSAS/DBWS .dat file, which lists counts ",
            "only and gives 2theta in its header. Export 2theta and intensity as two columns (e.g. a .xy file) ",
            "and set DATA_FILE to that file.", call. = FALSE)
     }
     if (length(tab) > 1) {
       j <- dl[n_lead[dl] != n_val][1]
-      stop("Lines of DATA_FILE hold different numbers of values (",
+      stop("D2F-E2001: ", "Lines of DATA_FILE hold different numbers of values (",
            paste(sprintf("%d line%s with %s", tab, ifelse(tab == 1, "", "s"), names(tab)), collapse = ", "),
            "), e.g. line ", ml$i[j], ": ", show_line(ml$line[j]), ". A comma inside a number (thousands ",
            "separator or decimal comma), or an extra column on some lines? Each data line must hold 2theta and ",
@@ -265,12 +265,12 @@ if (meas_csv) {
 if (use_list) {
   rt <- read_table(file_lines(REF_FILE, "REF_FILE"), "REF_FILE")
   if (is.null(rt$hdr))
-    stop("REF_FILE needs a header row naming its columns (its first line is data: ", show_line(rt$first_line),
+    stop("D2F-E2003: ", "REF_FILE needs a header row naming its columns (its first line is data: ", show_line(rt$first_line),
          ").", call. = FALSE)
   want <- c(REF_POS_COL, REF_INT_COL, REF_HKL_COL); miss <- setdiff(want, rt$hdr)
   if (length(miss)) {
     hk <- rt$hdr[tolower(rt$hdr) %in% c("h", "k", "l")]
-    stop("REF_FILE needs the columns ", paste(want, collapse = ", "), "; not found: ", paste(miss, collapse = ", "),
+    stop("D2F-E1001: ", "REF_FILE needs the columns ", paste(want, collapse = ", "), "; not found: ", paste(miss, collapse = ", "),
          ". The file has: ", paste(rt$hdr, collapse = ", "), " (separated by ", sep_name[[rt$sep]],
          "). Set REF_POS_COL, REF_INT_COL and REF_HKL_COL at the top of the script",
          if (length(hk) == 3 && any(miss %in% REF_HKL_COL))
@@ -393,7 +393,7 @@ if (meas_csv) {
   }
 }
 if (nrow(pts) < 10)
-  stop("Fewer than 10 usable points in DATA_FILE (", nrow(pts), "). ", if (meas_csv)
+  stop("D2F-E3001: ", "Fewer than 10 usable points in DATA_FILE (", nrow(pts), "). ", if (meas_csv)
     "Check TTH_COL and INT_COL, and that the columns hold plain numbers with a decimal point."
     else "Each data line must hold 2theta and intensity as plain numbers with a decimal point.", call. = FALSE)
 # a column header naming q, d or chi: the pattern is not against 2theta
@@ -404,11 +404,11 @@ x_word <- if (length(x_tok)) x_tok[1] else ""
 looks_hdr <- meas_csv || (length(x_tok) %in% 2:4 && !any(grepl(num_rx, x_tok)) && !grepl("[=:]", x_head))
 if (looks_hdr && grepl("^([qQ]|[dD]|chi|Chi|CHI)([_ (\\[]|$)|^[dD]-?spacing", x_word) ||
     looks_hdr && grepl("nm\\^?-1|nm\\^?\\{-1\\}|1/nm|(A|\u00c5)\\^?-1|1/(A|\u00c5)([^A-Za-z]|$)", x_head))
-  stop("The column header of DATA_FILE (", show_line(x_head), ") says the first column is ", x_word,
+  stop("D2F-E2001: ", "The column header of DATA_FILE (", show_line(x_head), ") says the first column is ", x_word,
        ", not 2theta. This script draws intensity against 2theta in degrees: export the pattern against ",
        "2theta, or ", if (meas_csv) "set TTH_COL to the 2theta column." else "convert it first.", call. = FALSE)
 if (min(pts$two_theta) <= 0 || max(pts$two_theta) >= 180)
-  stop(sprintf("2theta must lie between 0 and 180 degrees; DATA_FILE has %g to %g. %s", min(pts$two_theta),
+  stop("D2F-E2003: ", sprintf("2theta must lie between 0 and 180 degrees; DATA_FILE has %g to %g. %s", min(pts$two_theta),
                max(pts$two_theta), if (meas_csv) paste0("Is TTH_COL the 2theta column? The header row has: ",
                paste(tb$hdr, collapse = ", "), ".") else "Is the first number on each line 2theta?"), call. = FALSE)
 # One scan per file: in file order 2theta runs one way; parts that run back over the
@@ -424,11 +424,11 @@ if (max(part) > 1) {
     short <- which(tabulate(part) < 3)                 # a stray line or two out of 2theta order
     if (length(short) && max(part) <= 3) {
       k <- which(part %in% short)[1]
-      stop(sprintf(paste0("Line %d of DATA_FILE (%s) breaks the 2theta order of the scan: a header line read as ",
+      stop("D2F-E1001: ", sprintf(paste0("Line %d of DATA_FILE (%s) breaks the 2theta order of the scan: a header line read as ",
                           "data? Delete it or put # in front of it."), pts$i[k],
                    show_line(ml$line[match(pts$i[k], ml$i)])), call. = FALSE)
     }
-    stop(sprintf(paste0("DATA_FILE looks like more than one scan: 2theta goes %s from %g (line %d) to %g (line %d), ",
+    stop("D2F-E1001: ", sprintf(paste0("DATA_FILE looks like more than one scan: 2theta goes %s from %g (line %d) to %g (line %d), ",
                         "and the parts cover the same angles (%s degrees). Drawn as one line they would zigzag. ",
                         "Keep one scan per file."), if (dirn > 0) "back" else "up", pts$two_theta[j], pts$i[j],
                  pts$two_theta[j + 1], pts$i[j + 1],
@@ -440,7 +440,7 @@ if (max(part) > 1) {
 pts <- pts[order(pts$two_theta, pts$i, method = "radix"), ]; rownames(pts) <- NULL
 n_dup <- sum(diff(pts$two_theta) == 0)
 if (n_dup > 0.01 * nrow(pts))
-  stop(sprintf(paste0("DATA_FILE has %d repeated 2theta values among %d points: is it more than one scan, or ",
+  stop("D2F-E1001: ", sprintf(paste0("DATA_FILE has %d repeated 2theta values among %d points: is it more than one scan, or ",
                       "several detectors? Keep one scan per file."), n_dup, nrow(pts)), call. = FALSE)
 if (n_dup > 0)
   message(nn(n_dup, "2theta value"), if (n_dup == 1) " occurs" else " occur", " more than once in DATA_FILE; ",
@@ -473,7 +473,7 @@ if (any(iso) && !all(iso)) {
                      paste(head(pts$i[iso], 5), collapse = ", "),
                      paste(head(signif(pts$two_theta[iso], 4), 5), collapse = ", "), was(sum(iso)))
   pts <- pts[!iso, ]; rownames(pts) <- NULL
-  if (nrow(pts) < 10) stop("Fewer than 10 points left in DATA_FILE after the isolated points.", call. = FALSE)
+  if (nrow(pts) < 10) stop("D2F-E3001: ", "Fewer than 10 points left in DATA_FILE after the isolated points.", call. = FALSE)
 }
 n_range_out <- 0
 if (!is.null(TTH_RANGE)) {
@@ -481,9 +481,9 @@ if (!is.null(TTH_RANGE)) {
   n_range_out <- sum(!inr); pts <- pts[inr, ]; rownames(pts) <- NULL
   message(sprintf("TTH_RANGE %g-%g degrees: %d points outside it are not drawn; %d drawn",
                   TTH_RANGE[1], TTH_RANGE[2], n_range_out, nrow(pts)))
-  if (nrow(pts) < 10) stop("Fewer than 10 points inside TTH_RANGE.", call. = FALSE)
+  if (nrow(pts) < 10) stop("D2F-E3001: ", "Fewer than 10 points inside TTH_RANGE.", call. = FALSE)
 }
-if (diff(range(pts$intensity)) <= 0) stop("The intensity is the same at every point: nothing to draw.", call. = FALSE)
+if (diff(range(pts$intensity)) <= 0) stop("D2F-E2005: ", "The intensity is the same at every point: nothing to draw.", call. = FALSE)
 xr <- range(pts$two_theta)
 steps <- diff(pts$two_theta)
 step <- stats::median(steps[steps > 0])
@@ -522,18 +522,18 @@ if (use_list) {
   message(sprintf(paste0("[%s mode] peak list rows read: %d; position missing in %d, not a number in %d; ",
                          "intensity missing in %d, not a number in %d; %d rows excluded; %d reflections used"),
                   toupper(MODE), rc$n_in, rc$na_a, rc$bad_a, rc$na_b, rc$bad_b, rc$n_out, nrow(ref)))
-  if (!nrow(ref)) stop("No usable rows in REF_FILE: ", REF_POS_COL, " and ", REF_INT_COL,
+  if (!nrow(ref)) stop("D2F-E1001: ", "No usable rows in REF_FILE: ", REF_POS_COL, " and ", REF_INT_COL,
                        " must hold plain numbers.", call. = FALSE)
-  if (any(ref$rel < 0)) stop(REF_INT_COL, " holds negative values: relative intensities must be zero or more.", call. = FALSE)
-  if (max(ref$rel) <= 0) stop("Every relative intensity in REF_FILE is zero.", call. = FALSE)
+  if (any(ref$rel < 0)) stop("D2F-E2005: ", REF_INT_COL, " holds negative values: relative intensities must be zero or more.", call. = FALSE)
+  if (max(ref$rel) <= 0) stop("D2F-E1001: ", "Every relative intensity in REF_FILE is zero.", call. = FALSE)
   if (REF_POS_KIND == "d") {
-    if (any(ref$pos <= 0)) stop("d-spacings in ", REF_POS_COL, " must be positive (angstrom).", call. = FALSE)
+    if (any(ref$pos <= 0)) stop("D2F-E2005: ", "d-spacings in ", REF_POS_COL, " must be positive (angstrom).", call. = FALSE)
     ref$d <- ref$pos; reach <- WAVELENGTH / (2 * ref$d) <= 1
     ref$two_theta <- NA_real_
     ref$two_theta[reach] <- 2 * asin(WAVELENGTH / (2 * ref$d[reach])) * 180 / pi
   } else {
     if (any(ref$pos <= 0 | ref$pos >= 180))
-      stop(REF_POS_COL, " must hold 2theta in degrees (0 to 180). For d-spacings set REF_POS_KIND = \"d\".", call. = FALSE)
+      stop("D2F-E1001: ", REF_POS_COL, " must hold 2theta in degrees (0 to 180). For d-spacings set REF_POS_KIND = \"d\".", call. = FALSE)
     ref$two_theta <- ref$pos
     ref$d <- if (crystal[["WAVELENGTH"]]) WAVELENGTH / (2 * sin(ref$pos * pi / 360)) else NA_real_
   }
@@ -541,7 +541,7 @@ if (use_list) {
   hp <- hkl_parse(ref$hkl)
   bad <- which(!vapply(hp, `[[`, NA, "ok"))
   if (length(bad))
-    stop("REF_HKL_COL (", paste(REF_HKL_COL, collapse = ", "), ") must hold Miller indices: 3 or 4 whole numbers, not all zero, ",
+    stop("D2F-E1001: ", "REF_HKL_COL (", paste(REF_HKL_COL, collapse = ", "), ") must hold Miller indices: 3 or 4 whole numbers, not all zero, ",
          "e.g. 111, 1 1 1, (2 2 0) or 1 -1 0. Not Miller indices: ",
          paste(sprintf("'%s' (line %d)", ref$hkl[head(bad, 3)], ref$i[head(bad, 3)]), collapse = ", "),
          ". For h, k and l in three columns set REF_HKL_COL <- c(\"h\", \"k\", \"l\"); for no labels, NULL.",
@@ -563,7 +563,7 @@ range_name <- if (is.null(TTH_RANGE)) "measured range" else "drawn range (TTH_RA
 message(sprintf("Reference reflections inside the %s (%.2f-%.2f degrees): %d of %d%s", range_name, xr[1], xr[2],
                 sum(in_range), nrow(ref), if (n_zero) sprintf("; %d with zero intensity not drawn", n_zero) else ""))
 if (n_drawn == 0)
-  stop(sprintf("None of the %d reference reflections %s inside the %s %.2f-%.2f degrees. %s%s", nrow(ref),
+  stop("D2F-E2005: ", sprintf("None of the %d reference reflections %s inside the %s %.2f-%.2f degrees. %s%s", nrow(ref),
                if (n_zero) "with an intensity above zero lies" else "lies", range_name, xr[1], xr[2],
                if (use_list) "Check REF_POS_COL, REF_POS_KIND and WAVELENGTH" else "Check LATTICE_A, STRUCTURE and WAVELENGTH",
                if (!is.null(TTH_RANGE)) ", and TTH_RANGE." else "."), call. = FALSE)
@@ -571,7 +571,7 @@ bad_chr <- local({
   ch <- unique(strsplit(paste(ref$label[ref$drawn], collapse = ""), "")[[1]])
   if (length(ch)) ch[!has_glyph(ch)] else character()
 })
-if (length(bad_chr)) stop("The hkl labels contain characters ", FONT, " cannot draw: ",
+if (length(bad_chr)) stop("D2F-E1001: ", "The hkl labels contain characters ", FONT, " cannot draw: ",
                           paste(bad_chr, collapse = " "), ". Write the indices with digits and minus signs.", call. = FALSE)
 neg <- min(pts$intensity) < 0
 if (neg && is.null(PROCESSING))
@@ -746,7 +746,7 @@ bot_layers <- list(
 Ht <- pw_panels(two_rows(make_top(range(pts$intensity)), make_bot(Hb), Hb), W, H)$top_mm
 if (!title_fits(top_title, top_pt, Ht)) {
   need_mm <- max(text_width_mm(strsplit(top_title, "\n", fixed = TRUE)[[1]], top_pt)) + 0.5
-  stop(sprintf(paste0("HEIGHT_MM = %g is too short: the measured panel would be %.1f mm tall, too short for its ",
+  stop("D2F-E1001: ", sprintf(paste0("HEIGHT_MM = %g is too short: the measured panel would be %.1f mm tall, too short for its ",
                       "axis title '%s'. Set HEIGHT_MM to at least %d."), H, Ht, top_title0,
                ceiling(H + need_mm - Ht)), call. = FALSE)
 }

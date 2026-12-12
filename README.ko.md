@@ -115,6 +115,20 @@ data2fig는 데이터나 다이어그램 설명을 **하나의 R 스크립트**�
 
 패널은 a, b, c …로 다시 붙습니다(이미 패널 a–c가 있던 그림은 패널마다 문자 하나씩 받습니다). 합친 그림도 다른 그림과 똑같이 검사하고, 범례 초안은 각 패널 자체의 범례로 조립합니다. 공간이 너무 좁은 패널은 억지로 끼워 넣지 않고 거부합니다. 그림 안에 문자를 직접 그리는 다이어그램(감염병 모형, Gillespie, 그래프 동형)은 그 문자를 유지합니다. 그런 그림을 맨 앞에 두거나 문자를 고치세요.
 
+### 명령줄, Docker, 오류 코드
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R)는 macOS, Linux, Windows 터미널에서 실행됩니다(`Rscript skill/data2fig/scripts/data2fig.R <명령>`).
+
+| 명령 | 하는 일 |
+|---|---|
+| `doctor` | 이 컴퓨터를 점검합니다: R 버전, 패키지, Arial, 글꼴을 포함하는 PDF 장치 |
+| `verify SCRIPT.R` | kit가 바뀌었거나 kit의 함수나 규칙을 다시 정의하는 스크립트를 거부합니다 |
+| `audit FIGURE.pdf` | 완성된 PDF를 그것을 만든 스크립트 밖에서 신뢰할 수 있는 kit로 검사하고(크기, 글꼴, 글자 크기, 겹침, 마이너스 기호), 생성 기록 이후 파일이 바뀌지 않았는지 확인합니다 |
+| `render SCRIPT.R [DATA]` | kit를 확인하고, 빈 임시 폴더에서 스크립트를 실행해 PDF를 검사한 뒤, 모두 통과해야만 파일을 `nature_figures/`로 복사합니다. 통계는 사람이 검토할 별도 항목으로 보고합니다 |
+| `reproduce SCRIPT.R PROVENANCE.json [DATA]` | 스크립트를 다시 실행해 SVG와 원본 데이터를 저장된 파일과 바이트 단위로 비교합니다 |
+
+[`Dockerfile`](Dockerfile)은 같은 도구를 격리된 환경에 설치합니다: 네트워크 없음, 데이터 읽기 전용, 쓰기 가능한 폴더 하나, root 없음, CPU·메모리·시간 제한([docs/docker.md](docs/docker.md)). 모든 중단 메시지는 `D2F-E2001`(열이 없음) 같은 코드로 시작하며, [코드 표](skill/data2fig/references/error-codes.md)에 각 코드의 뜻과 대처법이 있습니다.
+
 ## 각 스크립트가 스스로를 검사하는 방법
 
 모든 스크립트는 같은 키트 [`src/kit.R`](src/kit.R)를 담고 있으며, 세 단계로 검사합니다:
@@ -174,7 +188,7 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 이름, 메시지)이 여러분의 Claude 계정 약관에 따라 Anthropic으로 전송됩니다. Anthropic이 공개한 정책 외의 데이터 보존 세부 사항은
 이 프로젝트가 알지 못합니다.
 
-**스크립트는 코드입니다.** 그림 스크립트는 사용자 권한으로 실행되는 일반 R 코드입니다. AI가 쓴 코드가 다 그렇듯 실행하기 전에 읽어 보세요. 스크립트의 kit(규칙과 검사)가 바뀌지 않았고 규칙을 다시 정의하는 줄도 없는지는 `sh skill/data2fig/scripts/assemble.sh --verify your_script.R`로 확인합니다. 생성 기록에는 데이터 파일 이름만 적고 폴더는 적지 않습니다.
+**스크립트는 코드입니다.** 그림 스크립트는 사용자 권한으로 실행되는 일반 R 코드입니다. AI가 쓴 코드가 다 그렇듯 실행하기 전에 읽어 보세요. 스크립트의 kit(규칙과 검사)가 바뀌지 않았고 규칙을 다시 정의하는 줄도 없는지는 `Rscript skill/data2fig/scripts/data2fig.R verify your_script.R`로 확인합니다. 생성 기록에는 데이터 파일 이름만 적고 폴더는 적지 않습니다. 스크립트를 컴퓨터와 격리해 실행하려면 Docker 이미지를 사용하세요([docs/docker.md](docs/docker.md)).
 
 ## 저장소 구조
 
@@ -187,6 +201,7 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 | [`gallery/`](gallery) | 렌더링된 그림: PNG 미리보기와 PDF |
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | 테스트 사례, 실행기, 최신 결과 |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | 1회성 패키지 설정; Claude Code로 코드를 변경할 때 참고할 메모 |
+| [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | 격리된 실행 환경(네트워크 없음, 데이터 읽기 전용) |
 
 ## 크레딧
 

@@ -7,19 +7,19 @@
 ##     Demo message: the ring has Euler characteristic 0 and one hole.  (89 x 75 mm)
 ## =========================================================================
 parts <- trimws(unlist(strsplit(paste(SIMPLICES, collapse = ","), ",", fixed = TRUE))); parts <- parts[nzchar(parts)]
-if (!length(parts)) stop("SIMPLICES is empty; nothing was saved.")
+if (!length(parts)) stop("D2F-E1001: ", "SIMPLICES is empty; nothing was saved.")
 smp <- lapply(strsplit(parts, "-", fixed = TRUE), function(p) sort(unique(trimws(p)), method = "radix"))
-if (any(vapply(smp, function(p) any(!nzchar(p)), TRUE))) stop("A simplex has an empty vertex name; nothing was saved.")
-if (any(lengths(smp) > 3)) stop("Only vertices, edges and triangles can be drawn in the plane (a simplex has more than 3 vertices); nothing was saved.")
+if (any(vapply(smp, function(p) any(!nzchar(p)), TRUE))) stop("D2F-E2005: ", "A simplex has an empty vertex name; nothing was saved.")
+if (any(lengths(smp) > 3)) stop("D2F-E2005: ", "Only vertices, edges and triangles can be drawn in the plane (a simplex has more than 3 vertices); nothing was saved.")
 key <- function(p) paste(p, collapse = "-")
 V <- sort(unique(unlist(smp)), method = "radix")
 E <- unique(unlist(lapply(smp, function(p) if (length(p) >= 2) lapply(utils::combn(p, 2, simplify = FALSE), key) else NULL)))
 Fc <- unique(vapply(Filter(function(p) length(p) == 3, smp), key, ""))
 if (is.null(E)) E <- character(); E <- sort(E, method = "radix"); Fc <- sort(Fc, method = "radix")
 nV <- length(V); nE <- length(E); nF <- length(Fc)
-if (nV > 60) stop("At most 60 vertices can be drawn legibly here; nothing was saved.")
+if (nV > 60) stop("D2F-E4003: ", "At most 60 vertices can be drawn legibly here; nothing was saved.")
 long <- V[text_width_mm(V, NATURE$small_pt) > 2 * 2.4 - 0.6]
-if (length(long)) stop("Vertex names too wide for their circles: ", paste(long, collapse = ", "), "; use shorter names; nothing was saved.")
+if (length(long)) stop("D2F-E4003: ", "Vertex names too wide for their circles: ", paste(long, collapse = ", "), "; use shorter names; nothing was saved.")
 demo <- is.null(COMPLEX_OF) && identical(SIMPLICES, "a-b-g, b-g-h, b-c-h, c-h-i, c-d-i, d-i-j, d-e-j, e-j-k, e-f-k, f-k-l, f-a-l, a-g-l")
 if (is.null(COMPLEX_OF)) COMPLEX_OF <- if (demo) "a triangulated annulus (ring)" else "the complex"
 
@@ -40,7 +40,7 @@ stopifnot(b0 - b1 + b2 == chi)
 
 ## ---- 5b. Layout and drawing ------------------------------------------------------------------
 W <- 89; H <- 75; R <- 2.4
-if (!is.null(LAYOUT)) { if (!all(V %in% LAYOUT$vertex)) stop("LAYOUT is missing positions for some vertices; nothing was saved.")
+if (!is.null(LAYOUT)) { if (!all(V %in% LAYOUT$vertex)) stop("D2F-E1001: ", "LAYOUT is missing positions for some vertices; nothing was saved.")
   P <- cbind(as.numeric(LAYOUT$x[match(V, LAYOUT$vertex)]), as.numeric(LAYOUT$y[match(V, LAYOUT$vertex)]))
 } else if (demo) { a <- (90 - 60 * 0:5) * pi / 180; a2 <- a - 30 * pi / 180
   P <- rbind(cbind(cos(a), sin(a)), 0.45 * cbind(cos(a2), sin(a2)))       # outer a..f, inner g..l

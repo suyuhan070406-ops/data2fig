@@ -29,16 +29,16 @@ GENE   <- NULL         # the gene or protein, for the legend; NULL = "a protein"
 ##     than Poisson.                                           (183 x 78 mm)
 ## =========================================================================
 library(patchwork)
-if (!MODEL %in% c("two_stage", "birth_death")) stop("MODEL must be \"two_stage\" or \"birth_death\"; nothing was saved.")
+if (!MODEL %in% c("two_stage", "birth_death")) stop("D2F-E1001: ", "MODEL must be \"two_stage\" or \"birth_death\"; nothing was saved.")
 pos <- function(v) is.numeric(v) && length(v) == 1 && is.finite(v) && v > 0
-for (nm in c("K_P", "G_P", "T_END")) if (!pos(get(nm))) stop(nm, " must be one positive number; nothing was saved.")
-if (MODEL == "two_stage") for (nm in c("K_M", "G_M")) if (!pos(get(nm))) stop(nm, " must be one positive number; nothing was saved.")
-if (!is.numeric(N_RUNS) || length(N_RUNS) != 1 || N_RUNS < 1 || N_RUNS > 100 || N_RUNS != round(N_RUNS)) stop("N_RUNS must be a whole number from 1 to 100; nothing was saved.")
+for (nm in c("K_P", "G_P", "T_END")) if (!pos(get(nm))) stop("D2F-E1001: ", nm, " must be one positive number; nothing was saved.")
+if (MODEL == "two_stage") for (nm in c("K_M", "G_M")) if (!pos(get(nm))) stop("D2F-E1001: ", nm, " must be one positive number; nothing was saved.")
+if (!is.numeric(N_RUNS) || length(N_RUNS) != 1 || N_RUNS < 1 || N_RUNS > 100 || N_RUNS != round(N_RUNS)) stop("D2F-E1001: ", "N_RUNS must be a whole number from 1 to 100; nothing was saved.")
 two <- MODEL == "two_stage"
 mu <- if (two) K_M * K_P / (G_M * G_P) else K_P / G_P               # stationary mean protein number
 fano <- if (two) 1 + K_P / (G_M + G_P) else 1                        # exact stationary Fano factor
 ev <- N_RUNS * T_END * (if (two) 2 * K_M + 2 * K_P * K_M / G_M else 2 * K_P)   # expected reactions at steady state
-if (ev > 5e6) stop("About ", format(round(ev), big.mark = ","), " reactions would be simulated (limit 5 million); shorten T_END or N_RUNS; nothing was saved.")
+if (ev > 5e6) stop("D2F-E1001: ", "About ", format(round(ev), big.mark = ","), " reactions would be simulated (limit 5 million); shorten T_END or N_RUNS; nothing was saved.")
 demo <- is.null(GENE) && two && isTRUE(all.equal(c(K_M, G_M, K_P, G_P), c(0.2, 0.1, 2, 0.01)))
 if (is.null(GENE)) GENE <- if (demo) "a protein of one bacterial gene (illustrative rates, not data)" else "a protein"
 num <- function(v, d = 3) format(signif(v, d), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)

@@ -48,7 +48,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.0.2"   # written into each figure's provenance record
+KIT_VERSION <- "2.1.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -97,7 +97,7 @@ fig_spec <- function() {
     w <- gsub("[^a-z]", "", tolower(target))
     if (w %in% c("doc", "docs", "document", "documents") ||
         (nchar(w) >= 6 && utils::adist(w, "document")[1, 1] <= 2))
-      stop(sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
+      stop("D2F-E1001: ", sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
                           "(Without TARGET, or with TARGET <- \"nature\", the figure is drawn for Nature.)"),
                    target))
   }
@@ -106,10 +106,10 @@ fig_spec <- function() {
                 min_pt = NATURE$min_pt, max_pt = NATURE$max_pt, tag_pt = NATURE$tag_pt))
   wmax <- get0("DOC_WIDTH_MM", ifnotfound = DOC$width_mm)
   if (!is.numeric(wmax) || length(wmax) != 1 || !is.finite(wmax) || wmax <= 0)
-    stop("DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
+    stop("D2F-E1001: ", "DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
   hmax <- get0("DOC_HEIGHT_MM", ifnotfound = DOC$max_height_mm)
   if (!is.numeric(hmax) || length(hmax) != 1 || !is.finite(hmax) || hmax <= 0 || hmax > DOC$max_height_mm)
-    stop(sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
+    stop("D2F-E1001: ", sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
                         "may be, in mm (e.g. 200 to leave room for a caption)."), DOC$max_height_mm))
   list(target = "document", name = "document", zoom = DOC$scale,
        text = function(pt) ifelse(pt > 0, pt + DOC$text_add_pt, pt),
@@ -163,7 +163,7 @@ nature_pdf_device <- function(family = FONT) {
     return(function(filename, width, height, bg = "white", ...)
       grDevices::quartz(type = "pdf", file = filename, width = width,
                         height = height, bg = bg))
-  stop("No PDF device can embed ", family, ": install Cairo support or use the SVG.")
+  stop("D2F-E6001: ", "No PDF device can embed ", family, ": install Cairo support or use the SVG.")
 }
 
 # The family the kit asks for: Arial, else Helvetica (the first one installed). With
@@ -238,7 +238,7 @@ local({
             "so with them a text-width failure (cut off, overlap, labels inside) may come from the font.")
     return(invisible())
   }
-  stop(paste0(
+  stop("D2F-E6001: ", paste0(
     "This computer would set the text in ", if (length(fu$bad)) fu$bad[1] else "no font at all",
     ", not Arial or Helvetica (Arial is missing, or the PDF device cannot use it). Nature accepts only ",
     "Arial or Helvetica, so the kit stops before drawing: nothing was drawn and nothing was saved. ",
@@ -874,7 +874,7 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     out[nrow(out) + 1, ] <<- list(check, if (isTRUE(ok)) "PASS" else if (soft) "WARN" else "FAIL", detail)
   }
   if (inherits(plot, "patchwork"))
-    stop("Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
+    stop("D2F-E1001: ", "Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
   parts <- if (inherits(plot, "ggplot")) list(plot) else plot
   sp <- fig_spec(); zoom <- sp$zoom
   if (sp$target == "nature") {
@@ -1302,10 +1302,10 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     message("Only the Font row fails, because Arial is not installed here (DATA2FIG_CHECK_WITHOUT_ARIAL); ",
             "the other checks continue, and nothing will be saved.")
   if (strict && any(fail)) {
-    if (sp$target == "nature") stop("Figure fails the Nature spec: fix the FAIL rows above before saving.")
+    if (sp$target == "nature") stop("D2F-E4001: ", "Figure fails the Nature spec: fix the FAIL rows above before saving.")
     too_big <- doc_size_problem(width_mm, height_mm, sp)
     other <- any(fail & !out$check %in% c("Width", "Height"))
-    stop("Figure fails the document spec: ", if (!is.null(too_big)) too_big,
+    stop("D2F-E4001: ", "Figure fails the document spec: ", if (!is.null(too_big)) too_big,
          if (is.null(too_big)) "fix the FAIL rows above before saving."
          else if (other) " Then fix the other FAIL rows above.")
   }
@@ -1633,9 +1633,9 @@ save_nature <- function(plot, name, width_mm, height_mm,
   sp <- fig_spec()
   if (sp$target == "document") {
     too_big <- doc_size_problem(width_mm, height_mm, sp)
-    if (!is.null(too_big)) stop(too_big, " Nothing was saved.")
+    if (!is.null(too_big)) stop("D2F-E4003: ", too_big, " Nothing was saved.")
     if (!inherits(plot, "ggplot"))
-      stop("Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
+      stop("D2F-E1001: ", "Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
            ". Pass the ggplot or patchwork object, or set TARGET <- \"nature\". Nothing was saved.")
     plot <- zoom_plot(plot, sp)
     width_mm <- width_mm * sp$zoom; height_mm <- height_mm * sp$zoom
@@ -1663,7 +1663,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
            paste(audit$hyphen_minus, collapse = ", ")) else "PASS"))
   if (length(audit$bad_fonts) || length(audit$overlaps) || length(audit$bad_sizes) || length(audit$outside) ||
       length(crossed) || length(audit$hyphen_minus))
-    stop("Rendered PDF fails the audit above: nothing was saved.",
+    stop("D2F-E4002: ", "Rendered PDF fails the audit above: nothing was saved.",
          if (length(audit$bad_fonts) && check_without_arial())
            paste0(" (DATA2FIG_CHECK_WITHOUT_ARIAL: the fonts fail because Arial is not installed here; the ",
                   "other lines are measured in the substitute font, which has Arial's widths only if it is ",
@@ -1699,20 +1699,20 @@ save_nature <- function(plot, name, width_mm, height_mm,
 # ---------------------------------------------------------------------------
 excel_as_csv <- function(path, sheet = 1, skip = 0) {
   if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = cran_repos())
-  if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
+  if (!file.exists(path)) stop("D2F-E2003: ", "No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
   sheets <- readxl::excel_sheets(path)
   sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
   if (length(sh) != 1 || is.na(sh) || !sh %in% sheets)
-    stop("Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
+    stop("D2F-E2003: ", "Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
   tb <- readxl::read_excel(path, sheet = sh, skip = skip, .name_repair = "minimal", guess_max = 10000)
   d <- as.data.frame(tb, stringsAsFactors = FALSE); names(d) <- names(tb)
   empty <- as.matrix(as.data.frame(lapply(d, function(v) is.na(v) | (is.character(v) & trimws(v) == ""))))
   keep_c <- if (ncol(d)) colSums(!empty) > 0 else logical(); keep_r <- if (ncol(d)) rowSums(!empty) > 0 else logical()
   nm <- names(d); d <- d[keep_r, keep_c, drop = FALSE]; nm <- nm[keep_c]
-  if (!nrow(d) || !ncol(d)) stop("Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
+  if (!nrow(d) || !ncol(d)) stop("D2F-E2003: ", "Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
   blank <- !nzchar(trimws(nm))
   if (sum(blank) >= max(1, ncol(d) - 1))
-    stop("The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
+    stop("D2F-E2003: ", "The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
   nm[blank] <- paste0("column_", which(blank)); nm <- make.unique(nm, sep = "_"); names(d) <- nm
   for (j in seq_along(d)) if (inherits(d[[j]], c("POSIXct", "Date"))) d[[j]] <- format(d[[j]], "%Y-%m-%d %H:%M:%S")
   for (j in seq_along(d)) if (is.character(d[[j]]) && all(is.na(d[[j]]) | grepl(" 00:00:00$", d[[j]]))) d[[j]] <- sub(" 00:00:00$", "", d[[j]])
@@ -1784,9 +1784,9 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
     nt <- if (exists("NAMES_TO")) NAMES_TO else "group"; vt <- if (exists("VALUES_TO")) VALUES_TO else "value"
     wd <- utils::read.csv(DATA_FILE, check.names = FALSE, colClasses = "character", na.strings = c("NA", ""))
     miss <- setdiff(WIDE_COLS, names(wd))
-    if (length(miss)) stop("WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
+    if (length(miss)) stop("D2F-E2001: ", "WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
     ids <- setdiff(names(wd), WIDE_COLS)
-    if (any(c(nt, vt) %in% ids)) stop("The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
+    if (any(c(nt, vt) %in% ids)) stop("D2F-E1001: ", "The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
     long <- do.call(rbind, lapply(WIDE_COLS, function(w) { x <- wd[ids]; x[[nt]] <- w; x[[vt]] <- wd[[w]]; x }))
     long <- long[!is.na(long[[vt]]) & nzchar(trimws(long[[vt]])), , drop = FALSE]
     DATA_FILE <- plain_csv(long, file.path(tempdir(), paste0("long_", basename(DATA_FILE))))
@@ -1795,11 +1795,11 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
 }
 if (exists("COLOURS") && length(COLOURS)) {
   series_names <- c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow")
-  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
+  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("D2F-E1001: ", "COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
   bad <- setdiff(names(COLOURS), names(nature_pal))
-  if (length(bad)) stop("COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E1001: ", "COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
   okc <- vapply(COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
   nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
   nature_series <- unname(nature_pal[series_names])
   message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
@@ -1853,15 +1853,15 @@ recolour <- function(p) {
 }
 apply_group_colours <- function(p) {
   if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(p)
-  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
+  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("D2F-E1001: ", "GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
   okc <- vapply(GROUP_COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
   assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen)
   p <- swap_fixed(recolour(p))
   lv <- get("levels", .gc_seen)
-  if (!length(lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
   p
 }
 apply_group_colours_list <- function(l) {
@@ -1870,9 +1870,9 @@ apply_group_colours_list <- function(l) {
   out <- lapply(l, function(p) { if (!inherits(p, "ggplot")) return(p); assign("levels", character(), envir = .gc_seen)
     q <- recolour(p); all_lv <<- c(all_lv, get("levels", .gc_seen)); q })
   out <- lapply(out, function(p) if (inherits(p, "ggplot")) swap_fixed(p) else p)
-  if (!length(all_lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(all_lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), all_lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
   out
 }
 
@@ -1887,11 +1887,11 @@ apply_group_colours_list <- function(l) {
 ##     the carrying capacity.                                     (89 x 75 mm)
 ## =========================================================================
 if (!is.function(F_Y))
-  stop("F_Y must be a function of t and y, e.g. F_Y <- function(t, y) t - y; nothing was saved.")
+  stop("D2F-E1001: ", "F_Y must be a function of t and y, e.g. F_Y <- function(t, y) t - y; nothing was saved.")
 rng_ok <- function(r) is.numeric(r) && length(r) == 2 && all(is.finite(r)) && r[1] < r[2]
-if (!rng_ok(T_RANGE)) stop("T_RANGE must be two numbers, smaller first, e.g. T_RANGE <- c(0, 5); nothing was saved.")
-if (!rng_ok(Y_RANGE)) stop("Y_RANGE must be two numbers, smaller first, e.g. Y_RANGE <- c(0, 3); nothing was saved.")
-if (!SOL_TIME %in% c("both", "forward")) stop("SOL_TIME must be \"both\" or \"forward\"; nothing was saved.")
+if (!rng_ok(T_RANGE)) stop("D2F-E1001: ", "T_RANGE must be two numbers, smaller first, e.g. T_RANGE <- c(0, 5); nothing was saved.")
+if (!rng_ok(Y_RANGE)) stop("D2F-E1001: ", "Y_RANGE must be two numbers, smaller first, e.g. Y_RANGE <- c(0, 3); nothing was saved.")
+if (!SOL_TIME %in% c("both", "forward")) stop("D2F-E1001: ", "SOL_TIME must be \"both\" or \"forward\"; nothing was saved.")
 body_txt <- function(f) paste(deparse(body(f), width.cutoff = 500L), collapse = " ")
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 and_list <- function(v) if (length(v) < 2) v else paste(paste(v[-length(v)], collapse = ", "), "and", v[length(v)])
@@ -1911,9 +1911,9 @@ pad <- 0.03; P_T <- T_RANGE + c(-1, 1) * pad * st; P_Y <- Y_RANGE + c(-1, 1) * p
 ev <- function(f, t, y) {
   one <- function(a, b) {                                   # one point
     r <- tryCatch(suppressWarnings(f(a, b)), error = function(e)
-      stop("F_Y gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
+      stop("D2F-E1001: ", "F_Y gives an error at (", signif(a, 4), ", ", signif(b, 4), "): ", conditionMessage(e),
            ". Check the equation at the top of the script; nothing was saved."))
-    if (length(r) != 1L) stop("F_Y must give one number for one point; it gave ", length(r), "; nothing was saved.")
+    if (length(r) != 1L) stop("D2F-E1001: ", "F_Y must give one number for one point; it gave ", length(r), "; nothing was saved.")
     r
   }
   v <- tryCatch(suppressWarnings(f(t, y)), error = function(e) NULL)
@@ -1937,11 +1937,11 @@ gt <- seq(P_T[1], P_T[2], length.out = ng); gy <- seq(P_Y[1], P_Y[2], length.out
 gv <- ev(F_Y, rep(gt, ng), rep(gy, each = ng))
 inside_g <- rep(gt, ng) >= t0 & rep(gt, ng) <= t0 + st & rep(gy, each = ng) >= y0 & rep(gy, each = ng) <= y0 + sy
 if (all(is.na(gv[inside_g])))
-  stop("F_Y gives no finite value anywhere in T_RANGE x Y_RANGE; nothing was saved.")
+  stop("D2F-E1001: ", "F_Y gives no finite value anywhere in T_RANGE x Y_RANGE; nothing was saved.")
 n_bad <- sum(is.na(gv[inside_g])); n_in_g <- sum(inside_g)
 scale_f <- stats::median(abs(gv[inside_g]), na.rm = TRUE)
 if (!is.finite(scale_f) || scale_f == 0) scale_f <- max(abs(gv[inside_g]), na.rm = TRUE)
-if (scale_f == 0) stop("F_Y is 0 everywhere in the region: every constant is a solution and there is no field to draw; ",
+if (scale_f == 0) stop("D2F-E1001: ", "F_Y is 0 everywhere in the region: every constant is a solution and there is no field to draw; ",
                        "nothing was saved.")
 
 ## ---- 5b. Autonomous? Then equilibria (zeros of F_Y in y) and their stability ------
@@ -1974,7 +1974,7 @@ if (autonomous) {
   f1 <- function(y) ev(F_Y, rep(ts[1], length(y)), y)
   roots <- zeros_at(ts[1])
   if (length(roots) > 20)
-    stop(length(roots), " equilibria found in Y_RANGE: they are probably not isolated; nothing was saved.")
+    stop("D2F-E2005: ", length(roots), " equilibria found in Y_RANGE: they are probably not isolated; nothing was saved.")
   roots[abs(roots) < 1e-8 * sy] <- 0
   if (length(roots)) {
     # look just below and above each root: closer than any neighbouring root, where F_Y is defined
@@ -2021,10 +2021,10 @@ starts <- STARTS
 if (is.null(starts)) starts <- data.frame(t = t0, y = y0 + (seq_len(7) - 0.5) / 7 * sy)
 if (!is.data.frame(starts) || !all(c("t", "y") %in% names(starts)) || !nrow(starts) ||
     !is.numeric(starts$t) || !is.numeric(starts$y) || anyNA(starts$t) || anyNA(starts$y))
-  stop("STARTS must be a data frame with numeric columns t and y, e.g. data.frame(t = 0, y = c(1, 2)); nothing was saved.")
+  stop("D2F-E1001: ", "STARTS must be a data frame with numeric columns t and y, e.g. data.frame(t = 0, y = c(1, 2)); nothing was saved.")
 sq <- to_q(starts$t, starts$y)
 if (any(sq < -1e-9 | sq > 1 + 1e-9))
-  stop("Every initial value in STARTS must lie inside T_RANGE and Y_RANGE; ", sum(rowSums(sq < -1e-9 | sq > 1 + 1e-9) > 0),
+  stop("D2F-E2005: ", "Every initial value in STARTS must lie inside T_RANGE and Y_RANGE; ", sum(rowSums(sq < -1e-9 | sq > 1 + 1e-9) > 0),
        " do not; nothing was saved.")
 clip_poly <- function(q) {                                  # pieces inside the panel, [-pad, 1 + pad] in q
   pieces <- list(); cur <- NULL

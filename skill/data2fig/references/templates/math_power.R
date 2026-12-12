@@ -23,18 +23,18 @@ CONTEXT <- NULL              # what is compared, for the legend, e.g. "systolic 
 ##     Demo message: a medium effect needs 64 per group, a small one about 400.
 ##                                                              (89 x 70 mm)
 ## =========================================================================
-if (!TEST %in% c("t_two", "t_paired", "prop_two")) stop("TEST must be \"t_two\", \"t_paired\" or \"prop_two\"; nothing was saved.")
-if (!is.numeric(EFFECTS) || !length(EFFECTS) || length(EFFECTS) > 6 || any(!is.finite(EFFECTS))) stop("EFFECTS must be 1 to 6 numbers; nothing was saved.")
-if (anyDuplicated(EFFECTS)) stop("EFFECTS has a value twice; nothing was saved.")
-if (TEST != "prop_two" && any(EFFECTS <= 0)) stop("For a t-test each effect d must be above 0; nothing was saved.")
+if (!TEST %in% c("t_two", "t_paired", "prop_two")) stop("D2F-E1001: ", "TEST must be \"t_two\", \"t_paired\" or \"prop_two\"; nothing was saved.")
+if (!is.numeric(EFFECTS) || !length(EFFECTS) || length(EFFECTS) > 6 || any(!is.finite(EFFECTS))) stop("D2F-E1001: ", "EFFECTS must be 1 to 6 numbers; nothing was saved.")
+if (anyDuplicated(EFFECTS)) stop("D2F-E1001: ", "EFFECTS has a value twice; nothing was saved.")
+if (TEST != "prop_two" && any(EFFECTS <= 0)) stop("D2F-E1001: ", "For a t-test each effect d must be above 0; nothing was saved.")
 if (TEST == "prop_two" && (!is.numeric(P1) || length(P1) != 1 || P1 <= 0 || P1 >= 1 || any(EFFECTS <= 0 | EFFECTS >= 1 | EFFECTS == P1)))
-  stop("For \"prop_two\" P1 and every effect must be proportions between 0 and 1, each effect different from P1; nothing was saved.")
-if (!is.numeric(ALPHA) || length(ALPHA) != 1 || ALPHA <= 0 || ALPHA >= 0.5) stop("ALPHA must be one number between 0 and 0.5; nothing was saved.")
-if (!SIDED %in% c(1, 2)) stop("SIDED must be 1 or 2; nothing was saved.")
-if (!is.numeric(TARGET_POWER) || length(TARGET_POWER) != 1 || TARGET_POWER <= ALPHA || TARGET_POWER >= 1) stop("TARGET_POWER must be between ALPHA and 1; nothing was saved.")
-if (!is.numeric(N_RANGE) || length(N_RANGE) != 2 || any(!is.finite(N_RANGE))) stop("N_RANGE must be two numbers; nothing was saved.")
+  stop("D2F-E1001: ", "For \"prop_two\" P1 and every effect must be proportions between 0 and 1, each effect different from P1; nothing was saved.")
+if (!is.numeric(ALPHA) || length(ALPHA) != 1 || ALPHA <= 0 || ALPHA >= 0.5) stop("D2F-E1001: ", "ALPHA must be one number between 0 and 0.5; nothing was saved.")
+if (!SIDED %in% c(1, 2)) stop("D2F-E1001: ", "SIDED must be 1 or 2; nothing was saved.")
+if (!is.numeric(TARGET_POWER) || length(TARGET_POWER) != 1 || TARGET_POWER <= ALPHA || TARGET_POWER >= 1) stop("D2F-E1001: ", "TARGET_POWER must be between ALPHA and 1; nothing was saved.")
+if (!is.numeric(N_RANGE) || length(N_RANGE) != 2 || any(!is.finite(N_RANGE))) stop("D2F-E1001: ", "N_RANGE must be two numbers; nothing was saved.")
 N_RANGE <- round(N_RANGE)
-if (N_RANGE[1] < 2 || N_RANGE[2] < N_RANGE[1] + 3) stop("N_RANGE must be two increasing whole numbers, the first at least 2; nothing was saved.")
+if (N_RANGE[1] < 2 || N_RANGE[2] < N_RANGE[1] + 3) stop("D2F-E3001: ", "N_RANGE must be two increasing whole numbers, the first at least 2; nothing was saved.")
 alt <- if (SIDED == 2) "two.sided" else "one.sided"
 pw <- function(n, e) if (TEST == "prop_two") stats::power.prop.test(n = n, p1 = P1, p2 = e, sig.level = ALPHA, alternative = alt, strict = TRUE)$power else
   stats::power.t.test(n = n, delta = e, sd = 1, sig.level = ALPHA, type = if (TEST == "t_two") "two.sample" else "paired", alternative = alt, strict = TRUE)$power

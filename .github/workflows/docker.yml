@@ -1,0 +1,39 @@
+# Builds the Docker image and checks it: the doctor passes, a figure is drawn and audited
+# with no network on a read-only system, a rerun reproduces it, and a tampered script is refused.
+name: docker
+on:
+  push:
+    branches: [main]
+    paths: [Dockerfile, .dockerignore, setup.R, 'skill/**', '.github/workflows/docker.yml']
+  workflow_dispatch:
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t data2fig .
+      - name: Doctor (no network)
+        run: docker run --rm --network none data2fig doctor
+      - name: The container has no network
+        run: |
+          docker run --rm --network none --entrypoint sh data2fig -c \
+            'if getent hosts cloud.r-project.org; then echo "network reachable: FAIL"; exit 1; else echo "no network: PASS"; fi'
+      - name: Render, audit and reproduce a figure in the locked-down container
+        run: |
+          mkdir -p input output && chmod 777 output
+          cp examples/data_box_points_r_or_sql.R input/figure.R
+          lock="--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 4g --pids-limit 256"
+          docker run --rm $lock -v "$PWD/input:/input:ro" -v "$PWD/output:/work" data2fig render /input/figure.R
+          ls output/nature_figures
+          pdf=$(cd output && ls nature_figures/*.pdf | head -1)
+          docker run --rm $lock -v "$PWD/output:/work" data2fig audit "/work/$pdf"
+          prov=$(cd output && ls nature_figures/*_provenance.json | head -1)
+          docker run --rm $lock -v "$PWD/input:/input:ro" -v "$PWD/output:/work" data2fig reproduce /input/figure.R "/work/$prov"
+      - name: A script that weakens a rule is refused
+        run: |
+          mkdir -p bad && cp examples/data_box_points_r_or_sql.R bad/figure.R && echo 'NATURE$min_pt <- 2' >> bad/figure.R
+          if docker run --rm --network none -v "$PWD/bad:/input:ro" data2fig verify /input/figure.R; then
+            echo "tampered script accepted: FAIL"; exit 1
+          else echo "tampered script refused: PASS"; fi

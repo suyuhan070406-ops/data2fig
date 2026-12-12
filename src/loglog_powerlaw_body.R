@@ -23,7 +23,7 @@ excl     <- word(EXCLUDE, c("Brachiosaurus", "Dipliodocus", "Triceratops"), char
 excl_why <- word(EXCLUDE_WHY, paste("they are not mammals and their brain masses were estimated from",
                                     "fossil braincases"), NULL)
 if (length(excl) && is.null(excl_why))
-  stop("EXCLUDE leaves items out of the fit: give the reason, decided before fitting, in EXCLUDE_WHY.",
+  stop("D2F-E1001: ", "EXCLUDE leaves items out of the fit: give the reason, decided before fitting, in EXCLUDE_WHY.",
        call. = FALSE)
 named    <- word(LABEL_IDS, "Human", character(0))
 x_title  <- word(X_TITLE, "Body mass (kg)", col_title(X_COL))
@@ -37,7 +37,7 @@ if (!demo && (is.null(X_TITLE) || is.null(Y_TITLE)))
   message("Axis titles are the column names: set X_TITLE and Y_TITLE (with units in parentheses) in ",
           "the header; until then the check warns \"no unit in parentheses\".")
 cols <- c(id = ID_COL, x = X_COL, y = Y_COL)
-no_cols <- function(have) stop("The data need the columns ", paste(setdiff(cols, have), collapse = ", "),
+no_cols <- function(have) stop("D2F-E2001: ", "The data need the columns ", paste(setdiff(cols, have), collapse = ", "),
                                " (set ID_COL, X_COL and Y_COL in the header). Columns found: ",
                                paste(have, collapse = ", "), call. = FALSE)
 
@@ -80,7 +80,7 @@ if (MODE == "sql") {
 }
 rownames(pts) <- NULL
 if (counts$bad_x + counts$bad_y > 0)
-  stop("Values that are not numbers: ", X_COL, " in ", counts$bad_x, " rows, ", Y_COL, " in ", counts$bad_y,
+  stop("D2F-E2002: ", "Values that are not numbers: ", X_COL, " in ", counts$bad_x, " rows, ", Y_COL, " in ", counts$bad_y,
        " rows. Fix them in the CSV (write missing values as empty cells or NA).", call. = FALSE)
 n_in <- counts$n; n_out <- n_in - nrow(pts)
 n_miss <- c(counts$na_id, counts$na_x, counts$na_y); n_low <- c(counts$low_x, counts$low_y)
@@ -92,12 +92,12 @@ message(sprintf(paste("[%s mode] rows read: %d, used: %d, left out: %d; missing 
 
 ## ---- 5b. Power-law fit on log10 scales (identical in both modes) -----------
 lost <- setdiff(c(excl, named), pts$id)
-if (length(lost)) stop("EXCLUDE or LABEL_IDS name items that are not among the rows used: ",
+if (length(lost)) stop("D2F-E1001: ", "EXCLUDE or LABEL_IDS name items that are not among the rows used: ",
                        paste(lost, collapse = ", "), call. = FALSE)
 pts$in_fit <- !(pts$id %in% excl)
 fp <- pts[pts$in_fit, ]
 if (nrow(fp) < 3 || length(unique(fp$log_x)) < 2)
-  stop("The fit needs at least 3 items with at least 2 different x values.", call. = FALSE)
+  stop("D2F-E3001: ", "The fit needs at least 3 items with at least 2 different x values.", call. = FALSE)
 m  <- lm(log_y ~ log_x, data = fp)
 b  <- coef(m)[["log_x"]]; b_ci <- confint(m)["log_x", ]; r2 <- summary(m)$r.squared
 pts$line_log_y <- unname(predict(m, pts)); pts$residual <- pts$log_y - pts$line_log_y

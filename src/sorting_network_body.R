@@ -35,14 +35,14 @@ cmp <- batcher(N)
 # each (p, k) step is one parallel layer: no wire may appear twice in a layer
 for (l in unique(cmp$layer)) {
   w <- unlist(cmp[cmp$layer == l, c("top", "bottom")])
-  if (anyDuplicated(w)) stop("Layer ", l, " uses a wire twice: its comparators cannot act at once.")
+  if (anyDuplicated(w)) stop("D2F-E2005: ", "Layer ", l, " uses a wire twice: its comparators cannot act at once.")
 }
 # depth = longest chain of comparators sharing a wire (each runs one step after the last
 # comparator on either of its wires); the layering is optimal when it uses this many layers
 last <- integer(N)
 for (r in seq_len(nrow(cmp))) last[c(cmp$top[r], cmp$bottom[r])] <- max(last[c(cmp$top[r], cmp$bottom[r])]) + 1L
 depth <- max(last)
-if (max(cmp$layer) != depth) stop("The layering uses ", max(cmp$layer), " layers; the depth is ", depth, ".")
+if (max(cmp$layer) != depth) stop("D2F-E9002: ", "The layering uses ", max(cmp$layer), " layers; the depth is ", depth, ".")
 cmp <- cmp[order(cmp$layer, cmp$top), ]
 # comparators of one layer whose spans overlap are drawn side by side in sub-columns
 cmp$col <- 0L
@@ -55,7 +55,7 @@ for (r in seq_len(nrow(cmp))) {
 L <- max(cmp$layer); t <- log2(N)
 n_formula <- (t^2 - t + 4) * 2^(t - 2) - 1           # Batcher's comparator count for n = 2^t
 if (nrow(cmp) != n_formula || L != t * (t + 1) / 2)
-  stop("Network size differs from Batcher's formulas: ", nrow(cmp), " comparators, depth ", L)
+  stop("D2F-E9002: ", "Network size differs from Batcher's formulas: ", nrow(cmp), " comparators, depth ", L)
 
 ## ---- run the network --------------------------------------------------------------
 run_layer <- function(M, cm) {               # M: one input per row; smaller value to the upper wire
@@ -73,13 +73,13 @@ for (l in seq_len(L)) {
   trace <- rbind(trace, run_layer(matrix(v, nrow = 1), cmp[idx, ]))
 }
 cmp$swapped <- cmp$value_top_in > cmp$value_bottom_in
-if (is.unsorted(trace[L + 1, ])) stop("The traced input is not sorted at the output.")
+if (is.unsorted(trace[L + 1, ])) stop("D2F-E2005: ", "The traced input is not sorted at the output.")
 # zero-one principle: a comparator network sorts every input iff it sorts all 2^N inputs of 0s and 1s
 B <- as.matrix(expand.grid(rep(list(0:1), N)))
 is_sorted <- function(M) rowSums(M[, -N, drop = FALSE] > M[, -1, drop = FALSE]) == 0
 n_sorted <- sum(is_sorted(B))
 for (l in seq_len(L)) { B <- run_layer(B, cmp[cmp$layer == l, ]); n_sorted <- c(n_sorted, sum(is_sorted(B))) }
-if (n_sorted[L + 1] != 2^N) stop("Zero-one test failed: the network leaves some 0-1 inputs unsorted.")
+if (n_sorted[L + 1] != 2^N) stop("D2F-E9002: ", "Zero-one test failed: the network leaves some 0-1 inputs unsorted.")
 cat(sprintf("Batcher network, n = %d: %d comparators, depth %d; sorts all %d inputs of 0s and 1s.\n",
             N, nrow(cmp), L, 2^N))
 

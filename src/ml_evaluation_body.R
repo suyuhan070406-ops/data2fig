@@ -17,10 +17,10 @@ if (demo) {
   message("Using the built-in demo data: MASS::Pima.tr (training) and MASS::Pima.te (test)")
 } else message("Reading data from ", normalizePath(DATA_FILE))
 fields <- c(OUTCOME, FEATURES, SPLIT)
-if (anyDuplicated(fields)) stop("OUTCOME, FEATURES and SPLIT must name different columns.")
+if (anyDuplicated(fields)) stop("D2F-E1001: ", "OUTCOME, FEATURES and SPLIT must name different columns.")
 need_cols <- function(have) {
   miss <- setdiff(fields, have)
-  if (length(miss)) stop(sprintf("Column(s) %s not found in the data (it has: %s). Set OUTCOME, FEATURES and SPLIT in the header.",
+  if (length(miss)) stop("D2F-E2001: ", sprintf("Column(s) %s not found in the data (it has: %s). Set OUTCOME, FEATURES and SPLIT in the header.",
                                  paste(miss, collapse = ", "), paste(have, collapse = ", ")))
 }
 xs <- paste0("x", seq_along(FEATURES))          # internal predictor names (any column name works)
@@ -74,10 +74,10 @@ if (MODE == "sql") {
 rownames(d) <- NULL
 names(na_n) <- fields; names(bad_num) <- FEATURES
 if (any(bad_num > 0))
-  stop(sprintf("Predictor column(s) with values that are not numbers: %s. FEATURES must be numeric columns.",
+  stop("D2F-E2002: ", sprintf("Predictor column(s) with values that are not numbers: %s. FEATURES must be numeric columns.",
                paste(sprintf("%s (%d rows)", FEATURES[bad_num > 0], as.integer(bad_num[bad_num > 0])), collapse = ", ")))
 if (length(yvals) != 2 || !POSITIVE %in% yvals)
-  stop(sprintf("Column %s must hold exactly two values, one of them POSITIVE = \"%s\"; it has: %s.",
+  stop("D2F-E2001: ", sprintf("Column %s must hold exactly two values, one of them POSITIVE = \"%s\"; it has: %s.",
                OUTCOME, POSITIVE, paste(sort(yvals), collapse = ", ")))
 neg_value <- setdiff(yvals, POSITIVE)
 message(sprintf("[%s mode] rows read: %d; missing values: %s; split value other than train/test: %d; ",
@@ -87,7 +87,7 @@ message(sprintf("[%s mode] rows read: %d; missing values: %s; split value other 
                 as.integer(n_in - nrow(d)), nrow(d), sum(d$split == "train"), sum(d$split == "test")))
 tab <- table(factor(d$split, c("train", "test")), factor(d$y, 0:1))
 if (any(tab < 2))
-  stop("The training rows and the test rows each need at least two cases of each class (counts: ",
+  stop("D2F-E3001: ", "The training rows and the test rows each need at least two cases of each class (counts: ",
        paste(sprintf("%s/%s %d", rep(rownames(tab), 2), rep(c(neg_value, POSITIVE), each = 2), tab), collapse = ", "), ").")
 
 ## Wording: the header settings, or the demo's terms, or neutral terms from your columns
@@ -97,8 +97,8 @@ if (is.null(FEATURE_NAMES)) FEATURE_NAMES <- if (demo) c("plasma glucose", "body
 if (is.null(CASES)) CASES <- if (demo) "women" else "cases"
 if (is.null(OUTCOME_NAME)) OUTCOME_NAME <- if (demo) "diabetes" else OUTCOME
 if (is.null(PROB_LABEL)) PROB_LABEL <- paste("Predicted probability of", if (demo) "diabetes" else CLASS_NAMES[2])
-if (length(CLASS_NAMES) != 2 || anyDuplicated(CLASS_NAMES)) stop("CLASS_NAMES needs two different names: c(negative, positive).")
-if (length(FEATURE_NAMES) != length(FEATURES)) stop("FEATURE_NAMES needs one name per FEATURES column.")
+if (length(CLASS_NAMES) != 2 || anyDuplicated(CLASS_NAMES)) stop("D2F-E1001: ", "CLASS_NAMES needs two different names: c(negative, positive).")
+if (length(FEATURE_NAMES) != length(FEATURES)) stop("D2F-E1001: ", "FEATURE_NAMES needs one name per FEATURES column.")
 
 ## ---- 5b. Model, threshold, ROC, AUC with bootstrap CI, confusion matrix -----
 train <- d[d$split == "train", ]; test <- d[d$split == "test", ]

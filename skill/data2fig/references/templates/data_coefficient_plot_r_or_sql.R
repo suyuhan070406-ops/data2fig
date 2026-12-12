@@ -41,7 +41,7 @@ lower_words <- function(s) vapply(strsplit(s, " ", fixed = TRUE), function(w)   
 no_unit <- function(s) sub(" *\\([^()]*\\)$", "", s)
 k <- length(PREDICTORS)
 if (!k || anyDuplicated(PREDICTORS) || OUTCOME %in% PREDICTORS)
-  stop("PREDICTORS must name one or more distinct columns, none of them the OUTCOME.", call. = FALSE)
+  stop("D2F-E1001: ", "PREDICTORS must name one or more distinct columns, none of them the OUTCOME.", call. = FALSE)
 demo_lab <- c(Agriculture = "Men in agriculture (%)", Examination = "Top army-exam grade (%)",
               Education = "Education beyond primary (%)", Catholic = "Catholic (%)",
               Infant.Mortality = "Infant mortality (%)")
@@ -51,7 +51,7 @@ demo_txt <- c(Agriculture = "men in agriculture", Examination = "top army-exam g
 use_demo_words <- demo && is.null(PRED_LABELS) && all(PREDICTORS %in% names(demo_lab))
 pred_lab <- if (!is.null(PRED_LABELS)) PRED_LABELS else if (use_demo_words) unname(demo_lab[PREDICTORS]) else
   col_title(PREDICTORS)
-if (length(pred_lab) != k) stop("PRED_LABELS needs one label per predictor (", k, ").", call. = FALSE)
+if (length(pred_lab) != k) stop("D2F-E1001: ", "PRED_LABELS needs one label per predictor (", k, ").", call. = FALSE)
 pred_txt <- if (use_demo_words) unname(demo_txt[PREDICTORS]) else if (!is.null(PRED_LABELS))
   lower1(no_unit(pred_lab)) else lower_words(pred_lab)
 out_name <- word(OUTCOME_NAME, "fertility", lower_words(col_title(OUTCOME)))
@@ -61,7 +61,7 @@ cols <- c(OUTCOME, PREDICTORS)
 id_col <- word(ID_COL, "province", NULL)                 # row names: optional
 check_cols <- function(have) {
   miss <- setdiff(c(cols, id_col), have)
-  if (length(miss)) stop("Columns not found: ", paste(miss, collapse = ", "), ". Set OUTCOME, PREDICTORS and ",
+  if (length(miss)) stop("D2F-E2001: ", "Columns not found: ", paste(miss, collapse = ", "), ". Set OUTCOME, PREDICTORS and ",
                          "ID_COL (NULL if there is none) in the header. Columns found: ",
                          paste(have, collapse = ", "), call. = FALSE)
 }
@@ -104,7 +104,7 @@ if (MODE == "sql") {
 }
 rownames(d) <- NULL
 if (any(n_bad > 0))
-  stop("Values that are not numbers: ", paste(sprintf("%s in %d rows", cols[n_bad > 0], n_bad[n_bad > 0]),
+  stop("D2F-E2002: ", "Values that are not numbers: ", paste(sprintf("%s in %d rows", cols[n_bad > 0], n_bad[n_bad > 0]),
        collapse = "; "), ". Fix them in the CSV (write missing values as empty cells or NA).", call. = FALSE)
 n_out <- n_in - nrow(d)
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded for missing values: %d; missing per field: %s (total %d%s)",
@@ -113,14 +113,14 @@ message(sprintf("[%s mode] rows read: %d, used: %d, excluded for missing values:
 
 ## ---- 5b. Standardise and fit (identical in both modes) ---------------------
 n <- nrow(d)
-if (n < k + 3) stop("Only ", n, " complete rows for ", k, " predictors: too few to fit.", call. = FALSE)
+if (n < k + 3) stop("D2F-E3001: ", "Only ", n, " complete rows for ", k, " predictors: too few to fit.", call. = FALSE)
 X <- d[vn[-1]]
 sds <- vapply(X, stats::sd, numeric(1))
-if (any(sds == 0)) stop("Predictors with one value only: ", paste(PREDICTORS[sds == 0], collapse = ", "), call. = FALSE)
+if (any(sds == 0)) stop("D2F-E1001: ", "Predictors with one value only: ", paste(PREDICTORS[sds == 0], collapse = ", "), call. = FALSE)
 Z <- as.data.frame(lapply(X, function(v) (v - mean(v)) / stats::sd(v)))
 names(Z) <- paste0("z", seq_len(k))
 m <- lm(y ~ ., data = data.frame(y = d$v1, Z))
-if (anyNA(coef(m))) stop("Some predictors are exact combinations of others: ",
+if (anyNA(coef(m))) stop("D2F-E1001: ", "Some predictors are exact combinations of others: ",
                          paste(PREDICTORS[is.na(coef(m)[names(Z)])], collapse = ", "), call. = FALSE)
 st <- summary(m)$coefficients[names(Z), , drop = FALSE]
 ci <- confint(m)[names(Z), , drop = FALSE]

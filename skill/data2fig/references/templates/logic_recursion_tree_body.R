@@ -37,7 +37,7 @@ x_brack <- MARGIN + w_left + GAP                     # bracket line
 tree_a  <- x_brack + GAP + 0.8                       # left edge of the leftmost base case
 x_work  <- TREE_W - MARGIN - w_right                 # left edge of the work column
 tree_b  <- x_work - LEADER_ROOM                      # right edge of the rightmost base case
-if (tree_b - tree_a < 8 * BOX_W[4] + 7) stop("The canvas is too narrow for the tree.")
+if (tree_b - tree_a < 8 * BOX_W[4] + 7) stop("D2F-E4003: ", "The canvas is too narrow for the tree.")
 
 ## ---- vertical layout ---------------------------------------------------------
 y_hdr   <- TREE_H - MARGIN                           # top of the column header

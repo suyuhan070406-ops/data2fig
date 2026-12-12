@@ -27,8 +27,8 @@ demo <- is.null(DATA_FILE)
 if (demo) { if (!requireNamespace("MASS", quietly = TRUE)) install.packages("MASS", repos = cran_repos())
   input <- MASS::Pima.te[, c("npreg", "glu", "bp", "skin", "bmi", "ped", "age")]; demo_cols <- is.null(COLUMNS); if (demo_cols) COLUMNS <- names(input)
   message("Using the built-in demo data: MASS::Pima.te") } else message("Reading data from ", normalizePath(DATA_FILE))
-if (!METHOD %in% c("spearman", "pearson")) stop("METHOD must be \"spearman\" or \"pearson\"; nothing was saved.")
-if (!ORDER %in% c("cluster", "as_is")) stop("ORDER must be \"cluster\" or \"as_is\"; nothing was saved.")
+if (!METHOD %in% c("spearman", "pearson")) stop("D2F-E1001: ", "METHOD must be \"spearman\" or \"pearson\"; nothing was saved.")
+if (!ORDER %in% c("cluster", "as_is")) stop("D2F-E1001: ", "ORDER must be \"cluster\" or \"as_is\"; nothing was saved.")
 if (is.null(ROW_NOUN)) ROW_NOUN <- if (demo) "women" else "rows"
 
 auto_num <- function(v) { x <- suppressWarnings(as.numeric(as.character(v))); ok <- mean(!is.na(x)) > 0.9   # numeric, not an id or a 0/1 code
@@ -46,9 +46,9 @@ if (MODE == "sql") {
   if (is.null(COLUMNS)) COLUMNS <- names(raw)[vapply(raw, auto_num, TRUE)]
 }
 miss <- setdiff(COLUMNS, have)
-if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set COLUMNS at the top; nothing was saved.")
-k <- length(COLUMNS); if (k < 2 || k > 15) stop("Use 2 to 15 numeric columns (found ", k, "); set COLUMNS; nothing was saved.")
-if (!is.null(LABELS) && length(LABELS) != k) stop("LABELS must give one name per column; nothing was saved.")
+if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set COLUMNS at the top; nothing was saved.")
+k <- length(COLUMNS); if (k < 2 || k > 15) stop("D2F-E2001: ", "Use 2 to 15 numeric columns (found ", k, "); set COLUMNS; nothing was saved.")
+if (!is.null(LABELS) && length(LABELS) != k) stop("D2F-E1001: ", "LABELS must give one name per column; nothing was saved.")
 labs_ <- if (!is.null(LABELS)) LABELS else if (demo && demo_cols) c("Pregnancies", "Glucose", "Blood pressure", "Skin fold", "BMI", "Pedigree", "Age") else COLUMNS
 vs <- paste0("v", seq_len(k))
 if (MODE == "sql") {
@@ -64,8 +64,8 @@ if (MODE == "sql") {
 }
 rownames(dat) <- NULL; n <- nrow(dat)
 message(sprintf("[%s mode] rows read: %d; %d complete rows", toupper(MODE), n_in, n))
-if (n < 10) stop("Fewer than 10 complete rows; nothing was saved.")
-if (any(vapply(dat, stats::sd, 0) == 0)) stop("A column has the same value on every row; nothing was saved.")
+if (n < 10) stop("D2F-E3001: ", "Fewer than 10 complete rows; nothing was saved.")
+if (any(vapply(dat, stats::sd, 0) == 0)) stop("D2F-E2001: ", "A column has the same value on every row; nothing was saved.")
 
 ## ---- 5b. Correlations and tests (same in both modes) ----------------------------------------------
 R <- stats::cor(dat, method = METHOD)

@@ -58,11 +58,11 @@ if (is.null(VALUE_NAME))    VALUE_NAME    <- if (demo) "expression" else tolower
 FIELDS <- c(FEATURE_COL, SAMPLE_COL, CLASS_COL, VALUE_COL)
 check_cols <- function(have) {
   miss <- setdiff(FIELDS, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set FEATURE_COL, SAMPLE_COL, CLASS_COL and VALUE_COL at the top.")
 }
 need_numeric <- function(ok) if (!ok)
-  stop("Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
+  stop("D2F-E2002: ", "Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
 # The two classes compared: as set at the top, or the only two classes in the data
 choose_groups <- function(classes) {
   gt <- GROUP_TEST; gr <- GROUP_REF
@@ -72,7 +72,7 @@ choose_groups <- function(classes) {
     else if (is.null(gr) && gt %in% classes) gr <- setdiff(classes, gt)
   }
   if (is.null(gt) || is.null(gr) || !all(c(gt, gr) %in% classes) || gt == gr)
-    stop("Column '", CLASS_COL, "' holds the classes ", paste(classes, collapse = ", "),
+    stop("D2F-E2001: ", "Column '", CLASS_COL, "' holds the classes ", paste(classes, collapse = ", "),
          "; set GROUP_TEST and GROUP_REF at the top to two different ones of them.")
   message("Comparing class '", gt, "' (GROUP_TEST) against '", gr, "' (GROUP_REF)")
   c(test = gt, ref = gr)
@@ -166,7 +166,7 @@ message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (missing values
 ok <- summ$n_test >= 2 & summ$n_ref >= 2 & !is.na(summ$var_test) & !is.na(summ$var_ref) &
   (summ$var_test + summ$var_ref) > 0
 if (any(!ok)) message(sum(!ok), " ", FEATURES_NOUN, " excluded (fewer than 2 values per class or no variance)")
-if (sum(ok) < 2) stop("Fewer than two ", FEATURES_NOUN, " have at least 2 values in each of the classes '", GROUP_TEST,
+if (sum(ok) < 2) stop("D2F-E3001: ", "Fewer than two ", FEATURES_NOUN, " have at least 2 values in each of the classes '", GROUP_TEST,
                       "' and '", GROUP_REF, "' (column '", CLASS_COL, "') and some variance; nothing to test.")
 res <- summ[ok, ]
 se_t <- res$var_test / res$n_test; se_r <- res$var_ref / res$n_ref

@@ -21,7 +21,7 @@ if (demo) {
 if (is.null(DRUG)) DRUG <- if (demo) "theophylline" else "the drug"
 need <- c(SUBJECT_COL, TIME_COL, CONC_COL, DOSE_COL)
 need_cols <- function(have) { miss <- setdiff(need, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), "; set the column names at the top; nothing was saved.") }
 
 ## ---- 5a. Read, clean, non-compartmental summaries (the only part that differs by MODE) --------
@@ -59,11 +59,11 @@ if (MODE == "sql") {
 rownames(pts) <- NULL; rownames(nca) <- NULL
 for (v in c("auc_0_t", "cmax", "tmax", "tlast")) nca[[v]] <- signif(nca[[v]], 10)
 message(sprintf("[%s mode] rows read: %d; %d complete samples from %d subjects", toupper(MODE), n_in, nrow(pts), nrow(nca)))
-if (nrow(nca) < 1 || nrow(pts) < 4) stop("Too few complete samples for a pharmacokinetic analysis; nothing was saved.")
+if (nrow(nca) < 1 || nrow(pts) < 4) stop("D2F-E3001: ", "Too few complete samples for a pharmacokinetic analysis; nothing was saved.")
 dup <- duplicated(pts[c("id", "t")])
-if (any(dup)) stop("Two samples of subject ", pts$id[dup][1], " have the same time (", pts$t[dup][1], "); average or remove them; nothing was saved.")
-if (any(pts$c < 0)) stop("Negative concentrations found; check CONC_COL; nothing was saved.")
-if (any(tapply(pts$dose, pts$id, function(d) length(unique(d)) > 1))) stop("A subject has more than one dose value; the template expects one oral dose per subject; nothing was saved.")
+if (any(dup)) stop("D2F-E2005: ", "Two samples of subject ", pts$id[dup][1], " have the same time (", pts$t[dup][1], "); average or remove them; nothing was saved.")
+if (any(pts$c < 0)) stop("D2F-E1001: ", "Negative concentrations found; check CONC_COL; nothing was saved.")
+if (any(tapply(pts$dose, pts$id, function(d) length(unique(d)) > 1))) stop("D2F-E2005: ", "A subject has more than one dose value; the template expects one oral dose per subject; nothing was saved.")
 
 ## ---- 5b. Terminal phase and the pooled one-compartment fit (same in both modes) ---------------
 lz <- t(vapply(nca$id, function(i) { p <- pts[pts$id == i & pts$c > 0, ]; p <- p[p$t > p$t[which.max(p$c)], ]
@@ -75,7 +75,7 @@ clast <- vapply(seq_len(nrow(nca)), function(k) { p <- pts[pts$id == nca$id[k] &
 nca$auc_0_inf <- nca$auc_0_t + clast / nca$lambda_z
 nca$pct_extrapolated <- 100 * (nca$auc_0_inf - nca$auc_0_t) / nca$auc_0_inf
 fit <- tryCatch(stats::nls(c ~ stats::SSfol(dose, t, lKe, lKa, lCl), data = pts), error = function(e) NULL)
-if (is.null(fit)) stop("The one-compartment model with first-order absorption could not be fitted to these data; nothing was saved.")
+if (is.null(fit)) stop("D2F-E3002: ", "The one-compartment model with first-order absorption could not be fitted to these data; nothing was saved.")
 cf <- stats::coef(fit); ke <- exp(cf[["lKe"]]); ka <- exp(cf[["lKa"]]); CL <- exp(cf[["lCl"]]); V <- CL / ke
 dose_med <- stats::median(nca$dose); tg <- seq(0, max(pts$t), length.out = 400)
 curve <- data.frame(t = tg, c = dose_med * ka * ke / (CL * (ka - ke)) * (exp(-ke * tg) - exp(-ka * tg)))

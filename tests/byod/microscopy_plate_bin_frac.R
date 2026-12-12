@@ -102,7 +102,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.0.2"   # written into each figure's provenance record
+KIT_VERSION <- "2.1.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -151,7 +151,7 @@ fig_spec <- function() {
     w <- gsub("[^a-z]", "", tolower(target))
     if (w %in% c("doc", "docs", "document", "documents") ||
         (nchar(w) >= 6 && utils::adist(w, "document")[1, 1] <= 2))
-      stop(sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
+      stop("D2F-E1001: ", sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
                           "(Without TARGET, or with TARGET <- \"nature\", the figure is drawn for Nature.)"),
                    target))
   }
@@ -160,10 +160,10 @@ fig_spec <- function() {
                 min_pt = NATURE$min_pt, max_pt = NATURE$max_pt, tag_pt = NATURE$tag_pt))
   wmax <- get0("DOC_WIDTH_MM", ifnotfound = DOC$width_mm)
   if (!is.numeric(wmax) || length(wmax) != 1 || !is.finite(wmax) || wmax <= 0)
-    stop("DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
+    stop("D2F-E1001: ", "DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
   hmax <- get0("DOC_HEIGHT_MM", ifnotfound = DOC$max_height_mm)
   if (!is.numeric(hmax) || length(hmax) != 1 || !is.finite(hmax) || hmax <= 0 || hmax > DOC$max_height_mm)
-    stop(sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
+    stop("D2F-E1001: ", sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
                         "may be, in mm (e.g. 200 to leave room for a caption)."), DOC$max_height_mm))
   list(target = "document", name = "document", zoom = DOC$scale,
        text = function(pt) ifelse(pt > 0, pt + DOC$text_add_pt, pt),
@@ -217,7 +217,7 @@ nature_pdf_device <- function(family = FONT) {
     return(function(filename, width, height, bg = "white", ...)
       grDevices::quartz(type = "pdf", file = filename, width = width,
                         height = height, bg = bg))
-  stop("No PDF device can embed ", family, ": install Cairo support or use the SVG.")
+  stop("D2F-E6001: ", "No PDF device can embed ", family, ": install Cairo support or use the SVG.")
 }
 
 # The family the kit asks for: Arial, else Helvetica (the first one installed). With
@@ -292,7 +292,7 @@ local({
             "so with them a text-width failure (cut off, overlap, labels inside) may come from the font.")
     return(invisible())
   }
-  stop(paste0(
+  stop("D2F-E6001: ", paste0(
     "This computer would set the text in ", if (length(fu$bad)) fu$bad[1] else "no font at all",
     ", not Arial or Helvetica (Arial is missing, or the PDF device cannot use it). Nature accepts only ",
     "Arial or Helvetica, so the kit stops before drawing: nothing was drawn and nothing was saved. ",
@@ -928,7 +928,7 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     out[nrow(out) + 1, ] <<- list(check, if (isTRUE(ok)) "PASS" else if (soft) "WARN" else "FAIL", detail)
   }
   if (inherits(plot, "patchwork"))
-    stop("Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
+    stop("D2F-E1001: ", "Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
   parts <- if (inherits(plot, "ggplot")) list(plot) else plot
   sp <- fig_spec(); zoom <- sp$zoom
   if (sp$target == "nature") {
@@ -1356,10 +1356,10 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     message("Only the Font row fails, because Arial is not installed here (DATA2FIG_CHECK_WITHOUT_ARIAL); ",
             "the other checks continue, and nothing will be saved.")
   if (strict && any(fail)) {
-    if (sp$target == "nature") stop("Figure fails the Nature spec: fix the FAIL rows above before saving.")
+    if (sp$target == "nature") stop("D2F-E4001: ", "Figure fails the Nature spec: fix the FAIL rows above before saving.")
     too_big <- doc_size_problem(width_mm, height_mm, sp)
     other <- any(fail & !out$check %in% c("Width", "Height"))
-    stop("Figure fails the document spec: ", if (!is.null(too_big)) too_big,
+    stop("D2F-E4001: ", "Figure fails the document spec: ", if (!is.null(too_big)) too_big,
          if (is.null(too_big)) "fix the FAIL rows above before saving."
          else if (other) " Then fix the other FAIL rows above.")
   }
@@ -1687,9 +1687,9 @@ save_nature <- function(plot, name, width_mm, height_mm,
   sp <- fig_spec()
   if (sp$target == "document") {
     too_big <- doc_size_problem(width_mm, height_mm, sp)
-    if (!is.null(too_big)) stop(too_big, " Nothing was saved.")
+    if (!is.null(too_big)) stop("D2F-E4003: ", too_big, " Nothing was saved.")
     if (!inherits(plot, "ggplot"))
-      stop("Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
+      stop("D2F-E1001: ", "Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
            ". Pass the ggplot or patchwork object, or set TARGET <- \"nature\". Nothing was saved.")
     plot <- zoom_plot(plot, sp)
     width_mm <- width_mm * sp$zoom; height_mm <- height_mm * sp$zoom
@@ -1717,7 +1717,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
            paste(audit$hyphen_minus, collapse = ", ")) else "PASS"))
   if (length(audit$bad_fonts) || length(audit$overlaps) || length(audit$bad_sizes) || length(audit$outside) ||
       length(crossed) || length(audit$hyphen_minus))
-    stop("Rendered PDF fails the audit above: nothing was saved.",
+    stop("D2F-E4002: ", "Rendered PDF fails the audit above: nothing was saved.",
          if (length(audit$bad_fonts) && check_without_arial())
            paste0(" (DATA2FIG_CHECK_WITHOUT_ARIAL: the fonts fail because Arial is not installed here; the ",
                   "other lines are measured in the substitute font, which has Arial's widths only if it is ",
@@ -1753,20 +1753,20 @@ save_nature <- function(plot, name, width_mm, height_mm,
 # ---------------------------------------------------------------------------
 excel_as_csv <- function(path, sheet = 1, skip = 0) {
   if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = cran_repos())
-  if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
+  if (!file.exists(path)) stop("D2F-E2003: ", "No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
   sheets <- readxl::excel_sheets(path)
   sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
   if (length(sh) != 1 || is.na(sh) || !sh %in% sheets)
-    stop("Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
+    stop("D2F-E2003: ", "Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
   tb <- readxl::read_excel(path, sheet = sh, skip = skip, .name_repair = "minimal", guess_max = 10000)
   d <- as.data.frame(tb, stringsAsFactors = FALSE); names(d) <- names(tb)
   empty <- as.matrix(as.data.frame(lapply(d, function(v) is.na(v) | (is.character(v) & trimws(v) == ""))))
   keep_c <- if (ncol(d)) colSums(!empty) > 0 else logical(); keep_r <- if (ncol(d)) rowSums(!empty) > 0 else logical()
   nm <- names(d); d <- d[keep_r, keep_c, drop = FALSE]; nm <- nm[keep_c]
-  if (!nrow(d) || !ncol(d)) stop("Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
+  if (!nrow(d) || !ncol(d)) stop("D2F-E2003: ", "Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
   blank <- !nzchar(trimws(nm))
   if (sum(blank) >= max(1, ncol(d) - 1))
-    stop("The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
+    stop("D2F-E2003: ", "The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
   nm[blank] <- paste0("column_", which(blank)); nm <- make.unique(nm, sep = "_"); names(d) <- nm
   for (j in seq_along(d)) if (inherits(d[[j]], c("POSIXct", "Date"))) d[[j]] <- format(d[[j]], "%Y-%m-%d %H:%M:%S")
   for (j in seq_along(d)) if (is.character(d[[j]]) && all(is.na(d[[j]]) | grepl(" 00:00:00$", d[[j]]))) d[[j]] <- sub(" 00:00:00$", "", d[[j]])
@@ -1838,9 +1838,9 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
     nt <- if (exists("NAMES_TO")) NAMES_TO else "group"; vt <- if (exists("VALUES_TO")) VALUES_TO else "value"
     wd <- utils::read.csv(DATA_FILE, check.names = FALSE, colClasses = "character", na.strings = c("NA", ""))
     miss <- setdiff(WIDE_COLS, names(wd))
-    if (length(miss)) stop("WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
+    if (length(miss)) stop("D2F-E2001: ", "WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
     ids <- setdiff(names(wd), WIDE_COLS)
-    if (any(c(nt, vt) %in% ids)) stop("The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
+    if (any(c(nt, vt) %in% ids)) stop("D2F-E1001: ", "The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
     long <- do.call(rbind, lapply(WIDE_COLS, function(w) { x <- wd[ids]; x[[nt]] <- w; x[[vt]] <- wd[[w]]; x }))
     long <- long[!is.na(long[[vt]]) & nzchar(trimws(long[[vt]])), , drop = FALSE]
     DATA_FILE <- plain_csv(long, file.path(tempdir(), paste0("long_", basename(DATA_FILE))))
@@ -1849,11 +1849,11 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
 }
 if (exists("COLOURS") && length(COLOURS)) {
   series_names <- c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow")
-  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
+  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("D2F-E1001: ", "COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
   bad <- setdiff(names(COLOURS), names(nature_pal))
-  if (length(bad)) stop("COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E1001: ", "COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
   okc <- vapply(COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
   nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
   nature_series <- unname(nature_pal[series_names])
   message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
@@ -1907,15 +1907,15 @@ recolour <- function(p) {
 }
 apply_group_colours <- function(p) {
   if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(p)
-  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
+  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("D2F-E1001: ", "GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
   okc <- vapply(GROUP_COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
   assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen)
   p <- swap_fixed(recolour(p))
   lv <- get("levels", .gc_seen)
-  if (!length(lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
   p
 }
 apply_group_colours_list <- function(l) {
@@ -1924,9 +1924,9 @@ apply_group_colours_list <- function(l) {
   out <- lapply(l, function(p) { if (!inherits(p, "ggplot")) return(p); assign("levels", character(), envir = .gc_seen)
     q <- recolour(p); all_lv <<- c(all_lv, get("levels", .gc_seen)); q })
   out <- lapply(out, function(p) if (inherits(p, "ggplot")) swap_fixed(p) else p)
-  if (!length(all_lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(all_lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), all_lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
   out
 }
 
@@ -1959,42 +1959,42 @@ need_set <- c(
     "      micrometres per pixel of these images, from the acquisition metadata\n",
     "      (Fiji: Image > Properties, \"Pixel width\"); it sets the scale bar\n"))
 if (length(need_set))
-  stop("\nThis script draws a plate from YOUR microscopy images and contains no demo data.\n",
+  stop("D2F-E1001: ", "\nThis script draws a plate from YOUR microscopy images and contains no demo data.\n",
        "Set at the top of the script:\n", paste(need_set, collapse = ""),
        "then press Source again. Nothing was drawn.", call. = FALSE)
 halt <- function(...) stop(..., call. = FALSE)
 one_num <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 one_txt <- function(x) is.null(x) || (is.character(x) && length(x) == 1 && !is.na(x))
 if (!one_num(UM_PER_PIXEL) || UM_PER_PIXEL <= 0)
-  halt("UM_PER_PIXEL must be one positive number of micrometres per pixel, e.g. 0.108.")
+  halt("D2F-E1001: ", "UM_PER_PIXEL must be one positive number of micrometres per pixel, e.g. 0.108.")
 if (!one_num(WIDTH_MM) || !WIDTH_MM %in% c(89, 183))
-  halt("WIDTH_MM must be 89 (single column) or 183 (double column).")
+  halt("D2F-E1001: ", "WIDTH_MM must be 89 (single column) or 183 (double column).")
 if (!one_num(SATURATED_PERCENT) || SATURATED_PERCENT < 0 || SATURATED_PERCENT > 5)
-  halt("SATURATED_PERCENT must be a number from 0 to 5 (per cent of each channel's pixels left beyond ",
+  halt("D2F-E1001: ", "SATURATED_PERCENT must be a number from 0 to 5 (per cent of each channel's pixels left beyond ",
        "each automatic display limit).")
 if (!is.null(SCALE_BAR_UM) && (!one_num(SCALE_BAR_UM) || SCALE_BAR_UM <= 0))
-  halt("SCALE_BAR_UM must be NULL (automatic) or one positive number of micrometres, e.g. 10.")
+  halt("D2F-E1001: ", "SCALE_BAR_UM must be NULL (automatic) or one positive number of micrometres, e.g. 10.")
 if (!identical(BIN, "auto") && (!one_num(BIN) || BIN < 1 || BIN != round(BIN)))
-  halt("BIN must be \"auto\" or a whole number of pixels from 1 up (1 = show every pixel; 4 = show each 4 x 4 block ",
+  halt("D2F-E1001: ", "BIN must be \"auto\" or a whole number of pixels from 1 up (1 = show every pixel; 4 = show each 4 x 4 block ",
        "of pixels as its mean); nothing was saved.")
 if (!isTRUE(SINGLE_CHANNEL_LUT %in% c("grey", "colour")))
-  halt("SINGLE_CHANNEL_LUT must be \"grey\" or \"colour\".")
+  halt("D2F-E1001: ", "SINGLE_CHANNEL_LUT must be \"grey\" or \"colour\".")
 if (!one_txt(LEGEND_TITLE) || !one_txt(REPRESENTATIVE_OF) || !one_txt(PRIOR_PROCESSING))
-  halt("LEGEND_TITLE, REPRESENTATIVE_OF and PRIOR_PROCESSING must be NULL or one piece of text in quotes.")
+  halt("D2F-E1001: ", "LEGEND_TITLE, REPRESENTATIVE_OF and PRIOR_PROCESSING must be NULL or one piece of text in quotes.")
 if (!is.null(DISPLAY_RANGE) && (!is.list(DISPLAY_RANGE) || is.null(names(DISPLAY_RANGE)) ||
                                 any(is.na(names(DISPLAY_RANGE)) | !nzchar(names(DISPLAY_RANGE)))))
-  halt("DISPLAY_RANGE must be NULL or a list naming each channel, e.g. ",
+  halt("D2F-E1001: ", "DISPLAY_RANGE must be NULL or a list naming each channel, e.g. ",
        "list(DAPI = c(150, 18000), Phalloidin = c(300, 12000)) (black, full brightness).")
 if (!is.character(DATA_FILE) || length(DATA_FILE) != 1 || is.na(DATA_FILE) || !file.exists(DATA_FILE))
-  halt("DATA_FILE not found: ", paste(DATA_FILE, collapse = " "), " (the working directory is ", getwd(),
+  halt("D2F-E1001: ", "DATA_FILE not found: ", paste(DATA_FILE, collapse = " "), " (the working directory is ", getwd(),
        "). Give the full path to your CSV, with forward slashes on Windows (\"C:/Users/me/images.csv\").")
-if (dir.exists(DATA_FILE)) halt("DATA_FILE is a folder (", DATA_FILE, "); give the path of the CSV inside it.")
+if (dir.exists(DATA_FILE)) halt("D2F-E1001: ", "DATA_FILE is a folder (", DATA_FILE, "); give the path of the CSV inside it.")
 if (grepl("\\.(png|tiff?|jpe?g)$", DATA_FILE, ignore.case = TRUE))
-  halt("DATA_FILE is an image (", basename(DATA_FILE), "); it must be a CSV that LISTS the images, ",
+  halt("D2F-E1001: ", "DATA_FILE is an image (", basename(DATA_FILE), "); it must be a CSV that LISTS the images, ",
        "one row per channel, e.g.\n    file,channel\n    ", basename(DATA_FILE), ",<channel name>\n",
        "For a colour (RGB) file add a plane column (red, green or blue), one row per channel.")
 if (grepl("\\.(xlsx?|xlsm|ods|numbers)$", DATA_FILE, ignore.case = TRUE))
-  halt("DATA_FILE is a spreadsheet workbook (", basename(DATA_FILE), "): save it as a CSV ",
+  halt("D2F-E1001: ", "DATA_FILE is a spreadsheet workbook (", basename(DATA_FILE), "): save it as a CSV ",
        "(Excel: File > Save As > CSV UTF-8 (Comma delimited)) and give that file.")
 need_pkg <- function(p)
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
@@ -2010,16 +2010,16 @@ bytes <- readBin(csv_path, "raw", n = file.info(csv_path)$size)
 if (length(bytes) >= 3 && identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) bytes <- bytes[-(1:3)]
 fix_csv <- "In Excel use File > Save As > \"CSV UTF-8 (Comma delimited)\"; nothing was drawn."
 if (any(bytes == as.raw(0)))
-  halt("The image list ", basename(csv_path), " is not plain text (it looks like UTF-16 or a binary file). ", fix_csv)
+  halt("D2F-E2003: ", "The image list ", basename(csv_path), " is not plain text (it looks like UTF-16 or a binary file). ", fix_csv)
 csv_txt <- rawToChar(bytes)
 if (!validUTF8(csv_txt))
-  halt("The image list ", basename(csv_path), " is not UTF-8 text (Excel's plain \"CSV (Comma delimited)\" ",
+  halt("D2F-E2003: ", "The image list ", basename(csv_path), " is not UTF-8 text (Excel's plain \"CSV (Comma delimited)\" ",
        "writes another encoding, which would garble or drop names such as \u00b5 or \u2013). ", fix_csv)
 Encoding(csv_txt) <- "UTF-8"
 csv_lines <- strsplit(csv_txt, "\r\n|\r|\n")[[1]]
 hdr_line <- if (length(csv_lines)) csv_lines[1] else ""
 if (!all(c("file", "channel") %in% canon(strsplit(hdr_line, ",", fixed = TRUE)[[1]])))
-  halt("The image list ", basename(csv_path), " must be a comma-separated CSV whose FIRST line is the header ",
+  halt("D2F-E2001: ", "The image list ", basename(csv_path), " must be a comma-separated CSV whose FIRST line is the header ",
        "file,channel (optional: plane, page, colour). Its first line is: \"", hdr_line, "\". ",
        if (grepl(";", hdr_line)) "It uses semicolons between columns (European Excel): save it with commas. "
        else if (grepl("\t", hdr_line)) "It uses tabs between columns: save it with commas. "
@@ -2030,11 +2030,11 @@ n_fields <- utils::count.fields(textConnection(csv_lines), sep = ",", quote = "\
                                 comment.char = "")
 long_row <- which(!is.na(n_fields) & n_fields > n_fields[1])
 if (length(long_row))
-  halt("Line(s) ", paste(long_row, collapse = ", "), " of ", basename(csv_path), " have more fields than the ",
+  halt("D2F-E2001: ", "Line(s) ", paste(long_row, collapse = ", "), " of ", basename(csv_path), " have more fields than the ",
        "header (", n_fields[1], "): a comma inside a file or channel name needs quotes, e.g. ",
        "\"C1 dapi, 63x.tif\",DAPI; otherwise add the missing column name to the header.")
 data_line <- which(nzchar(csv_lines))[-1]                 # line numbers of the data rows (blank lines skipped)
-if (!length(data_line)) halt("The image list ", basename(csv_path), " has no rows: add one row per channel.")
+if (!length(data_line)) halt("D2F-E2003: ", "The image list ", basename(csv_path), " has no rows: add one row per channel.")
 if (MODE == "sql") {
   for (p in c("DBI", "duckdb")) need_pkg(p)
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
@@ -2055,7 +2055,7 @@ if (MODE == "sql") {
   raw <- withCallingHandlers(
     utils::read.csv(csv_path, colClasses = "character", na.strings = c("NA", ""), check.names = FALSE,
                     fileEncoding = "UTF-8-BOM", comment.char = ""),
-    warning = function(w) halt("Reading the image list ", basename(csv_path), " went wrong (", conditionMessage(w),
+    warning = function(w) halt("D2F-E2003: ", "Reading the image list ", basename(csv_path), " went wrong (", conditionMessage(w),
                                "): check it for an unbalanced quote (\"). ", fix_csv))
   have <- names(raw)
   lst <- as.data.frame(lapply(setNames(fields, fields), function(f) {
@@ -2067,11 +2067,11 @@ if (MODE == "sql") {
 }
 miss_cols <- setdiff(c("file", "channel"), canon(have))
 if (length(miss_cols))
-  halt("The image list ", basename(csv_path), " needs the column(s) ", paste(miss_cols, collapse = " and "),
+  halt("D2F-E2001: ", "The image list ", basename(csv_path), " needs the column(s) ", paste(miss_cols, collapse = " and "),
        "; it has: ", paste(have, collapse = ", "), ". Expected header: file,channel ",
        "(optional: plane, page, colour).")
 if (nrow(lst) != length(data_line))
-  halt("The image list ", basename(csv_path), " has ", length(data_line), " non-empty line(s) after the header, ",
+  halt("D2F-E9001: ", "The image list ", basename(csv_path), " has ", length(data_line), " non-empty line(s) after the header, ",
        "but ", nrow(lst), " row(s) were read: check it for an unbalanced quote (\") or a line break inside a name.")
 
 ## ---- 5c. Check the list and read the images (identical in both modes) ------
@@ -2081,22 +2081,22 @@ empty <- is.na(lst$file) & is.na(lst$channel)
 lst <- lst[!empty, , drop = FALSE]; row_no <- row_no[!empty]; rownames(lst) <- NULL
 message(sprintf("[%s mode] image list: %d rows read; %d empty rows skipped; file missing in %d, channel missing in %d",
                 toupper(MODE), n_read, sum(empty), sum(is.na(lst$file)), sum(is.na(lst$channel))))
-if (!nrow(lst)) halt("The image list ", basename(csv_path), " has no rows: add one row per channel.")
+if (!nrow(lst)) halt("D2F-E2003: ", "The image list ", basename(csv_path), " has no rows: add one row per channel.")
 part <- is.na(lst$file) | is.na(lst$channel)
-if (any(part)) halt("Every row needs both a file and a channel name; missing on CSV line(s) ",
+if (any(part)) halt("D2F-E2004: ", "Every row needs both a file and a channel name; missing on CSV line(s) ",
                     paste(row_no[part], collapse = ", "), ".")
 n_ch <- nrow(lst)
-if (n_ch > 4) halt(n_ch, " channels listed: at most 4 can be told apart in a merge. ",
+if (n_ch > 4) halt("D2F-E4003: ", n_ch, " channels listed: at most 4 can be told apart in a merge. ",
                    "Make one plate per group of channels.")
 ch <- lst$channel
-if (anyDuplicated(ch)) halt("Channel names must differ; repeated: ", paste(unique(ch[duplicated(ch)]), collapse = ", "), ".")
+if (anyDuplicated(ch)) halt("D2F-E2005: ", "Channel names must differ; repeated: ", paste(unique(ch[duplicated(ch)]), collapse = ", "), ".")
 plane <- tolower(lst$plane)
 bad <- !is.na(plane) & !plane %in% c("red", "green", "blue")
-if (any(bad)) halt("plane must be red, green or blue (or empty); found '", paste(lst$plane[bad], collapse = "', '"),
+if (any(bad)) halt("D2F-E1001: ", "plane must be red, green or blue (or empty); found '", paste(lst$plane[bad], collapse = "', '"),
                    "' on CSV line(s) ", paste(row_no[bad], collapse = ", "), ".")
 page <- suppressWarnings(as.numeric(lst$page))
 bad <- !is.na(lst$page) & (is.na(page) | page < 1 | page != round(page))
-if (any(bad)) halt("page must be a whole number 1, 2, ... (or empty); found '", paste(lst$page[bad], collapse = "', '"),
+if (any(bad)) halt("D2F-E1001: ", "page must be a whole number 1, 2, ... (or empty); found '", paste(lst$page[bad], collapse = "', '"),
                    "' on CSV line(s) ", paste(row_no[bad], collapse = ", "), ".")
 # merge colours: additive colour tables (red is not offered)
 lut <- list(green = c(0, 1, 0), magenta = c(1, 0, 1), cyan = c(0, 1, 1), yellow = c(1, 1, 0),
@@ -2104,7 +2104,7 @@ lut <- list(green = c(0, 1, 0), magenta = c(1, 0, 1), cyan = c(0, 1, 1), yellow 
 lut_hex <- vapply(lut, function(v) grDevices::rgb(v[1], v[2], v[3]), character(1))
 colour <- tolower(lst$colour); colour[!is.na(colour) & colour == "gray"] <- "grey"
 bad <- !is.na(colour) & !colour %in% names(lut)
-if (any(bad)) halt("colour must be one of ", paste(names(lut), collapse = ", "), "; found '",
+if (any(bad)) halt("D2F-E1001: ", "colour must be one of ", paste(names(lut), collapse = ", "), "; found '",
                    paste(lst$colour[bad], collapse = "', '"), "'",
                    if (any(colour[bad] == "red")) " (red is not offered: red-green merges are unreadable for colour-blind readers)",
                    ".")
@@ -2112,13 +2112,13 @@ default_col <- list("grey", c("green", "magenta"), c("cyan", "magenta", "yellow"
                     c("cyan", "magenta", "yellow", "blue"))[[n_ch]]
 free <- setdiff(c(default_col, names(lut)), colour)
 colour[is.na(colour)] <- free[seq_len(sum(is.na(colour)))]
-if (anyDuplicated(colour)) halt("Two channels have the same colour (", paste(unique(colour[duplicated(colour)]), collapse = ", "),
+if (anyDuplicated(colour)) halt("D2F-E2001: ", "Two channels have the same colour (", paste(unique(colour[duplicated(colour)]), collapse = ", "),
                                 "): give each channel its own colour, or leave the colour column empty.")
 if (n_ch > 1) {
   d <- cvd_distance(lut_hex[colour], lut_hex[colour]); diag(d) <- Inf
   if (any(d < 12)) {
     k <- which(d == min(d), arr.ind = TRUE)[1, ]
-    halt("Merge colours ", colour[k[1]], " and ", colour[k[2]], " look almost the same to colour-blind readers ",
+    halt("D2F-E3001: ", "Merge colours ", colour[k[1]], " and ", colour[k[2]], " look almost the same to colour-blind readers ",
          sprintf("(distance %.0f; at least 12 needed). ", min(d)), "Choose another pair, e.g. green + magenta, ",
          "or leave the colour column empty for the defaults.")
   }
@@ -2127,14 +2127,14 @@ if (n_ch > 1) {
 if (n_ch > 2) for (i in 1:(n_ch - 1)) for (j in (i + 1):n_ch) for (k in setdiff(seq_len(n_ch), c(i, j))) {
   s <- lut[[colour[i]]] + lut[[colour[j]]]
   if (all(s / max(s) == lut[[colour[k]]]))
-    halt("Merge colours ", colour[i], " + ", colour[j], " add up to ", colour[k], ", the colour of channel ", ch[k],
+    halt("D2F-E2001: ", "Merge colours ", colour[i], " + ", colour[j], " add up to ", colour[k], ", the colour of channel ", ch[k],
          ": where ", ch[i], " and ", ch[j], " overlap the merge would look like ", ch[k], ". Choose other colours, ",
          "e.g. cyan, magenta, yellow (and blue), or leave the colour column empty for the defaults.")
 }
 is_abs <- grepl("^(/|~|[A-Za-z]:[\\\\/]|\\\\\\\\)", lst$file)
 path <- ifelse(is_abs, path.expand(lst$file), file.path(dirname(csv_path), lst$file))
 gone <- !file.exists(path)
-if (any(gone)) halt("Image file(s) not found: ", paste(path[gone], collapse = "; "), ". A relative path in the ",
+if (any(gone)) halt("D2F-E2001: ", "Image file(s) not found: ", paste(path[gone], collapse = "; "), ". A relative path in the ",
                     "file column is read from the CSV's folder (", dirname(csv_path), ").")
 path <- normalizePath(path)
 # micrometres per pixel stored in an ImageJ/Fiji or OME TIFF (NULL when the file has none)
@@ -2177,10 +2177,10 @@ img_info <- function(f) {                             # pages and type checks be
   if (ext %in% c("tif", "tiff")) {
     need_pkg("tiff")
     inf <- tryCatch(tiff::readTIFF(f, all = TRUE, payload = FALSE),
-                    error = function(e) halt(nm, " could not be read as a TIFF (", conditionMessage(e), "). ", resave))
+                    error = function(e) halt("D2F-E1001: ", nm, " could not be read as a TIFF (", conditionMessage(e), "). ", resave))
     list(ext = "tiff", n_pages = nrow(inf), inf = inf)
   } else if (ext %in% c("png", "jpg", "jpeg")) list(ext = ext, n_pages = 1)
-  else halt("Image type '.", ext, "' is not supported (", nm, "): export the image as TIFF or PNG.")
+  else halt("D2F-E2003: ", "Image type '.", ext, "' is not supported (", nm, "): export the image as TIFF or PNG.")
 }
 # Binning k x k: each shown pixel is the mean of a block of k x k stored values (an area average,
 # a linear operation); where the width or height is not a multiple of k, the last column or row of
@@ -2237,31 +2237,31 @@ read_pages <- function(f, info, pages) {              # pixel values exactly as 
   fmt <- tag("sample.format", "uint"); bits <- tag("bits.per.sample", 8); spp <- tag("samples.per.pixel", 1)
   pc <- tag("planar.config", "contiguous"); cs <- tag("color.space", "")
   if (length(unique(paste(fmt, bits, spp, cs))) > 1)
-    halt(nm, ": the pages asked for differ in pixel type; save each channel as its own TIFF in Fiji.")
+    halt("D2F-E1001: ", nm, ": the pages asked for differ in pixel type; save each channel as its own TIFF in Fiji.")
   fmt <- fmt[1]; bits <- bits[1]; spp <- spp[1]; pc <- pc[1]; cs <- cs[1]
   if (fmt == "int")
-    halt(nm, " is a signed ", bits, "-bit TIFF (it can hold negative values), which this script cannot read ",
+    halt("D2F-E2003: ", nm, " is a signed ", bits, "-bit TIFF (it can hold negative values), which this script cannot read ",
          "correctly. In Fiji use Image > Type > 32-bit (keeps negative values), then save it again.")
   if (!fmt %in% c("uint", "float"))
-    halt(nm, " stores its pixels as '", fmt, "', which is not supported: save it as 8- or 16-bit, or 32-bit, in Fiji.")
+    halt("D2F-E2003: ", nm, " stores its pixels as '", fmt, "', which is not supported: save it as 8- or 16-bit, or 32-bit, in Fiji.")
   if (spp > 1 && pc == "separate")
-    halt(nm, " stores its colour planes separately (planar configuration 'separate'), which this script cannot ",
+    halt("D2F-E1001: ", nm, " stores its colour planes separately (planar configuration 'separate'), which this script cannot ",
          "read correctly: save it again as a standard RGB TIFF or as a PNG.")
   if (cs == "white is zero")
-    halt(nm, " is stored with an inverted grey scale ('white is zero'): export the raw channel again as a ",
+    halt("D2F-E1001: ", nm, " is stored with an inverted grey scale ('white is zero'): export the raw channel again as a ",
          "standard (black-is-zero) TIFF.")
   if ((fmt == "uint" && !bits %in% c(8, 16, 32)) || (fmt == "float" && bits != 32))
-    halt(nm, " is a ", bits, "-bit ", if (fmt == "float") "floating-point " else "", "TIFF; only 8-, 16- and 32-bit ",
+    halt("D2F-E3001: ", nm, " is a ", bits, "-bit ", if (fmt == "float") "floating-point " else "", "TIFF; only 8-, 16- and 32-bit ",
          "unsigned and 32-bit floating-point TIFFs are supported: save it as 16-bit in Fiji.")
   pal <- cs == "palette"
   # as.is = TRUE is experimental in the tiff package (it crashes R on tiled TIFFs and cannot read
   # floating point): read scaled to 0..1 and multiply back to the stored integers
   read <- function(pg) tryCatch(tiff::readTIFF(f, all = as.integer(pg), info = TRUE, indexed = pal),
-                                error = function(e) halt(nm, " could not be decoded (", conditionMessage(e), "). ", resave))
+                                error = function(e) halt("D2F-E2003: ", nm, " could not be decoded (", conditionMessage(e), "). ", resave))
   check_lut <- function(x1) if (pal) {
     cm <- attr(x1, "color.map")
     ramp <- is.matrix(cm) && all(apply(cm, 1, function(r) all(diff(r) >= 0))) && any(cm[, ncol(cm)] > cm[, 1])
-    if (!ramp) halt(nm, " is an indexed-colour image whose colour table is not a single-colour ramp, so its ",
+    if (!ramp) halt("D2F-E9001: ", nm, " is an indexed-colour image whose colour table is not a single-colour ramp, so its ",
                     "values are not intensities: export the raw channel instead.")
     message(nm, " was saved with a colour lookup table (LUT): its raw ", bits, "-bit values are used and the LUT ",
             "is ignored.")
@@ -2292,15 +2292,15 @@ info <- setNames(lapply(upath, img_info), upath)
 page_use <- integer(n_ch)
 for (i in seq_len(n_ch)) {
   np <- info[[path[i]]]$n_pages; nm <- basename(path[i])
-  if (is.na(page[i]) && np > 1) halt(nm, " has ", np, " pages (a stack): add a page column saying ",
+  if (is.na(page[i]) && np > 1) halt("D2F-E2001: ", nm, " has ", np, " pages (a stack): add a page column saying ",
                                      "which page holds channel ", ch[i], ".")
   page_use[i] <- if (is.na(page[i])) 1L else as.integer(page[i])
-  if (page_use[i] > np) halt(nm, " has ", np, " page(s); channel ", ch[i], " asks for page ", page_use[i], ".")
+  if (page_use[i] > np) halt("D2F-E2003: ", nm, " has ", np, " page(s); channel ", ch[i], " asks for page ", page_use[i], ".")
 }
 src_key <- paste(path, ifelse(is.na(plane), "", plane), page_use)
 if (anyDuplicated(src_key)) {
   k <- which(src_key %in% src_key[duplicated(src_key)])
-  halt("Channels ", paste(ch[k], collapse = " and "), " name the same image (", basename(path[k[1]]),
+  halt("D2F-E2001: ", "Channels ", paste(ch[k], collapse = " and "), " name the same image (", basename(path[k[1]]),
        if (!is.na(plane[k[1]])) paste0(", ", plane[k[1]], " plane") else "",
        if (info[[path[k[1]]]]$n_pages > 1) paste0(", page ", page_use[k[1]]) else "",
        "): they would show a perfect overlap. Check the file, plane and page columns.")
@@ -2311,7 +2311,7 @@ merge <- n_ch > 1
 n_pan <- n_ch + merge
 W <- WIDTH_MM
 if (!is.null(N_COL) && (!one_num(N_COL) || N_COL < 1 || N_COL != round(N_COL) || N_COL > n_pan))
-  halt("N_COL must be NULL or a whole number from 1 to ", n_pan, " (the number of panels).")
+  halt("D2F-E1001: ", "N_COL must be NULL or a whole number from 1 to ", n_pan, " (the number of panels).")
 n_col <- if (!is.null(N_COL)) N_COL else if (n_pan <= 3) n_pan else if (n_pan == 4) (if (W < 120) 2 else 4) else
   (if (W < 120) 3 else 5)
 n_row <- ceiling(n_pan / n_col)
@@ -2350,7 +2350,7 @@ bin_auto <- function(w, h) {
 bin_of <- function(w, h) {
   if (identical(BIN, "auto")) return(bin_auto(w, h))
   if (BIN > min(w, h) / 2)
-    halt("BIN <- ", format(BIN, scientific = FALSE), " would leave the ", w, " x ", h, "-pixel images fewer than 2 pixels on a side: ",
+    halt("D2F-E3001: ", "BIN <- ", format(BIN, scientific = FALSE), " would leave the ", w, " x ", h, "-pixel images fewer than 2 pixels on a side: ",
          "use a smaller BIN, or BIN <- \"auto\"; nothing was saved.")
   as.integer(BIN)
 }
@@ -2370,17 +2370,17 @@ for (i in seq_len(n_ch)) {
   if (length(dim(x)) == 3) {
     k <- dim(x)[3]
     if (!is.na(plane[i]) && k >= 3) { pl <- match(plane[i], c("red", "green", "blue")); x <- x[, , pl, drop = FALSE] }
-    else if (!is.na(plane[i])) halt(nm, " is greyscale, but plane '", plane[i], "' is set for channel ", ch[i],
+    else if (!is.na(plane[i])) halt("D2F-E2003: ", nm, " is greyscale, but plane '", plane[i], "' is set for channel ", ch[i],
                                     ": leave plane empty for greyscale files.")
     else if (k == 2) x <- x[, , 1, drop = FALSE]                     # grey + transparency
     else if (all(x[, , 1] == x[, , 2]) && all(x[, , 1] == x[, , 3])) x <- x[, , 1, drop = FALSE]   # grey saved as RGB
-    else halt(nm, " is a colour (RGB) image. If it is a fluorescence image saved in colour, add a plane column ",
+    else halt("D2F-E2001: ", nm, " is a colour (RGB) image. If it is a fluorescence image saved in colour, add a plane column ",
               "(red, green or blue) saying which plane holds channel ", ch[i], ", with one row per channel.", colour_msg)
-  } else if (!is.na(plane[i])) halt(nm, " is greyscale", if (img$kind == "palette") " (saved with a colour lookup table)",
+  } else if (!is.na(plane[i])) halt("D2F-E2003: ", nm, " is greyscale", if (img$kind == "palette") " (saved with a colour lookup table)",
                                     ", but plane '", plane[i], "' is set for channel ", ch[i],
                                     ": leave plane empty for greyscale files.")
   n_bad <- if (is.null(nst)) sum(!is.finite(x)) else as.integer(nst[pl, "n_bad"])
-  if (n_bad > 0) halt(nm, " (channel ", ch[i], ") contains ", n_bad, " missing (NaN) or ",
+  if (n_bad > 0) halt("D2F-E2005: ", nm, " (channel ", ch[i], ") contains ", n_bad, " missing (NaN) or ",
                       "infinite pixel values, e.g. from a division by zero: fix them in Fiji first.")
   vals[[i]] <- if (length(dim(x)) == 2) x else matrix(x, dim(x)[1], dim(x)[2])
   dims[i, ] <- if (is.null(nst)) dim(vals[[i]]) else as.integer(nst[pl, c("h", "w")])
@@ -2390,7 +2390,7 @@ for (i in seq_len(n_ch)) {
 calib <- lapply(imgs, `[[`, "calib")
 rm(imgs, x)
 if (nrow(unique(dims)) > 1)
-  halt("All channels must have the same size in pixels; found ",
+  halt("D2F-E2003: ", "All channels must have the same size in pixels; found ",
        paste(sprintf("%s %d x %d", ch, dims[, 2], dims[, 1]), collapse = ", "), " (width x height).")
 h_px <- dims[1, 1]; w_px <- dims[1, 2]; n_px <- as.numeric(h_px) * w_px      # the images' own pixels
 bin_k <- bins[1]                                                             # shown pixels (binned when bin_k > 1):
@@ -2401,7 +2401,7 @@ for (p in names(calib)) {
   cb <- calib[[p]]
   if (is.null(cb)) next
   if (abs(cb$x / UM_PER_PIXEL - 1) > 0.01)
-    halt(sprintf(paste0("UM_PER_PIXEL is %s \u00b5m, but %s is calibrated at %s \u00b5m per pixel (%s), so the scale bar ",
+    halt("D2F-E1001: ", sprintf(paste0("UM_PER_PIXEL is %s \u00b5m, but %s is calibrated at %s \u00b5m per pixel (%s), so the scale bar ",
                         "would be wrong by a factor of %.3g. Set UM_PER_PIXEL <- %s if that is right; if the file's calibration is ",
                         "wrong, correct it in Fiji (Image > Properties) and save the file again."),
                  format(UM_PER_PIXEL), basename(p), format(signif(cb$x, 6)), cb$src, max(UM_PER_PIXEL / cb$x, cb$x / UM_PER_PIXEL),
@@ -2441,7 +2441,7 @@ if (bin_k > 1) {
 px_word <- if (bin_k > 1) "binned pixel" else "pixel"
 if (n_ch > 1) for (i in 1:(n_ch - 1)) for (j in (i + 1):n_ch) {
   if (all(vals[[i]] == vals[[j]]))
-    halt("Channels ", ch[i], " and ", ch[j], " are the same image (every ", px_word, " is equal): check the file, ",
+    halt("D2F-E2001: ", "Channels ", ch[i], " and ", ch[j], " are the same image (every ", px_word, " is equal): check the file, ",
          "plane and page columns.")
   cc <- suppressWarnings(stats::cor(as.vector(vals[[i]]), as.vector(vals[[j]])))
   if (isTRUE(cc > 0.999))
@@ -2459,13 +2459,13 @@ if (n_ch > 1) for (i in 1:(n_ch - 1)) for (j in (i + 1):n_ch) {
 fix_lo <- fix_hi <- rep(NA_real_, n_ch)
 if (!is.null(DISPLAY_RANGE)) {
   unknown <- setdiff(names(DISPLAY_RANGE), ch)
-  if (length(unknown)) halt("DISPLAY_RANGE names channel(s) that are not in the image list: ",
+  if (length(unknown)) halt("D2F-E1001: ", "DISPLAY_RANGE names channel(s) that are not in the image list: ",
                             paste(unknown, collapse = ", "), ". The channels are: ", paste(ch, collapse = ", "), ".")
-  if (anyDuplicated(names(DISPLAY_RANGE))) halt("DISPLAY_RANGE names a channel twice.")
+  if (anyDuplicated(names(DISPLAY_RANGE))) halt("D2F-E1001: ", "DISPLAY_RANGE names a channel twice.")
   for (nm in names(DISPLAY_RANGE)) {
     v <- DISPLAY_RANGE[[nm]]
     if (!is.numeric(v) || length(v) != 2 || any(!is.finite(v)) || v[1] >= v[2])
-      halt("DISPLAY_RANGE for ", nm, " must be two numbers c(black, full brightness) with black below full; found ",
+      halt("D2F-E1001: ", "DISPLAY_RANGE for ", nm, " must be two numbers c(black, full brightness) with black below full; found ",
            paste(deparse(v), collapse = ""), ".")
     fix_lo[match(nm, ch)] <- v[1]; fix_hi[match(nm, ch)] <- v[2]
   }
@@ -2530,10 +2530,10 @@ nat <- if (bin_k == 1) rng[c("v_min", "v_max", "n_type_max", "n_vmax")] else
 ## ---- 5e. Display images: linear contrast only (identical in both modes) -----
 fixed <- !is.na(fix_lo)
 flat <- !fixed & rng$hi <= rng$lo
-if (any(flat)) halt("Channel(s) ", paste(ch[flat], collapse = ", "), " show a single value between the display ",
+if (any(flat)) halt("D2F-E1001: ", "Channel(s) ", paste(ch[flat], collapse = ", "), " show a single value between the display ",
                     "limits (nothing to see): check the file", if (p_sat > 0) " or lower SATURATED_PERCENT", ".")
 dead <- fixed & (rng$n_black == rng$n_px | rng$n_full == rng$n_px)
-if (any(dead)) halt("With the DISPLAY_RANGE limits, every pixel of ", paste(ch[dead], collapse = ", "),
+if (any(dead)) halt("D2F-E1001: ", "With the DISPLAY_RANGE limits, every pixel of ", paste(ch[dead], collapse = ", "),
                     " would be shown black or every pixel at full brightness (nothing to see): check the limits.")
 fmt_v <- function(v) {                                  # 18,645; 0.1234; negative values with a minus sign
   s <- ifelse(v == round(v), formatC(abs(v), format = "f", digits = 0, big.mark = ","),
@@ -2629,7 +2629,7 @@ rm(vals)
 med <- vapply(disp, stats::median, numeric(1))
 if (all(med > 0.5)) {
   one_rgb <- n_ch > 1 && all(!is.na(plane)) && length(unique(path)) == 1
-  if (one_rgb) halt("The planes of ", basename(path[1]), " all have a bright background (median display value ",
+  if (one_rgb) halt("D2F-E1001: ", "The planes of ", basename(path[1]), " all have a bright background (median display value ",
                     paste(round(med, 2), collapse = ", "), "): this looks like a brightfield, H&E or IHC colour image, ",
                     "which must be shown in true colour, not split into planes. This template is for fluorescence ",
                     "channels (dark background).")
@@ -2735,7 +2735,7 @@ lab_mode <- if (fits_c(7)) c(7, 0.5) else if (fits_l(7)) c(7, 0) else if (fits_c
   if (fits_l(6)) c(6, 0) else NULL
 wider_ok <- W < 183 && !doc                                    # a document page has no room for 183 mm (x 1.5)
 as_pr <- if (doc) " as printed" else ""                        # sizes in messages: as printed (x zoom)
-if (is.null(lab_mode)) halt("Channel names too long for panels ", round(pw * zoom, 1), " mm wide", as_pr, ": shorten them in the ",
+if (is.null(lab_mode)) halt("D2F-E2001: ", "Channel names too long for panels ", round(pw * zoom, 1), " mm wide", as_pr, ": shorten them in the ",
                             "channel column, ", if (wider_ok) "set WIDTH_MM <- 183 " else "", if (wider_ok) "or ",
                             "use fewer panels per row (N_COL).")
 bigger <- paste0(if (n_col > 1) "set N_COL <- 1 (one panel per row)" else "",
@@ -2745,7 +2745,7 @@ bigger <- paste0(if (n_col > 1) "set N_COL <- 1 (one panel per row)" else "",
 img_um <- c(w_px, h_px) * UM_PER_PIXEL
 mm_per_px <- pw / w_px; inset <- 1; bar_h <- 0.6
 if (ph < bar_h + 0.4)
-  halt(sprintf("The panels are only %.2f mm tall%s, too thin to hold a scale bar inside the image: ", ph * zoom, as_pr),
+  halt("D2F-E4003: ", sprintf("The panels are only %.2f mm tall%s, too thin to hold a scale bar inside the image: ", ph * zoom, as_pr),
        bigger, ".")
 inset_y <- min(inset, (ph - bar_h) / 2)                        # thin panels: the bar stays inside the image
 if (ph < 5) message(sprintf("Warning: the panels are only %.1f mm tall%s, so detail will be hard to see; ", ph * zoom, as_pr),
@@ -2758,11 +2758,11 @@ if (is.null(SCALE_BAR_UM)) {
 } else bar_um <- SCALE_BAR_UM
 bar_mm <- bar_um / UM_PER_PIXEL * mm_per_px
 if (bar_mm > pw - 2 * inset)
-  halt(sprintf("A %g \u00b5m scale bar does not fit inside the image (%.4g \u00b5m wide): set SCALE_BAR_UM smaller.",
+  halt("D2F-E4003: ", sprintf("A %g \u00b5m scale bar does not fit inside the image (%.4g \u00b5m wide): set SCALE_BAR_UM smaller.",
                bar_um, img_um[1]))
 if (bar_mm < 1) {
   ok_um <- cand[cand / UM_PER_PIXEL * mm_per_px >= 2 & cand / UM_PER_PIXEL * mm_per_px <= pw - 2 * inset]
-  halt(sprintf("A %g \u00b5m scale bar would be only %.2f mm long%s, too short to see (at least %g mm): ", bar_um,
+  halt("D2F-E1001: ", sprintf("A %g \u00b5m scale bar would be only %.2f mm long%s, too short to see (at least %g mm): ", bar_um,
                bar_mm * zoom, as_pr, zoom),
        if (length(ok_um)) sprintf("set SCALE_BAR_UM <- %g (%.1f mm).", ok_um[1], ok_um[1] / UM_PER_PIXEL * mm_per_px * zoom)
        else paste0("the panels are too small; ", bigger, "."))

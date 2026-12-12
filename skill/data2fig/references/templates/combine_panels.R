@@ -21,9 +21,9 @@ FIGURE_NAME <- "fig_combined"
 ##  5. Combine the saved figures, re-letter the panels, check and save.
 ## =========================================================================
 library(patchwork)
-if (!length(PANELS) || length(PANELS) > 8) stop("PANELS must list 1 to 8 saved figures (.rds); nothing was saved.")
+if (!length(PANELS) || length(PANELS) > 8) stop("D2F-E1001: ", "PANELS must list 1 to 8 saved figures (.rds); nothing was saved.")
 miss <- PANELS[!file.exists(PANELS)]
-if (length(miss)) stop("Not found: ", paste(miss, collapse = ", "), ". Run that figure's script first (it saves nature_figures/<name>.rds), ",
+if (length(miss)) stop("D2F-E2003: ", "Not found: ", paste(miss, collapse = ", "), ". Run that figure's script first (it saves nature_figures/<name>.rds), ",
                        "in this working directory (", getwd(), "); nothing was saved.")
 obj <- lapply(PANELS, readRDS)
 rebind <- function(p, e) {                                       # each panel looks up its own script's values, not this script's
@@ -38,16 +38,16 @@ rebind <- function(p, e) {                                       # each panel lo
   p
 }
 obj <- lapply(obj, function(o) { if (!is.null(o$globals)) o$plot <- rebind(o$plot, list2env(o$globals, parent = globalenv())); o })
-if (!all(vapply(obj, function(o) is.list(o) && inherits(o$plot, "ggplot"), TRUE))) stop("A file in PANELS is not a figure saved by a data2fig script; nothing was saved.")
+if (!all(vapply(obj, function(o) is.list(o) && inherits(o$plot, "ggplot"), TRUE))) stop("D2F-E1001: ", "A file in PANELS is not a figure saved by a data2fig script; nothing was saved.")
 k <- length(PANELS)
 lay <- strsplit(gsub("\r", "", LAYOUT), "\n", fixed = TRUE)[[1]]; lay <- lay[nzchar(trimws(lay))]
 ch <- unique(strsplit(paste(lay, collapse = ""), "")[[1]])
-if (length(unique(nchar(lay))) != 1) stop("Every row of LAYOUT must have the same number of letters; nothing was saved.")
-if (length(setdiff(ch, c(LETTERS[seq_len(k)], "#")))) stop("LAYOUT may use only ", paste(LETTERS[seq_len(k)], collapse = ", "), " and #; nothing was saved.")
-if (length(setdiff(LETTERS[seq_len(k)], ch))) stop("LAYOUT leaves out panel(s) ", paste(setdiff(LETTERS[seq_len(k)], ch), collapse = ", "), "; nothing was saved.")
+if (length(unique(nchar(lay))) != 1) stop("D2F-E1001: ", "Every row of LAYOUT must have the same number of letters; nothing was saved.")
+if (length(setdiff(ch, c(LETTERS[seq_len(k)], "#")))) stop("D2F-E1001: ", "LAYOUT may use only ", paste(LETTERS[seq_len(k)], collapse = ", "), " and #; nothing was saved.")
+if (length(setdiff(LETTERS[seq_len(k)], ch))) stop("D2F-E1001: ", "LAYOUT leaves out panel(s) ", paste(setdiff(LETTERS[seq_len(k)], ch), collapse = ", "), "; nothing was saved.")
 for (L in LETTERS[seq_len(k)]) { rows <- which(grepl(L, lay, fixed = TRUE)); cols <- lapply(lay[rows], function(r) which(strsplit(r, "")[[1]] == L))
   if (any(diff(rows) != 1) || length(unique(vapply(cols, paste, "", collapse = ","))) != 1 || any(diff(cols[[1]]) != 1))
-    stop("Panel ", L, " must fill one rectangle in LAYOUT; nothing was saved.") }
+    stop("D2F-E1001: ", "Panel ", L, " must fill one rectangle in LAYOUT; nothing was saved.") }
 if (is.null(HEIGHT_MM)) {                                       # a narrower slot shrinks a panel in proportion
   rowh <- vapply(lay, function(r) { cc <- strsplit(r, "")[[1]]
     hs <- vapply(setdiff(unique(cc), "#"), function(L) { i <- match(L, LETTERS); nr <- sum(grepl(L, lay, fixed = TRUE))
@@ -55,7 +55,7 @@ if (is.null(HEIGHT_MM)) {                                       # a narrower slo
     if (length(hs)) max(hs) else 10 }, 0)
   HEIGHT_MM <- ceiling(sum(rowh))
 }
-if (HEIGHT_MM > 170 && fig_spec()$target == "nature") stop("The combined figure would be ", HEIGHT_MM, " mm high (at most 170 at ", WIDTH_MM,
+if (HEIGHT_MM > 170 && fig_spec()$target == "nature") stop("D2F-E4003: ", "The combined figure would be ", HEIGHT_MM, " mm high (at most 170 at ", WIDTH_MM,
   " mm wide). Put more panels side by side in LAYOUT, or set HEIGHT_MM and let the panels shrink; nothing was saved.")
 design <- paste(lay, collapse = "\n")
 leaves <- function(p) {                                          # every ggplot inside, in drawing order
@@ -79,7 +79,7 @@ for (i in seq_len(k)) { p <- obj[[i]]$plot
               any(vapply(leaves(p), function(l) !is.null(l$labels$tag), TRUE))
   before <- counter; first_tag <- counter + 1
   obj[[i]]$plot <- relabel(p, all = lettered); n_tag[i] <- counter - before }
-if (counter > 26) stop("More than 26 panels in total; nothing was saved.")
+if (counter > 26) stop("D2F-E4003: ", "More than 26 panels in total; nothing was saved.")
 tag_end <- cumsum(n_tag); tag_start <- tag_end - n_tag + 1; n_leaf <- n_tag
 fig <- wrap_plots(lapply(obj, `[[`, "plot"), design = design) &
   theme(plot.tag = element_text(size = NATURE$tag_pt, face = "bold", family = FONT))

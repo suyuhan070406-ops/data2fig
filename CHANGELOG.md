@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.1.0 (2026-12-12)
+
+- Command-line tool `skill/data2fig/scripts/data2fig.R` (macOS, Linux, Windows): `doctor` checks R, packages,
+  Arial and the PDF device; `verify` refuses a script whose kit changed or that redefines a kit rule; `audit`
+  checks finished PDFs with the trusted kit, outside the script that made them, and that no file changed since
+  its provenance record; `render` verifies, runs the script in an empty temporary folder, audits, and copies the
+  files only when everything passes, reporting the statistics as a separate item for a person to review;
+  `reproduce` reruns a script and compares the SVG and source data byte for byte.
+- Error codes: every stop message (794 in the kit and templates) starts with a code such as `D2F-E2001`; the
+  table in `skill/data2fig/references/error-codes.md` explains each and what to do.
+- Docker: `Dockerfile` with R 4.5.2, a dated package snapshot and Arial; run locked down (no network, read-only
+  data, one writable folder, no root, CPU, memory and time limits; `docs/docker.md`). A GitHub Actions workflow
+  builds the image and checks it.
+- `assemble.sh` and `build.sh` use the command-line `verify`, so the kit check works the same everywhere.
+
 ## v2.0.2 (2026-12-12)
 
 - Kit check: `scripts/assemble.sh --verify` refuses a script whose kit differs from `references/kit.R` or whose

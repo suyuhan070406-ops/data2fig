@@ -92,7 +92,7 @@ border <- densify(region)
 for (v in setdiff(ids, S)) {                             # the region must not touch any T node
   p <- pos(v); inside <- !(nrow(region) + 1) %in% chull(c(region$x, p$x), c(region$y, p$y))
   if (inside || min(sqrt((border$x - p$x)^2 + (border$y - p$y)^2)) < R + 1)
-    stop("The padded hull of S reaches node ", v, ": change the layout grid or RHO.")
+    stop("D2F-E4003: ", "The padded hull of S reaches node ", v, ": change the layout grid or RHO.")
 }
 
 ## ---- edges and their flow/capacity labels (placed beside, never on, a line) -------
@@ -133,7 +133,7 @@ for (k in seq_len(nrow(arcs))) {
     if (is.null(best) || clear > best$clear + 1e-9) best <- list(x = cx, y = cy, clear = clear)
     if (clear >= 0.6) break
   }
-  if (best$clear < 0.3) stop("No clear place for the label of ", arcs$from[k], "-", arcs$to[k])
+  if (best$clear < 0.3) stop("D2F-E4003: ", "No clear place for the label of ", arcs$from[k], "-", arcs$to[k])
   arcs$lx[k] <- best$x; arcs$ly[k] <- best$y
 }
 
@@ -154,7 +154,7 @@ grid_xy$inS <- in_region(grid_xy$x, grid_xy$y)
 boxes <- data.frame(x = arcs$lx, y = arcs$ly, w = arcs$lw, h = LAB_H)
 place_text <- function(cand, w, h, anchor = NULL, cap = 2.5) {  # clear by `cap` mm, then nearest
   cl <- mapply(function(cx, cy) clearance(cx, cy, w, h, boxes), cand$x, cand$y)  # to an anchor point
-  if (max(cl) < 0.6) stop("No free spot for a text label: enlarge the canvas.")
+  if (max(cl) < 0.6) stop("D2F-E4003: ", "No free spot for a text label: enlarge the canvas.")
   near <- if (is.null(anchor)) 0 else
     apply(sqrt(outer(cand$x, anchor$x, "-")^2 + outer(cand$y, anchor$y, "-")^2), 1, min)
   best <- which.max(100 * pmin(cl, cap) - near)

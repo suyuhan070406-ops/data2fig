@@ -8,7 +8,7 @@
 ## =========================================================================
 TASKS <- c("matching", "euler", "hamilton", "bipartite", "cut")
 if (!is.character(TASK) || length(TASK) != 1 || !TASK %in% TASKS)
-  stop("TASK must be one of ", paste0("\"", TASKS, "\"", collapse = ", "), "; nothing was saved.")
+  stop("D2F-E1001: ", "TASK must be one of ", paste0("\"", TASKS, "\"", collapse = ", "), "; nothing was saved.")
 demo <- is.null(GRAPH_OF) && identical(EDGES,
   "Ana-P1, Ana-P2, Ben-P1, Ben-P2, Cai-P1, Cai-P2, Dev-P2, Dev-P3, Dev-P4, Eli-P4, Eli-P5")
 if (is.null(GRAPH_OF)) GRAPH_OF <- if (demo) "five students and the projects each of them can take" else "the graph"
@@ -18,30 +18,30 @@ nw <- function(k, word, plural = paste0(word, "s")) paste(k, if (k == 1) word el
 
 ## ---- 5a. Read the edges and check them -----------------------------------------
 if (is.data.frame(EDGES)) {
-  if (!all(c("from", "to") %in% names(EDGES))) stop("EDGES as a data frame needs columns from and to; nothing was saved.")
+  if (!all(c("from", "to") %in% names(EDGES))) stop("D2F-E1001: ", "EDGES as a data frame needs columns from and to; nothing was saved.")
   ed <- data.frame(from = trimws(as.character(EDGES$from)), to = trimws(as.character(EDGES$to)))
 } else if (is.character(EDGES)) {
   parts <- trimws(unlist(strsplit(paste(EDGES, collapse = ","), ",", fixed = TRUE))); parts <- parts[nzchar(parts)]
   pr <- strsplit(parts, "-", fixed = TRUE)
   bad <- parts[lengths(pr) != 2 | vapply(pr, function(p) length(p) != 2 || any(!nzchar(trimws(p))), TRUE)]
-  if (length(bad)) stop("Each edge must be written u-v (one hyphen, names on both sides); these are not: ",
+  if (length(bad)) stop("D2F-E2005: ", "Each edge must be written u-v (one hyphen, names on both sides); these are not: ",
                         paste(bad, collapse = "; "), "; nothing was saved.")
   ed <- data.frame(from = trimws(vapply(pr, `[`, "", 1)), to = trimws(vapply(pr, `[`, "", 2)))
-} else stop("EDGES must be text such as \"a-b, b-c\" or a data frame with columns from and to; nothing was saved.")
-if (!nrow(ed)) stop("EDGES has no edges; nothing was saved.")
+} else stop("D2F-E1001: ", "EDGES must be text such as \"a-b, b-c\" or a data frame with columns from and to; nothing was saved.")
+if (!nrow(ed)) stop("D2F-E2005: ", "EDGES has no edges; nothing was saved.")
 if (any(ed$from == ed$to))
-  stop("Loops (an edge from a vertex to itself) are not drawn by this template: ",
+  stop("D2F-E2005: ", "Loops (an edge from a vertex to itself) are not drawn by this template: ",
        paste(unique(ed$from[ed$from == ed$to]), collapse = ", "), "; nothing was saved.")
 vs <- unique(c(rbind(ed$from, ed$to)))
 if (!is.null(VERTICES)) {
   VERTICES <- trimws(as.character(VERTICES))
   miss <- setdiff(vs, VERTICES)
-  if (length(miss)) stop("VERTICES must list every vertex in EDGES; missing: ", paste(miss, collapse = ", "), "; nothing was saved.")
-  if (anyDuplicated(VERTICES)) stop("VERTICES lists a name twice; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "VERTICES must list every vertex in EDGES; missing: ", paste(miss, collapse = ", "), "; nothing was saved.")
+  if (anyDuplicated(VERTICES)) stop("D2F-E1001: ", "VERTICES lists a name twice; nothing was saved.")
   vs <- VERTICES
 }
 n <- length(vs); m <- nrow(ed)
-if (n > 40) stop(n, " vertices: more than 40 cannot be drawn legibly at this size; nothing was saved.")
+if (n > 40) stop("D2F-E4003: ", n, " vertices: more than 40 cannot be drawn legibly at this size; nothing was saved.")
 ea <- match(ed$from, vs); eb <- match(ed$to, vs)
 key_pair <- paste(pmin(ea, eb), pmax(ea, eb))
 mult <- as.vector(table(key_pair)[key_pair])                  # parallel edges between the same pair
@@ -54,7 +54,7 @@ for (s in seq_len(n)) if (is.na(comp[s])) {
   nc <- nc + 1; comp[s] <- nc; q <- s
   while (length(q)) { u <- q[1]; q <- q[-1]; for (w in adj[[u]]) if (is.na(comp[w])) { comp[w] <- nc; q <- c(q, w) } }
 }
-if (!is.null(START) && !START %in% vs) stop("START (", START, ") is not a vertex of the graph; nothing was saved.")
+if (!is.null(START) && !START %in% vs) stop("D2F-E1001: ", "START (", START, ") is not a vertex of the graph; nothing was saved.")
 
 ## ---- 5b. Bipartite? (two-colouring by breadth-first search; else a shortest odd cycle)
 side <- rep(NA_integer_, n); odd_cyc <- NULL
@@ -78,13 +78,13 @@ if (!bip) {
   }
 }
 if (!bip && !is.null(SIDES))
-  stop("SIDES is given, but the graph is not bipartite (it has an odd cycle), so it has no two sides; nothing was saved.")
+  stop("D2F-E1001: ", "SIDES is given, but the graph is not bipartite (it has an odd cycle), so it has no two sides; nothing was saved.")
 if (bip && !is.null(SIDES)) {                                  # the user's left column
   SIDES <- trimws(as.character(SIDES)); bad <- setdiff(SIDES, vs)
-  if (length(bad)) stop("SIDES names vertices that are not in the graph: ", paste(bad, collapse = ", "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E1001: ", "SIDES names vertices that are not in the graph: ", paste(bad, collapse = ", "), "; nothing was saved.")
   left <- vs %in% SIDES
   if (any(left[ea] == left[eb]))
-    stop("SIDES does not split the graph into two sides with every edge between them; nothing was saved.")
+    stop("D2F-E1001: ", "SIDES does not split the graph into two sides with every edge between them; nothing was saved.")
   side <- ifelse(left, 1L, 2L)
 } else if (bip) {                                              # in each connected part, the side holding the first
   for (cc in seq_len(nc)) {                                    # vertex of most edges (u in u-v) goes left
@@ -170,8 +170,8 @@ if (TASK == "euler") {
   if (res$connected && length(odd) %in% c(0, 2)) {
     s <- if (!is.null(START)) match(START, vs) else if (length(odd)) odd[1] else which(used)[1]
     if (length(odd) == 2 && !s %in% odd)
-      stop("An Euler trail must start at an odd-degree vertex (", and_list(vs[odd]), "); START is ", vs[s], "; nothing was saved.")
-    if (deg[s] == 0) stop("START (", vs[s], ") has no edges; nothing was saved.")
+      stop("D2F-E1001: ", "An Euler trail must start at an odd-degree vertex (", and_list(vs[odd]), "); START is ", vs[s], "; nothing was saved.")
+    if (deg[s] == 0) stop("D2F-E2005: ", "START (", vs[s], ") has no edges; nothing was saved.")
     # Hierholzer's algorithm on the multigraph (edge ids, so parallel edges count separately)
     left_e <- rep(TRUE, m); stack_v <- s; stack_e <- 0L; trail_e <- integer(0); trail_v <- integer(0)
     while (length(stack_v)) {
@@ -193,16 +193,16 @@ if (TASK == "euler") {
   } else role[odd] <- "odd"
 }
 if (TASK == "hamilton") {
-  if (n < 3) stop("A Hamiltonian cycle needs at least 3 vertices; nothing was saved.")
+  if (n < 3) stop("D2F-E3001: ", "A Hamiltonian cycle needs at least 3 vertices; nothing was saved.")
   nb <- if (bip) c(sum(side == 1L), sum(side == 2L)) else NULL
   res$why_none <- if (nc > 1) "disconnected" else if (bip && nb[1] != nb[2]) "unbalanced" else NULL
   res$path_impossible <- nc > 1 || (bip && abs(nb[1] - nb[2]) > 1)
   if (n > 20 && is.null(res$why_none))
-    stop("Hamiltonian cycles are found by exhaustive search here, which is too slow for more than 20 vertices; ",
+    stop("D2F-E2005: ", "Hamiltonian cycles are found by exhaustive search here, which is too slow for more than 20 vertices; ",
          "nothing was saved.")
   steps <- 0; LIMIT <- 3e6
   ham <- function(path, vis, cycle) {
-    steps <<- steps + 1; if (steps > LIMIT) stop("The exhaustive search for a Hamiltonian ", if (cycle) "cycle" else "path",
+    steps <<- steps + 1; if (steps > LIMIT) stop("D2F-E1001: ", "The exhaustive search for a Hamiltonian ", if (cycle) "cycle" else "path",
       " passed ", LIMIT, " steps without finishing; this graph is too large for it; nothing was saved.")
     u <- path[length(path)]
     if (length(path) == n) return(if (!cycle || path[1] %in% adj[[u]]) path else NULL)
@@ -254,19 +254,19 @@ if (TASK == "cut") {                                           # Tarjan: low-lin
 ## ---- 5d. Layout (mm on the canvas) ----------------------------------------------------
 lay <- LAYOUT
 if (is.data.frame(lay)) {
-  if (!all(c("vertex", "x", "y") %in% names(lay))) stop("LAYOUT as a data frame needs columns vertex, x and y; nothing was saved.")
+  if (!all(c("vertex", "x", "y") %in% names(lay))) stop("D2F-E1001: ", "LAYOUT as a data frame needs columns vertex, x and y; nothing was saved.")
   miss <- setdiff(vs, as.character(lay$vertex))
-  if (length(miss)) stop("LAYOUT has no position for: ", paste(miss, collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "LAYOUT has no position for: ", paste(miss, collapse = ", "), "; nothing was saved.")
   given <- cbind(as.numeric(lay$x[match(vs, lay$vertex)]), as.numeric(lay$y[match(vs, lay$vertex)])); asked <- "given"
 } else {
   if (!is.character(lay) || length(lay) != 1 || !lay %in% c("auto", "circle", "two columns", "spring"))
-    stop("LAYOUT must be \"auto\", \"circle\", \"two columns\", \"spring\" or a data frame (vertex, x, y); nothing was saved.")
-  if (lay == "two columns" && !bip) stop("LAYOUT \"two columns\" needs a bipartite graph; this one is not; nothing was saved.")
+    stop("D2F-E1001: ", "LAYOUT must be \"auto\", \"circle\", \"two columns\", \"spring\" or a data frame (vertex, x, y); nothing was saved.")
+  if (lay == "two columns" && !bip) stop("D2F-E1001: ", "LAYOUT \"two columns\" needs a bipartite graph; this one is not; nothing was saved.")
   asked <- lay
 }
 lab_w <- text_width_mm(vs, NATURE$text_pt)
 R <- max(2.6, max(lab_w) / 2 + 0.7)                            # node radius: the name fits inside
-if (R > 4.5) stop("Vertex names up to about 5 characters fit inside the circles; the longest here is \"",
+if (R > 4.5) stop("D2F-E4003: ", "Vertex names up to about 5 characters fit inside the circles; the longest here is \"",
                   vs[which.max(lab_w)], "\". Use shorter names (a key can be given in the legend); nothing was saved.")
 W <- if (n > 18) 183 else 89; MARGIN <- 2
 sp_ <- fig_spec(); max_h <- if (sp_$target == "document") sp_$max_height_mm / sp_$zoom else NATURE$max_height_mm
@@ -276,7 +276,7 @@ if (bip && (asked == "two columns" || (asked == "auto" && TASK %in% c("matching"
   gap <- max(2 * R + 3, 7)
   if ((rows - 1) * gap + 2 * R + 2 * MARGIN + 7 > max_h) gap <- 2 * R + 1.5            # tighter rows
   if ((rows - 1) * gap + 2 * R + 2 * MARGIN + 7 > max_h) {
-    if (asked == "two columns") stop(rows, " vertices on one side do not fit in two columns within the ", max_h,
+    if (asked == "two columns") stop("D2F-E2001: ", rows, " vertices on one side do not fit in two columns within the ", max_h,
       " mm height limit; use LAYOUT \"spring\" or \"circle\"; nothing was saved.")
     lay_kind <- "auto"                                         # fall back to the free layouts below
   } else lay_kind <- "two columns"
@@ -390,14 +390,14 @@ if (lay_kind == "two columns") {
     sc <- nconf * 1000 + crossings(V)
     if (is.null(best) || sc < best$sc) best <- list(V = V, sc = sc, kind = cd$kind)
   }
-  if (is.null(best)) stop("Two vertices would overlap at this size. Use LAYOUT \"circle\" or \"spring\", or give positions ",
+  if (is.null(best)) stop("D2F-E1001: ", "Two vertices would overlap at this size. Use LAYOUT \"circle\" or \"spring\", or give positions ",
                           "further apart; nothing was saved.")
   V <- best$V; lay_used <- best$kind; bend_e <- bend0
   for (e in seq_len(m)) if (length(passes(V, e, bend_e[e]))) {   # bow an edge that runs behind a vertex
     for (b in c(0.2, -0.2, 0.35, -0.35, 0.5, -0.5)) if (!length(passes(V, e, b))) { bend_e[e] <- b; break }
   }
   bad <- which(vapply(seq_len(m), function(e) length(passes(V, e, bend_e[e])) > 0, TRUE))
-  if (length(bad)) stop("Edge ", ed$from[bad[1]], "-", ed$to[bad[1]], " would run behind vertex ", vs[passes(V, bad[1], bend_e[bad[1]])[1]],
+  if (length(bad)) stop("D2F-E2005: ", "Edge ", ed$from[bad[1]], "-", ed$to[bad[1]], " would run behind vertex ", vs[passes(V, bad[1], bend_e[bad[1]])[1]],
     " and look like two edges. Give positions with LAYOUT (a data frame vertex, x, y)",
     if (lay_kind != "auto") " or try LAYOUT \"auto\"" else "", "; nothing was saved.")
 }
@@ -460,7 +460,7 @@ for (it in key) {
   L[[length(L) + 1]] <- mm_text(kx, ky, it$label, pt = key_pt, hjust = 0)
   kx <- kx + text_width_mm(it$label, key_pt) + 4
 }
-if (length(key) && kx - 4 > W - MARGIN) stop("The key does not fit on one line at ", W, " mm; nothing was saved.")
+if (length(key) && kx - 4 > W - MARGIN) stop("D2F-E4003: ", "The key does not fit on one line at ", W, " mm; nothing was saved.")
 fig <- nature_canvas(W, H) + L
 
 ## ---- 5f. Check, save, source data, legend --------------------------------------------------

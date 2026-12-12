@@ -11,7 +11,7 @@ ink <- nature_pal[["ink"]]; signal <- nature_pal[["blue"]]
 
 ## ---- build the tree by repeated insertion (base R) --------------------------------
 n <- length(KEYS)
-if (anyDuplicated(KEYS)) stop("KEYS must be distinct.")
+if (anyDuplicated(KEYS)) stop("D2F-E1001: ", "KEYS must be distinct.")
 left <- right <- parent <- rep(NA_integer_, n); depth <- integer(n)
 for (i in seq_len(n)[-1]) {                           # node i holds KEYS[i]; node 1 is the root
   u <- 1L
@@ -23,7 +23,7 @@ for (i in seq_len(n)[-1]) {                           # node i holds KEYS[i]; no
 }
 in_order <- function(u) if (is.na(u)) integer() else c(in_order(left[u]), u, in_order(right[u]))
 ino <- in_order(1L)
-if (!identical(KEYS[ino], sort(KEYS))) stop("In-order traversal is not sorted: the tree is wrong.")
+if (!identical(KEYS[ino], sort(KEYS))) stop("D2F-E9002: ", "In-order traversal is not sorted: the tree is wrong.")
 rank <- match(seq_len(n), ino)                         # column of each node
 search_path <- function(k) {
   path <- integer(); u <- 1L

@@ -22,6 +22,11 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - `skill/data2fig/scripts/assemble.sh` — joins header + kit + Section 5; `--verify` refuses a script whose kit
   differs from `references/kit.R` or that redefines a kit function or rule. `build.sh` runs it on every built
   script. Never make a failing figure pass by changing the checks.
+- `skill/data2fig/scripts/data2fig.R` — the command-line tool (doctor, verify, audit, render, reproduce); `assemble.sh`
+  and `build.sh` call its `verify`. `Dockerfile` + `docs/docker.md` run it locked down; `.github/workflows/docker.yml`
+  tests the image.
+- Every `stop()` message starts with a code from `skill/data2fig/references/error-codes.md` (`"D2F-E2001: "`);
+  give new messages a code too.
 - `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,
   tricky correct figures must pass. `tools/run_tests.R` runs it; `.github/workflows/tests.yml` runs it on macOS,
   Windows and Linux after every push to `main` (results as downloadable artifacts).

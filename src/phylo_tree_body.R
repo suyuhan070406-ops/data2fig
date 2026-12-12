@@ -20,9 +20,9 @@ if (demo) {
 } else {
   message("Reading the tree from ", normalizePath(DATA_FILE))
   tree <- ape::read.tree(DATA_FILE)
-  if (inherits(tree, "multiPhylo")) stop("The file holds several trees; keep one tree per file.")
+  if (inherits(tree, "multiPhylo")) stop("D2F-E2005: ", "The file holds several trees; keep one tree per file.")
 }
-if (is.null(tree$edge.length)) stop("The tree has no branch lengths: a phylogram needs them.")
+if (is.null(tree$edge.length)) stop("D2F-E2005: ", "The tree has no branch lengths: a phylogram needs them.")
 rooted <- ape::is.rooted(tree)
 if (!rooted) message("The tree is unrooted; it is drawn rooted as in the file (at its first node).")
 tree$tip.label <- gsub("_", " ", tree$tip.label)          # Newick writes spaces as underscores
@@ -33,7 +33,7 @@ n_tip <- length(tree$tip.label); n_node <- tree$Nnode; ed <- tree$edge
 n_na <- sum(is.na(tree$edge.length))
 message(sprintf("Tree: %d tips, %d internal nodes, %d edges; branch length missing in %d",
                 n_tip, n_node, nrow(ed), n_na))
-if (n_na > 0) stop("Some branches have no length; a phylogram cannot place them.")
+if (n_na > 0) stop("D2F-E2005: ", "Some branches have no length; a phylogram cannot place them.")
 depth <- ape::node.depth.edgelength(tree)                 # distance from the root
 yy <- numeric(n_tip + n_node)
 tips <- ed[ed[, 2] <= n_tip, 2]                           # tips in cladewise order
@@ -89,7 +89,7 @@ sb_txt <- trimws(formatC(sb, format = "fg", digits = 1))
 W <- 89; M <- 1.5; GAP <- 1; LW <- 0.5 * 25.4 / 72      # LW: 0.5 pt line weight in mm
 PITCH <- min(3.2, (NATURE$max_height_mm - 8.5) / max(1, n_tip - 1))   # tip spacing within 170 mm
 PT_TIP <- min(NATURE$text_pt, floor(PITCH / 0.4 * 2) / 2)            # tip text shrinks with spacing
-if (PT_TIP < NATURE$min_pt) stop(sprintf(paste0(
+if (PT_TIP < NATURE$min_pt) stop("D2F-E1001: ", sprintf(paste0(
   "%d tips leave %.2f mm per tip within the %d mm height limit, too little for %g pt labels. ",
   "Split the tree into clades drawn side by side on a 183 mm canvas, or into separate figures."),
   n_tip, PITCH, NATURE$max_height_mm, NATURE$min_pt))

@@ -37,7 +37,7 @@ if (is.null(METHOD_A_NAME)) METHOD_A_NAME <- if (demo) "Wright peak flow meter" 
 if (is.null(METHOD_B_NAME)) METHOD_B_NAME <- if (demo) "Mini Wright meter" else METHOD_B_COL
 if (is.null(UNIT)) UNIT <- if (demo) "l/min" else ""
 need_cols <- function(have) { miss <- setdiff(c(METHOD_A_COL, METHOD_B_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
                          "; set METHOD_A_COL and METHOD_B_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
@@ -57,14 +57,14 @@ if (MODE == "sql") {
 }
 rownames(pts) <- NULL; n <- nrow(pts)
 message(sprintf("[%s mode] rows read: %d; %d complete pairs", toupper(MODE), n_in, n))
-if (n < 10) stop("Fewer than 10 complete pairs; limits of agreement need more; nothing was saved.")
+if (n < 10) stop("D2F-E3001: ", "Fewer than 10 complete pairs; limits of agreement need more; nothing was saved.")
 
 ## ---- 5b. Agreement statistics (same in both modes) ---------------------------------------------------
 pts$mean <- (pts$a + pts$b) / 2
-if (PERCENT && any(pts$mean <= 0)) stop("PERCENT needs positive measurements; nothing was saved.")
+if (PERCENT && any(pts$mean <= 0)) stop("D2F-E1001: ", "PERCENT needs positive measurements; nothing was saved.")
 pts$diff <- if (PERCENT) 100 * (pts$b - pts$a) / pts$mean else pts$b - pts$a
 bias <- mean(pts$diff); s <- stats::sd(pts$diff)
-if (!is.finite(s) || s <= 1e-9 * max(1, abs(pts$mean))) stop("The two methods differ by the same amount on every row (SD of the differences is 0): limits of agreement are undefined; nothing was saved.")
+if (!is.finite(s) || s <= 1e-9 * max(1, abs(pts$mean))) stop("D2F-E2005: ", "The two methods differ by the same amount on every row (SD of the differences is 0): limits of agreement are undefined; nothing was saved.")
 tq <- stats::qt(0.975, n - 1)
 loa <- bias + c(-1, 1) * 1.96 * s
 ci_bias <- bias + c(-1, 1) * tq * s / sqrt(n); se_loa <- s * sqrt(3 / n)

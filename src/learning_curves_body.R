@@ -40,12 +40,12 @@ SEED       <- 2026
 num_fields <- c(RESPONSE, PREDICTORS); FIELDS <- c(num_fields, FILTER_COL)
 check_cols <- function(cols, numeric_ok) {
   if (length(setdiff(FIELDS, cols)))
-    stop("Column(s) not found in the data: ", paste(setdiff(FIELDS, cols), collapse = ", "),
+    stop("D2F-E2001: ", "Column(s) not found in the data: ", paste(setdiff(FIELDS, cols), collapse = ", "),
          ". Set RESPONSE, PREDICTORS and FILTER_COL (or FILTER_COL <- NULL) at the top.")
   if (!all(numeric_ok[num_fields]))
-    stop("Column(s) ", paste(num_fields[!numeric_ok[num_fields]], collapse = ", "), " must hold numbers only.")
+    stop("D2F-E2002: ", "Column(s) ", paste(num_fields[!numeric_ok[num_fields]], collapse = ", "), " must hold numbers only.")
   if (!is.null(FILTER_COL) && is.null(FILTER_KEEP))
-    stop("Set FILTER_KEEP to the values of ", FILTER_COL, " to keep, or set FILTER_COL <- NULL.")
+    stop("D2F-E1001: ", "Set FILTER_KEEP to the values of ", FILTER_COL, " to keep, or set FILTER_COL <- NULL.")
 }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) ---------------
@@ -95,7 +95,7 @@ message(sprintf("[%s mode] rows read: %d; missing values: %s; excluded: %d with 
                 toupper(MODE), n_in, paste(names(miss), miss, collapse = ", "), n_missing, n_nonpos,
                 RESPONSE, n_filter, if (is.null(FILTER_COL)) "a filter" else FILTER_COL, nrow(d)))
 if (nrow(d) * (1 - TEST_FRAC) < 2 * max(MIN_SIZE, length(PREDICTORS) + 2))
-  stop("Too few usable rows for learning curves: ", nrow(d), " (lower MIN_SIZE or add data).")
+  stop("D2F-E3001: ", "Too few usable rows for learning curves: ", nrow(d), " (lower MIN_SIZE or add data).")
 
 ## ---- 5b. Fixed test set, learning curves, final model (identical in both modes)
 md <- data.frame(y = if (LOG_RESPONSE) log10(d[[RESPONSE]]) else d[[RESPONSE]],
@@ -113,7 +113,7 @@ fits <- do.call(rbind, lapply(sizes, function(s) {
   do.call(rbind, lapply(seq_len(reps), function(r) {
     i <- if (s < n_train) sort(sample(n_train, s)) else seq_len(n_train)
     m <- lm(form, data = train[i, ])
-    if (m$rank < length(PREDICTORS) + 1) stop("Rank-deficient fit at ", s, " rows: raise MIN_SIZE.")
+    if (m$rank < length(PREDICTORS) + 1) stop("D2F-E1001: ", "Rank-deficient fit at ", s, " rows: raise MIN_SIZE.")
     data.frame(size = s, subset = r, train_rmse = sqrt(mean(residuals(m)^2)), test_rmse = rmse_on(m, test))
   }))
 }))

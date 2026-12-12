@@ -25,7 +25,7 @@ ink <- nature_pal[["ink"]]; sig <- nature_pal[["blue"]]
 level <- setNames(rep(0, length(INPUTS)), INPUTS); gates$depth <- NA
 while (anyNA(gates$depth)) {
   ok <- is.na(gates$depth) & gates$in1 %in% names(level) & gates$in2 %in% names(level)
-  if (!any(ok)) stop("The circuit has a loop or an undriven wire.")
+  if (!any(ok)) stop("D2F-E2005: ", "The circuit has a loop or an undriven wire.")
   for (k in which(ok)) {
     gates$depth[k] <- 1 + max(level[c(gates$in1[k], gates$in2[k])])
     level[gates$out[k]] <- gates$depth[k]
@@ -155,17 +155,17 @@ for (i in seq_len(nrow(hz))) for (j in seq_len(nrow(vt))) {
   }
 }
 near <- function(a, b, d) any(outer(a$x, b$x, "-")^2 + outer(a$y, b$y, "-")^2 < d^2)
-if (nrow(cross) && nrow(dots) && near(cross, dots, 1)) stop("A wire crossing lands on a junction dot.")
+if (nrow(cross) && nrow(dots) && near(cross, dots, 1)) stop("D2F-E4003: ", "A wire crossing lands on a junction dot.")
 same_line <- function(d, a, b) any(sapply(seq_len(nrow(d)), function(i) sapply(seq_len(nrow(d)), function(j)
   i < j && d$net[i] != d$net[j] && abs(d[[a]][i] - d[[a]][j]) < 0.8 &&
     min(pmax(d[[b]][i], d[[sub(1, 2, b)]][i]), pmax(d[[b]][j], d[[sub(1, 2, b)]][j])) >
     max(pmin(d[[b]][i], d[[sub(1, 2, b)]][i]), pmin(d[[b]][j], d[[sub(1, 2, b)]][j])))))
-if (same_line(hz, "y1", "x1") || same_line(vt, "x1", "y1")) stop("Two wires run on top of each other.")
+if (same_line(hz, "y1", "x1") || same_line(vt, "x1", "y1")) stop("D2F-E4003: ", "Two wires run on top of each other.")
 for (k in seq_len(nrow(gates))) {      # gate core, with 0.5 mm clearance above and below
   cx1 <- gx[k] + 0.3 * bw; cx2 <- gx[k] + 0.9 * bw; cy1 <- gy[k] - gh / 2 - 0.5; cy2 <- gy[k] + gh / 2 + 0.5
   hit <- (pmax(seg$x1, seg$x2) > cx1 & pmin(seg$x1, seg$x2) < cx2 &
           pmax(seg$y1, seg$y2) > cy1 & pmin(seg$y1, seg$y2) < cy2)
-  if (any(hit)) stop("A wire runs through gate ", gates$id[k], ".")
+  if (any(hit)) stop("D2F-E4003: ", "A wire runs through gate ", gates$id[k], ".")
 }
 
 ## ---- names of the internal wires, just above their trunk where no wire or gate is -----

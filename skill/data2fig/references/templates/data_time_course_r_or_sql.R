@@ -50,7 +50,7 @@ if (is.null(TIME_NOUN))   TIME_NOUN   <- if (demo) "day" else
   if (grepl("^[A-Za-z]+$", X_LABEL)) tolower(X_LABEL) else "time"   # "Year" gives "year 2007"
 check_cols <- function(have) {
   miss <- setdiff(c(ID_COL, GROUP_COL, TIME_COL, Y_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set ID_COL, GROUP_COL, TIME_COL and Y_COL at the top of the script.")
 }
 
@@ -98,29 +98,29 @@ if (MODE == "sql") {
 
 ## ---- 5b. Check the data, confidence intervals, test (identical in both modes)
 if (!all(num_ok))
-  stop("Column(s) ", paste(c(TIME_COL, Y_COL)[!num_ok], collapse = " and "),
+  stop("D2F-E2002: ", "Column(s) ", paste(c(TIME_COL, Y_COL)[!num_ok], collapse = " and "),
        " must hold numbers (set TIME_COL and Y_COL at the top of the script); found text.")
 n_in <- cnt$n_in; n_out <- n_in - nrow(pts)
 message(sprintf("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s in %d, %s in %d; %d rows excluded (some may miss more than one); %d used",
                 toupper(MODE), n_in, Y_COL, cnt$na_y, TIME_COL, cnt$na_t, GROUP_COL, cnt$na_grp, ID_COL, cnt$na_id,
                 n_out, nrow(pts)))
-if (!nrow(pts)) stop("No complete rows: every row misses ", Y_COL, ", ", TIME_COL, ", ", GROUP_COL, " or ", ID_COL, ".")
+if (!nrow(pts)) stop("D2F-E2004: ", "No complete rows: every row misses ", Y_COL, ", ", TIME_COL, ", ", GROUP_COL, " or ", ID_COL, ".")
 pts <- pts[order(pts$grp, pts$id, pts$t, method = "radix"), ]      # C-locale order: the same in both modes
 summ <- summ[order(summ$grp, summ$t, method = "radix"), ]
 rownames(pts) <- NULL; rownames(summ) <- NULL
 summ$n <- as.integer(summ$n); summ$n_ids <- as.integer(summ$n_ids)
 summ$mean <- signif(summ$mean, 12); summ$sd <- signif(summ$sd, 12)  # SQL and R sum in different orders
 if (any(summ$n != summ$n_ids))
-  stop("Some ", ID_COL, " values have more than one row at the same ", TIME_COL, " (e.g. ", GROUP_COL, " ",
+  stop("D2F-E3001: ", "Some ", ID_COL, " values have more than one row at the same ", TIME_COL, " (e.g. ", GROUP_COL, " ",
        summ$grp[summ$n != summ$n_ids][1], ", ", TIME_COL, " ", summ$t[summ$n != summ$n_ids][1],
        "). Average replicates first, or give each replicate its own ", ID_COL, ".")
-if (length(unique(pts$t)) < 2) stop("Only one value of ", TIME_COL, ": a time course needs at least two time points.")
+if (length(unique(pts$t)) < 2) stop("D2F-E3001: ", "Only one value of ", TIME_COL, ": a time course needs at least two time points.")
 groups <- sort(unique(pts$grp), method = "radix")
-if (length(groups) > 9) stop(length(groups), " groups in column '", GROUP_COL, "': at most 9 panels fit. ",
+if (length(groups) > 9) stop("D2F-E4003: ", length(groups), " groups in column '", GROUP_COL, "': at most 9 panels fit. ",
                              "Combine groups or draw one figure per subset.")
 ref <- if (is.null(REF_GROUP)) groups[1] else as.character(REF_GROUP)
 if (nzchar(ref) && !ref %in% groups)
-  stop("REF_GROUP \"", ref, "\" is not a group in column '", GROUP_COL, "'. Groups: ", paste(groups, collapse = ", "), ".")
+  stop("D2F-E1001: ", "REF_GROUP \"", ref, "\" is not a group in column '", GROUP_COL, "'. Groups: ", paste(groups, collapse = ", "), ".")
 if (length(groups) == 1) ref <- ""
 groups <- c(if (nzchar(ref)) ref, setdiff(groups, ref)); k <- length(groups)   # reference panel first
 lab <- setNames(if (nzchar(GROUP_LABEL)) paste(GROUP_LABEL, groups) else groups, groups)

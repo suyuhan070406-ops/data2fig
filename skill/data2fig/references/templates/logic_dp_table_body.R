@@ -10,7 +10,7 @@ A <- "kitten"; B <- "sitting"   # the two words (rows: A, columns: B); change th
 WIDTH_MM <- 89                  # 89 (single column) or 183 (double column) for long words
 if (!is.character(A) || !is.character(B) || length(A) != 1 || length(B) != 1 ||
     !nzchar(A) || !nzchar(B))
-  stop("A and B must each be one non-empty word, e.g. A <- \"kitten\"; B <- \"sitting\".")
+  stop("D2F-E2005: ", "A and B must each be one non-empty word, e.g. A <- \"kitten\"; B <- \"sitting\".")
 ink <- nature_pal[["ink"]]
 a <- strsplit(A, "")[[1]]; b <- strsplit(B, "")[[1]]
 n <- length(a); m <- length(b)
@@ -45,7 +45,7 @@ cell <- min(8, (W - 2 * edge - t_w - idx_w) / (m + 1 + let_f),
             (NATURE$max_height_mm - 2 * edge - t_w - idx_w) / (n + 1 + let_f))
 num_pt <- if (cell >= 5) NATURE$text_pt else if (cell >= 4) NATURE$small_pt else NATURE$min_pt
 if (cell < 3)
-  stop(sprintf("The words have %d and %d letters: too long for a %g mm wide table. Use WIDTH_MM <- 183 or shorter words.",
+  stop("D2F-E1001: ", sprintf("The words have %d and %d letters: too long for a %g mm wide table. Use WIDTH_MM <- 183 or shorter words.",
                n, m, W))
 draw_w <- t_w + idx_w + cell * (m + 1 + let_f)
 row_title <- sprintf('"Prefix of %s, length "*italic(i)', A)

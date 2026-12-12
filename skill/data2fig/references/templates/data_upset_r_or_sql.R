@@ -28,12 +28,12 @@ demo <- is.null(DATA_FILE)
 if (demo) { cl <- survival::colon; input <- cl[cl$etype == 1, c("id", "obstruct", "perfor", "adhere", "node4")]
   message("Using the built-in demo data: survival::colon") } else message("Reading data from ", normalizePath(DATA_FILE))
 k <- length(SET_COLS)
-if (k < 2 || k > 8 || anyDuplicated(SET_COLS)) stop("SET_COLS must name 2 to 8 different columns; nothing was saved.")
+if (k < 2 || k > 8 || anyDuplicated(SET_COLS)) stop("D2F-E1001: ", "SET_COLS must name 2 to 8 different columns; nothing was saved.")
 if (is.null(SET_NAMES)) SET_NAMES <- if (demo) c("Obstruction", "Perforation", "Adherence to nearby organs", "More than 4 positive nodes") else SET_COLS
-if (length(SET_NAMES) != k) stop("SET_NAMES must give one name per set column; nothing was saved.")
+if (length(SET_NAMES) != k) stop("D2F-E1001: ", "SET_NAMES must give one name per set column; nothing was saved.")
 if (is.null(ITEM_NOUN)) ITEM_NOUN <- if (demo) "patients" else "items"
 need_cols <- function(have) { miss <- setdiff(SET_COLS, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set SET_COLS at the top; nothing was saved.") }
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set SET_COLS at the top; nothing was saved.") }
 vs <- paste0("s", seq_len(k))
 
 ## ---- 5a. Count each combination (the only part that differs by MODE) -------------------------------
@@ -59,12 +59,12 @@ if (MODE == "sql") {
 }
 rownames(combos) <- NULL; combos[vs] <- lapply(combos[vs], as.integer); combos$n <- as.integer(combos$n)
 n_items <- sum(combos$n); message(sprintf("[%s mode] rows read: %d; %d complete rows", toupper(MODE), n_in, n_items))
-if (n_items < 1) stop("No complete rows: every set column must hold 0 or 1 (or yes/no, true/false); nothing was saved.")
+if (n_items < 1) stop("D2F-E2004: ", "No complete rows: every set column must hold 0 or 1 (or yes/no, true/false); nothing was saved.")
 
 ## ---- 5b. Order, sizes (same in both modes) -------------------------------------------------------------
 combos$degree <- rowSums(combos[vs])
 none_n <- sum(combos$n[combos$degree == 0]); if (!SHOW_EMPTY) combos <- combos[combos$degree > 0, , drop = FALSE]
-if (!nrow(combos)) stop("No item is in any set; nothing was saved.")
+if (!nrow(combos)) stop("D2F-E2005: ", "No item is in any set; nothing was saved.")
 combos <- combos[order(-combos$n, combos$degree, method = "radix"), , drop = FALSE]
 cut <- if (nrow(combos) > MAX_BARS) combos[-seq_len(MAX_BARS), , drop = FALSE] else combos[0, ]
 shown <- utils::head(combos, MAX_BARS); shown$x <- seq_len(nrow(shown))

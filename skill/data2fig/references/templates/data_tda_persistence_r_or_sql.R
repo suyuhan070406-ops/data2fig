@@ -31,9 +31,9 @@ UNIT        <- NULL  # the unit of the features when SCALE is FALSE, e.g. "angst
 ##                                   (183 x 64 mm; document mode 110 x 112 mm)
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
-if (!MAX_DIM %in% c(1, 2)) stop("MAX_DIM must be 1 or 2; nothing was saved.")
+if (!MAX_DIM %in% c(1, 2)) stop("D2F-E1001: ", "MAX_DIM must be 1 or 2; nothing was saved.")
 if (!is.numeric(MAX_POINTS) || length(MAX_POINTS) != 1 || MAX_POINTS < 10 || MAX_POINTS > 2000)
-  stop("MAX_POINTS must be one number from 10 to 2000; nothing was saved.")
+  stop("D2F-E1001: ", "MAX_POINTS must be one number from 10 to 2000; nothing was saved.")
 if (!requireNamespace("ripserr", quietly = TRUE)) install.packages("ripserr", repos = cran_repos())
 if (!requireNamespace("patchwork", quietly = TRUE)) install.packages("patchwork", repos = cran_repos())
 library(patchwork)
@@ -54,11 +54,11 @@ has_grp <- !is.null(GROUP) && nzchar(GROUP)
 pick_features <- function(types, rowno = character()) {   # types: named logical "is numeric"
   f <- if (is.null(FEATURES)) setdiff(names(types)[types], c(GROUP, rowno)) else FEATURES
   miss <- setdiff(c(f, if (has_grp) GROUP), names(types))
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(names(types), collapse = ", "), ". Set FEATURES and GROUP at the top; nothing was saved.")
-  if (length(f) < 2) stop("At least two numeric feature columns are needed (found ", length(f), "); set FEATURES at the top; ",
+  if (length(f) < 2) stop("D2F-E3001: ", "At least two numeric feature columns are needed (found ", length(f), "); set FEATURES at the top; ",
                           "nothing was saved.")
-  if (!all(types[f])) stop("FEATURES must be numeric columns; not numeric: ", paste(f[!types[f]], collapse = ", "),
+  if (!all(types[f])) stop("D2F-E2002: ", "FEATURES must be numeric columns; not numeric: ", paste(f[!types[f]], collapse = ", "),
                            "; nothing was saved.")
   f
 }
@@ -116,12 +116,12 @@ message(sprintf("[%s mode] rows read: %d; missing %s; %d rows excluded; %d compl
                 toupper(MODE), n_in, paste(sprintf("%s in %d", names(na_f), na_f), collapse = ", "), n_in - n_ok, n_ok, nrow(d),
                 if (k > 1) sprintf(" (every %d%s row)", k, c("st", "nd", "rd", rep("th", 17))[min(k, 20)]) else ""))
 for (f in fs) d[[f]] <- signif(d[[f]], 10)                       # SQL and R sum in different orders
-if (n_ok < 5) stop("Only ", n_ok, " complete rows: persistent homology needs more points; nothing was saved.")
+if (n_ok < 5) stop("D2F-E3001: ", "Only ", n_ok, " complete rows: persistent homology needs more points; nothing was saved.")
 if (isTRUE(SCALE) && any(!is.finite(as.matrix(d[, fs]))))
-  stop("A feature has the same value in every row, so it cannot be standardised; drop it from FEATURES; nothing was saved.")
+  stop("D2F-E1001: ", "A feature has the same value in every row, so it cannot be standardised; drop it from FEATURES; nothing was saved.")
 X <- as.matrix(d[, fs]); n <- nrow(X)
 if (has_grp) { groups <- sort(unique(d$grp), method = "radix")
-  if (length(groups) > 6) stop("GROUP has ", length(groups), " values; at most 6 can be told apart by colour; nothing was saved.") }
+  if (length(groups) > 6) stop("D2F-E4003: ", "GROUP has ", length(groups), " values; at most 6 can be told apart by colour; nothing was saved.") }
 
 ## ---- 5b. Persistent homology (Ripser) and the projection for panel a ------------------
 ph <- as.data.frame(ripserr::vietoris_rips(X, max_dim = MAX_DIM))

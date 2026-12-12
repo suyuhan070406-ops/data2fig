@@ -36,7 +36,7 @@ if (!requireNamespace("ggtext", quietly = TRUE))
   install.packages("ggtext", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 if (!length(MARKERS) || is.null(names(MARKERS)) || any(names(MARKERS) == "") || anyDuplicated(names(MARKERS)))
-  stop("MARKERS must name each gene once, with the cell type it marks, e.g. c(CD3E = \"T cell\", CD14 = \"Monocyte\").")
+  stop("D2F-E1001: ", "MARKERS must name each gene once, with the cell type it marks, e.g. c(CD3E = \"T cell\", CD14 = \"Monocyte\").")
 cap <- function(s) paste0(toupper(substr(s, 1, 1)), substring(s, 2))
 cl_noun <- if (is.null(CLUSTER_NOUN)) "cluster" else CLUSTER_NOUN
 cells <- if (is.null(CELLS_NOUN)) "cells" else CELLS_NOUN
@@ -44,7 +44,7 @@ unit <- if (!is.null(EXPR_UNIT)) EXPR_UNIT else if (demo) "ln(1 + CP10k)" else N
 FIELDS <- c("cell", "cluster", "gene", "value")
 col_check <- function(have) {
   gone <- setdiff(FIELDS, have)
-  if (length(gone)) stop("Missing column(s) in the data: ", paste(gone, collapse = ", "),
+  if (length(gone)) stop("D2F-E2001: ", "Missing column(s) in the data: ", paste(gone, collapse = ", "),
                          ". The CSV needs the columns cell, cluster, gene and value (see the settings).")
 }
 if (demo) {
@@ -103,7 +103,7 @@ if (MODE == "sql") {
   if (is.null(summ)) some_genes <- head(sort(unique(as.character(raw$gene[ok])), method = "radix"), 8)
 }
 if (is.null(summ) || !nrow(summ))
-  stop("None of the genes in MARKERS (", paste(names(MARKERS), collapse = ", "), ") is in the data. ",
+  stop("D2F-E1001: ", "None of the genes in MARKERS (", paste(names(MARKERS), collapse = ", "), ") is in the data. ",
        "Set MARKERS in the settings to genes in your file (it has, e.g., ", paste(some_genes, collapse = ", "), ").")
 rownames(summ) <- NULL
 summ$n_cells <- as.integer(summ$n_cells); summ$n_expr <- as.integer(summ$n_expr)
@@ -117,11 +117,11 @@ message(sprintf("[%s mode] rows read: %d; missing values: %s (%d rows excluded);
                 toupper(MODE), n_in, paste(sprintf("%s %d", FIELDS, miss), collapse = ", "), n_na,
                 n_in - n_na - n_used, n_used))
 if (n_neg > 0)
-  stop(sprintf(paste0("%d values of the marker genes are below 0. Dot size counts %s with a value above 0, so ",
+  stop("D2F-E2005: ", sprintf(paste0("%d values of the marker genes are below 0. Dot size counts %s with a value above 0, so ",
                       "value must be non-negative normalised expression (e.g. log-normalised counts), not ",
                       "log-ratios or centred values."), n_neg, cells))
 if (!any(summ$n_expr > 0))
-  stop("No ", cells, " have a value above 0 for any gene in MARKERS: there is nothing to draw.")
+  stop("D2F-E2005: ", "No ", cells, " have a value above 0 for any gene in MARKERS: there is nothing to draw.")
 miss_genes <- setdiff(names(MARKERS), summ$gene)
 if (length(miss_genes)) message("Genes in MARKERS not in the data (skipped): ", paste(miss_genes, collapse = ", "))
 

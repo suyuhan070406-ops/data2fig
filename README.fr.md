@@ -116,6 +116,20 @@ Pour garder une copie CSV d'un classeur, ou pour le vérifier d'abord, ouvrez [`
 
 Les panneaux sont relettrés a, b, c … (une figure qui avait déjà des panneaux a–c garde une lettre par panneau), la figure combinée est vérifiée comme n'importe quelle autre et une légende provisoire est assemblée à partir des légendes des panneaux eux-mêmes. Un panneau qui reçoit trop peu de place est refusé plutôt que comprimé. Les diagrammes qui dessinent leurs lettres à l'intérieur du dessin (modèle épidémique, Gillespie, isomorphisme de graphes) gardent ces lettres : placez-les en premier, ou modifiez les lettres.
 
+### Ligne de commande, Docker et codes d'erreur
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R) s'exécute depuis un terminal sous macOS, Linux et Windows (`Rscript skill/data2fig/scripts/data2fig.R <commande>`) :
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `doctor` | Vérifie cet ordinateur : version de R, paquets, Arial et un périphérique PDF qui incorpore les polices |
+| `verify SCRIPT.R` | Refuse un script dont le kit a été modifié ou qui redéfinit une fonction ou une règle du kit |
+| `audit FIGURE.pdf` | Vérifie un PDF terminé avec le kit de confiance, hors du script qui l'a produit (taille, polices, tailles de texte, chevauchements, signes moins), et qu'aucun fichier n'a changé depuis son fichier de provenance |
+| `render SCRIPT.R [DONNÉES]` | Vérifie, exécute le script dans un dossier temporaire vide, audite ses PDF et ne copie les fichiers dans `nature_figures/` qu'après tout cela ; le rapport laisse les statistiques comme un point distinct, à examiner par une personne |
+| `reproduce SCRIPT.R PROVENANCE.json [DONNÉES]` | Relance le script et compare octet par octet le SVG et les données sources aux fichiers enregistrés |
+
+[`Dockerfile`](Dockerfile) installe les mêmes outils dans un environnement isolé : pas de réseau, données en lecture seule, un seul dossier accessible en écriture, pas de root, limites de CPU, de mémoire et de durée ([docs/docker.md](docs/docker.md)). Chaque message d'arrêt commence par un code comme `D2F-E2001` (une colonne manque) ; [le tableau des codes](skill/data2fig/references/error-codes.md) explique chacun et ce qu'il faut faire.
+
 ## Comment chaque script se vérifie lui-même
 
 Chaque script contient le même kit, [`src/kit.R`](src/kit.R), et vérifie en trois étapes :
@@ -176,7 +190,7 @@ le processus R. Quand vous utilisez la skill dans Claude, tout ce que vous lui d
 messages) est envoyé à Anthropic selon les conditions de votre compte Claude ; ce projet ne connaît pas d'autres
 détails de conservation que les politiques publiées par Anthropic.
 
-**Les scripts sont du code.** Un script de figure est du code R ordinaire qui s'exécute avec les droits de votre utilisateur : lisez-le avant de l'exécuter, comme tout code écrit par une IA. Pour vérifier que le kit du script (les règles et les vérifications) n'a pas été modifié et qu'aucune ligne ne redéfinit une règle, lancez `sh skill/data2fig/scripts/assemble.sh --verify votre_script.R`. Le fichier de provenance note le nom du fichier de données, pas son dossier.
+**Les scripts sont du code.** Un script de figure est du code R ordinaire qui s'exécute avec les droits de votre utilisateur : lisez-le avant de l'exécuter, comme tout code écrit par une IA. Pour vérifier que le kit du script (les règles et les vérifications) n'a pas été modifié et qu'aucune ligne ne redéfinit une règle, lancez `Rscript skill/data2fig/scripts/data2fig.R verify votre_script.R`. Le fichier de provenance note le nom du fichier de données, pas son dossier. Pour exécuter un script isolé de votre ordinateur, utilisez l'image Docker ([docs/docker.md](docs/docker.md)).
 
 ## Plan du dépôt
 
@@ -189,6 +203,7 @@ détails de conservation que les politiques publiées par Anthropic.
 | [`gallery/`](gallery) | Figures rendues : aperçu PNG et PDF |
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Cas de test, le programme qui les exécute et les derniers résultats |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Installation unique des paquets ; notes pour modifier le code avec Claude Code |
+| [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | L'environnement isolé (pas de réseau, données en lecture seule) |
 
 ## Crédits
 

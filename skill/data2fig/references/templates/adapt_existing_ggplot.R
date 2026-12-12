@@ -32,9 +32,9 @@ my_plot <- local({
 ## =========================================================================
 ##  5. Adapt the pasted plot, check it, save it.
 ## =========================================================================
-if (!inherits(my_plot, "ggplot")) stop("The pasted code must end with a ggplot (or patchwork) object; it gave a ", class(my_plot)[1],
+if (!inherits(my_plot, "ggplot")) stop("D2F-E1001: ", "The pasted code must end with a ggplot (or patchwork) object; it gave a ", class(my_plot)[1],
                                        ". Base-R plots (plot(), barplot()) must be rewritten with ggplot2; nothing was saved.")
-if (!is.numeric(WIDTH_MM) || !is.numeric(HEIGHT_MM)) stop("WIDTH_MM and HEIGHT_MM must be numbers; nothing was saved.")
+if (!is.numeric(WIDTH_MM) || !is.numeric(HEIGHT_MM)) stop("D2F-E1001: ", "WIDTH_MM and HEIGHT_MM must be numbers; nothing was saved.")
 changes <- character()
 moved <- unlist(my_plot$labels[intersect(c("title", "subtitle", "caption"), names(my_plot$labels))])
 moved <- moved[nzchar(moved)]

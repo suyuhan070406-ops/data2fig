@@ -259,9 +259,6 @@ echo "synced skill references"
 n=$(ls examples/*.R | grep -v -e '/byod_' -e '/showcase_demo' | wc -l | tr -d ' ')
 for f in README*.md; do grep -q "$n" "$f" || echo "WARNING: $f does not mention $n (the number of example scripts): update its counts"; done
 # every built script must hold the kit unchanged and must not redefine a kit function or rule
-bad=0
-for f in examples/*.R tools/*.R; do
-  grep -q '^##  Nature figure kit for R' "$f" || continue
-  sh skill/data2fig/scripts/assemble.sh --verify "$f" > /dev/null || { echo "KIT CHECK FAIL: $f"; bad=1; }
-done
-[ "$bad" = 0 ] && echo "kit check: every built script holds the kit unchanged" || exit 1
+Rscript skill/data2fig/scripts/data2fig.R verify $(grep -l '^##  Nature figure kit for R' examples/*.R tools/*.R) > /dev/null ||
+  { echo "KIT CHECK FAIL (run: Rscript skill/data2fig/scripts/data2fig.R verify <script>)"; exit 1; }
+echo "kit check: every built script holds the kit unchanged"

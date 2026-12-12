@@ -36,7 +36,7 @@ if (is.null(GROUP_LABEL)) GROUP_LABEL <- if (demo) "Spray" else cap1(GROUP_COL)
 if (is.null(ROW_NOUN))    ROW_NOUN    <- if (demo) "plots" else "observations"
 check_cols <- function(have) {
   miss <- setdiff(c(VALUE_COL, GROUP_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set VALUE_COL and GROUP_COL at the top of the script.")
 }
 
@@ -65,18 +65,18 @@ if (MODE == "sql") {
 }
 
 ## ---- 5b. Check the data, order the groups, summarise and test (identical) ---
-if (!val_numeric) stop("Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
+if (!val_numeric) stop("D2F-E2002: ", "Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
 message(sprintf("[%s mode] rows read: %d; missing %s in %d, %s in %d; %d rows excluded (some may miss both); %d used",
                 toupper(MODE), n_in, VALUE_COL, na_val, GROUP_COL, na_grp, n_in - nrow(pts), nrow(pts)))
 first <- unique(pts$grp)                                   # order of first appearance in the data
 groups <- if (is.null(GROUP_ORDER)) first else as.character(GROUP_ORDER)
 if (length(setdiff(first, groups)))
-  stop("GROUP_ORDER does not list these groups: ", paste(setdiff(first, groups), collapse = ", "))
+  stop("D2F-E1001: ", "GROUP_ORDER does not list these groups: ", paste(setdiff(first, groups), collapse = ", "))
 if (length(setdiff(groups, first)))
   message("Groups in GROUP_ORDER with no data, left out: ", paste(setdiff(groups, first), collapse = ", "))
 groups <- groups[groups %in% first]; k <- length(groups)
-if (k < 2) stop("At least two groups with data are needed; found ", k, " in column '", GROUP_COL, "'.")
-if (k > 10) stop(k, " groups do not fit an 89 mm figure (at most 10); combine groups or draw two figures.")
+if (k < 2) stop("D2F-E3001: ", "At least two groups with data are needed; found ", k, " in column '", GROUP_COL, "'.")
+if (k > 10) stop("D2F-E3001: ", k, " groups do not fit an 89 mm figure (at most 10); combine groups or draw two figures.")
 pts$grp <- factor(pts$grp, levels = groups)
 pts <- pts[order(pts$grp, pts$val), ]; rownames(pts) <- NULL
 box <- do.call(rbind, lapply(groups, function(g) {        # Tukey boxes, quantile type 7 as in ggplot2
@@ -127,7 +127,7 @@ for (H in c(60, 75, 90)) {             # figure height (mm): taller only when th
   }
   if (fits) break
 }
-if (!fits) stop("Too many coincident values to show every point side by side at 89 mm; ",
+if (!fits) stop("D2F-E4003: ", "Too many coincident values to show every point side by side at 89 mm; ",
                 "use a 183 mm figure or bin the values.")
 pt_size <- size
 fig <- draw(pts, pt_size)

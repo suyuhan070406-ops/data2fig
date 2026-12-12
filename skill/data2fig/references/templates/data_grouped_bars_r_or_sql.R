@@ -51,26 +51,26 @@ if (is.null(VALUE_LABEL)) VALUE_LABEL <- cap1(VALUE_COL)
 if (is.null(X_LABEL))     X_LABEL     <- cap1(X_COL)
 if (is.null(FILL_LABEL))  FILL_LABEL  <- cap1(FILL_COL)
 if (is.null(ROW_NOUN))    ROW_NOUN    <- "observations"
-if (X_COL == FILL_COL) stop("X_COL and FILL_COL must be two different columns.")
+if (X_COL == FILL_COL) stop("D2F-E1001: ", "X_COL and FILL_COL must be two different columns.")
 VALUE_NAME <- sub("\\s*\\([^()]*\\)\\s*$", "", VALUE_LABEL)      # the y title without its unit
 check_cols <- function(have) {
   miss <- setdiff(c(VALUE_COL, X_COL, FILL_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set VALUE_COL, X_COL and FILL_COL at the top.")
 }
 need_numeric <- function(ok) if (!ok)
-  stop("Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
+  stop("D2F-E2002: ", "Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
 pick_levels <- function(first, ord, col, lo, hi, setting) {   # groups in drawing order
   if (!is.null(ord)) {
     ord <- as.character(ord)
-    if (anyDuplicated(ord)) stop(setting, " names a group twice.")
+    if (anyDuplicated(ord)) stop("D2F-E3001: ", setting, " names a group twice.")
     bad <- setdiff(ord, first)
-    if (length(bad)) stop(setting, " names group(s) not found in column '", col, "': ", paste(bad, collapse = ", "),
+    if (length(bad)) stop("D2F-E2001: ", setting, " names group(s) not found in column '", col, "': ", paste(bad, collapse = ", "),
                           ". The column holds: ", paste(head(first, 12), collapse = ", "))
     first <- ord
   }
   if (length(first) < lo || length(first) > hi)
-    stop("Column '", col, "' must hold ", lo, " to ", hi, " groups; it holds ", length(first), ": ",
+    stop("D2F-E2001: ", "Column '", col, "' must hold ", lo, " to ", hi, " groups; it holds ", length(first), ": ",
          paste(head(first, 12), collapse = ", "), ". Set ", setting, " to the groups to show.")
   first
 }
@@ -130,24 +130,24 @@ full <- expand.grid(fi = seq_len(nf), xi = seq_len(nx))
 full$n <- summ$n[match(paste(full$xi, full$fi), paste(summ$xi, summ$fi))]; full$n[is.na(full$n)] <- 0L
 if (any(full$n < 2)) {
   k <- which(full$n < 2)[1]
-  stop("Every ", X_COL, " x ", FILL_COL, " combination needs at least 2 rows for a mean and its CI; ",
+  stop("D2F-E3001: ", "Every ", X_COL, " x ", FILL_COL, " combination needs at least 2 rows for a mean and its CI; ",
        X_COL, " = ", xl[full$xi[k]], ", ", FILL_COL, " = ", fl[full$fi[k]], " has ", full$n[k],
        ". Set X_ORDER / FILL_ORDER to leave sparse groups out.")
 }
 disp <- function(codes, nm, setting) {                    # display names for the codes
   if (is.null(nm)) return(codes)
   if (is.null(names(nm))) {
-    if (length(nm) != length(codes)) stop(setting, " gives ", length(nm), " names for ", length(codes),
+    if (length(nm) != length(codes)) stop("D2F-E3001: ", setting, " gives ", length(nm), " names for ", length(codes),
       " groups (", paste(codes, collapse = ", "), "); give one per group, or name them by code, e.g. c(L = \"Low\").")
     return(as.character(nm))
   }
   bad <- setdiff(names(nm), codes)
-  if (length(bad)) stop(setting, " names code(s) not in the data: ", paste(bad, collapse = ", "),
+  if (length(bad)) stop("D2F-E2001: ", setting, " names code(s) not in the data: ", paste(bad, collapse = ", "),
                         ". The groups shown are: ", paste(codes, collapse = ", "))
   out <- codes; hit <- codes %in% names(nm); out[hit] <- unname(nm[codes[hit]]); out
 }
 xlab <- disp(xl, X_NAMES, "X_NAMES"); flab <- disp(fl, FILL_NAMES, "FILL_NAMES")
-if (anyDuplicated(xlab) || anyDuplicated(flab)) stop("X_NAMES and FILL_NAMES must give each group its own name.")
+if (anyDuplicated(xlab) || anyDuplicated(flab)) stop("D2F-E1001: ", "X_NAMES and FILL_NAMES must give each group its own name.")
 summ$half <- qt(0.975, summ$n - 1) * summ$sd / sqrt(summ$n)
 summ$ci_low <- summ$mean - summ$half; summ$ci_high <- summ$mean + summ$half
 
@@ -156,7 +156,7 @@ pts$x_f <- factor(pts$xg, xl); pts$f_f <- factor(pts$fg, fl)
 m_x <- lm(val ~ x_f, pts); m_f <- lm(val ~ f_f, pts); m_add <- lm(val ~ f_f + x_f, pts)
 m_int <- lm(val ~ f_f * x_f, pts)
 rss <- deviance(m_int); dfr <- df.residual(m_int)
-if (dfr < 1 || !(rss > 0)) stop("The values do not vary within groups, so the ANOVA cannot be computed.")
+if (dfr < 1 || !(rss > 0)) stop("D2F-E3001: ", "The values do not vary within groups, so the ANOVA cannot be computed.")
 a_row <- function(term, ss, df) {
   f <- (ss / df) / (rss / dfr)
   data.frame(test = "two-way ANOVA with interaction, type II sums of squares", term = term, df1 = df,
@@ -225,7 +225,7 @@ if (!isFALSE(SHOW_POINTS)) for (size in c(1.1, 1.0, 0.85)) {   # point size (mm)
   if (fits <- max(rel_mm) <= lim_mm + 1e-9) break
 }
 if (isTRUE(SHOW_POINTS) && !fits)
-  stop("Too many ", ROW_NOUN, " per bar to show every point side by side at 89 mm; set SHOW_POINTS <- FALSE ",
+  stop("D2F-E4003: ", "Too many ", ROW_NOUN, " per bar to show every point side by side at 89 mm; set SHOW_POINTS <- FALSE ",
        "or use a 183 mm figure.")
 if (!fits) {
   if (is.na(SHOW_POINTS)) message("Points not drawn: too many per bar to show side by side at 89 mm.")

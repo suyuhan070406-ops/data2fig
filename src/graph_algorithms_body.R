@@ -18,15 +18,15 @@ SOURCE <- "A"
 
 ## ---- check the graph before running anything -------------------------------------
 if (anyDuplicated(nodes$id))
-  stop("Node ids must be unique: ", paste(unique(nodes$id[duplicated(nodes$id)]), collapse = ", "))
+  stop("D2F-E2005: ", "Node ids must be unique: ", paste(unique(nodes$id[duplicated(nodes$id)]), collapse = ", "))
 bad <- setdiff(c(edges$from, edges$to), nodes$id)
-if (length(bad)) stop("Edges refer to nodes that are not in `nodes`: ", paste(unique(bad), collapse = ", "))
-if (any(edges$from == edges$to)) stop("Self-loops are not allowed in this figure.")
+if (length(bad)) stop("D2F-E2005: ", "Edges refer to nodes that are not in `nodes`: ", paste(unique(bad), collapse = ", "))
+if (any(edges$from == edges$to)) stop("D2F-E2005: ", "Self-loops are not allowed in this figure.")
 if (anyDuplicated(t(apply(edges[, c("from", "to")], 1, sort))))
-  stop("Each pair of nodes may be joined by at most one edge.")
+  stop("D2F-E3001: ", "Each pair of nodes may be joined by at most one edge.")
 if (!is.numeric(edges$weight) || anyNA(edges$weight) || any(edges$weight <= 0))
-  stop("Every edge needs a positive numeric weight (Dijkstra's algorithm needs weights > 0).")
-if (!SOURCE %in% nodes$id) stop("SOURCE (", SOURCE, ") is not one of the nodes.")
+  stop("D2F-E2005: ", "Every edge needs a positive numeric weight (Dijkstra's algorithm needs weights > 0).")
+if (!SOURCE %in% nodes$id) stop("D2F-E1001: ", "SOURCE (", SOURCE, ") is not one of the nodes.")
 
 ## ---- algorithms (base R) -----------------------------------------------------
 kruskal <- function(nodes, edges) {
@@ -69,7 +69,7 @@ in_tree <- function(edges, parent) mapply(function(f, t)
 mst <- kruskal(nodes, edges)
 sp <- dijkstra(nodes, edges, SOURCE)
 bf <- bfs(nodes, edges, SOURCE)
-if (anyNA(bf$level)) stop("The graph is not connected: no path from ", SOURCE, " to ",
+if (anyNA(bf$level)) stop("D2F-E1001: ", "The graph is not connected: no path from ", SOURCE, " to ",
                           paste(names(bf$level)[is.na(bf$level)], collapse = ", "), ".")
 spt <- in_tree(edges, sp$prev); bft <- in_tree(edges, bf$parent)
 bfs_ties <- sum(sapply(setdiff(nodes$id, SOURCE), function(v) {   # nodes with two parents a level up

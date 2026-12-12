@@ -113,6 +113,20 @@ To keep a CSV copy of a workbook, or to check it first, open [`tools/excel_to_cs
 
 The panels are re-lettered a, b, c … (a figure that already had panels a–c keeps one letter per panel), the combined figure is checked like any other, and a draft legend is assembled from the panels' own legends. A panel that gets too little room is refused rather than squeezed. Diagrams that draw their letters inside the drawing (epidemic model, Gillespie, graph isomorphism) keep those letters: put them first, or edit the letters.
 
+### Command line, Docker and error codes
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R) runs from a terminal on macOS, Linux and Windows (`Rscript skill/data2fig/scripts/data2fig.R <command>`):
+
+| Command | What it does |
+|---|---|
+| `doctor` | Checks this computer: R version, packages, Arial, a PDF device that embeds fonts |
+| `verify SCRIPT.R` | Refuses a script whose kit was changed or that redefines a kit function or rule |
+| `audit FIGURE.pdf` | Checks a finished PDF with the trusted kit, outside the script that made it (size, fonts, text sizes, overlaps, minus signs), and that no file changed since its provenance record |
+| `render SCRIPT.R [DATA]` | Verifies, runs the script in an empty temporary folder, audits its PDFs, and only then copies the files to `nature_figures/`; the report keeps the statistics as a separate item for a person to review |
+| `reproduce SCRIPT.R PROVENANCE.json [DATA]` | Runs the script again and compares the SVG and source data with the saved ones byte for byte |
+
+[`Dockerfile`](Dockerfile) builds the same tools into an isolated environment: no network, read-only data, one writable folder, no root, CPU, memory and time limits ([docs/docker.md](docs/docker.md)). Every stop message starts with a code such as `D2F-E2001` (a column is missing); [the table of codes](skill/data2fig/references/error-codes.md) says what each means and what to do.
+
 ## How each script checks itself
 
 Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in three stages:
@@ -172,7 +186,7 @@ data. SQL mode runs DuckDB inside the R process. When you use the skill in Claud
 names, messages) is sent to Anthropic under your Claude account's terms; retention details beyond Anthropic's
 published policies are not known to this project.
 
-**Scripts are code.** A figure script is ordinary R code that runs with your user's permissions: read it before running it, as with any code an AI writes. To confirm that a script's kit (the rules and checks) is unchanged and that no line redefines a rule, run `sh skill/data2fig/scripts/assemble.sh --verify your_script.R`. The provenance file records the data file's name, not its folder.
+**Scripts are code.** A figure script is ordinary R code that runs with your user's permissions: read it before running it, as with any code an AI writes. To confirm that a script's kit (the rules and checks) is unchanged and that no line redefines a rule, run `Rscript skill/data2fig/scripts/data2fig.R verify your_script.R`. The provenance file records the data file's name, not its folder. To run a script isolated from your computer, use the Docker image ([docs/docker.md](docs/docker.md)).
 
 ## Repository map
 
@@ -185,6 +199,7 @@ published policies are not known to this project.
 | [`gallery/`](gallery) | Rendered figures: PNG preview and PDF |
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Test cases, the runner and the latest results |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | One-time package setup; notes for changing the code with Claude Code |
+| [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | The isolated environment (no network, read-only data) |
 
 ## Credits
 

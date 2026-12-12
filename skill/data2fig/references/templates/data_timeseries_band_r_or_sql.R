@@ -37,14 +37,14 @@ if (is.null(TIME_LABEL))  TIME_LABEL  <- cap1(TIME_COL)
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- cap1(VALUE_COL)
 UNIT <- if (grepl("\\([^()]*\\)\\s*$", VALUE_LABEL)) sub("^.*\\(([^()]*)\\)\\s*$", "\\1", VALUE_LABEL) else ""
 if (is.null(SERIES_NAME)) SERIES_NAME <- sub("\\s*\\([^()]*\\)\\s*$", "", VALUE_LABEL)
-if (TIME_COL == VALUE_COL) stop("TIME_COL and VALUE_COL must be two different columns.")
+if (TIME_COL == VALUE_COL) stop("D2F-E1001: ", "TIME_COL and VALUE_COL must be two different columns.")
 check_cols <- function(have) {
   miss <- setdiff(c(TIME_COL, VALUE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set TIME_COL and VALUE_COL at the top.")
 }
 need_numeric <- function(ok, col, what) if (!ok)
-  stop("Column '", col, "' must hold numbers (", what, "); it holds text or dates.")
+  stop("D2F-E2002: ", "Column '", col, "' must hold numbers (", what, "); it holds text or dates.")
 
 ## ---- 5a. Read and count missing values (the only part that differs by MODE) -
 if (MODE == "sql") {
@@ -77,11 +77,11 @@ n_in <- as.integer(cnt$n_in); n <- nrow(d)
 message(sprintf("[%s mode] rows read: %d; missing %s in %d, %s in %d (%d rows miss at least one); used: %d",
                 toupper(MODE), n_in, TIME_COL, as.integer(cnt$na_t), VALUE_COL, as.integer(cnt$na_v),
                 as.integer(cnt$na_any), n))
-if (n < 10) stop("At least 10 time points with both values are needed for a trend; found ", n, ".")
-if (anyDuplicated(d$time)) stop("Time ", d$time[duplicated(d$time)][1], " appears more than once in column '",
+if (n < 10) stop("D2F-E3001: ", "At least 10 time points with both values are needed for a trend; found ", n, ".")
+if (anyDuplicated(d$time)) stop("D2F-E2001: ", "Time ", d$time[duplicated(d$time)][1], " appears more than once in column '",
   TIME_COL, "'. Give one row per time point (e.g. the mean of repeats).")
 step <- min(diff(d$time)); ti <- (d$time - d$time[1]) / step
-if (any(abs(ti - round(ti)) > 1e-6)) stop("Times in column '", TIME_COL, "' must be equally spaced (gaps are ",
+if (any(abs(ti - round(ti)) > 1e-6)) stop("D2F-E2001: ", "Times in column '", TIME_COL, "' must be equally spaced (gaps are ",
   "allowed): the smallest step is ", step, ", and time ", d$time[which.max(abs(ti - round(ti)))],
   " is not a whole number of steps from the start.")
 d$ti <- as.integer(round(ti))                                  # position on the regular time grid

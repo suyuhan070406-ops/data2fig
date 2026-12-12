@@ -10,7 +10,7 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!BAND %in% c("ci95", "sd", "sem"))
-  stop("BAND is \"", BAND, "\": set BAND <- \"ci95\", \"sd\" or \"sem\" at the top of the script; nothing was saved.")
+  stop("D2F-E1001: ", "BAND is \"", BAND, "\": set BAND <- \"ci95\", \"sd\" or \"sem\" at the top of the script; nothing was saved.")
 demo <- is.null(DATA_FILE)
 if (demo) {
   input <- as.data.frame(datasets::ChickWeight)[, c("weight", "Time", "Chick", "Diet")]
@@ -31,7 +31,7 @@ if (demo && is.null(SERIES_NAMES)) SERIES_NAMES <- c("1" = "Diet 1", "2" = "Diet
 need <- c(X_COL, SERIES_COL, Y_COL, if (has_id) ID_COL)
 check_cols <- function(have) {
   miss <- setdiff(need, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set X_COL, SERIES_COL, Y_COL",
                          if (has_id) " and ID_COL" else "", " at the top of the script.")
 }
@@ -83,13 +83,13 @@ if (MODE == "sql") {
 
 ## ---- 5b. Check the data, bands, test (identical in both modes) ----------------
 if (!all(num_ok))
-  stop("Column(s) ", paste(c(X_COL, Y_COL)[!num_ok], collapse = " and "),
+  stop("D2F-E2002: ", "Column(s) ", paste(c(X_COL, Y_COL)[!num_ok], collapse = " and "),
        " must hold numbers (set X_COL and Y_COL at the top of the script); found text.")
 n_in <- cnt$n_in; n_out <- n_in - nrow(pts)
 message(sprintf("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s in %d%s; %d rows excluded (some may miss more than one); %d used",
                 toupper(MODE), n_in, Y_COL, cnt$na_y, X_COL, cnt$na_x, SERIES_COL, cnt$na_grp,
                 if (has_id) sprintf(", %s in %d", ID_COL, cnt$na_id) else "", n_out, nrow(pts)))
-if (!nrow(pts)) stop("No complete rows: every row misses one of ", paste(need, collapse = ", "), ".")
+if (!nrow(pts)) stop("D2F-E2004: ", "No complete rows: every row misses one of ", paste(need, collapse = ", "), ".")
 pts <- pts[order(pts$grp, pts$id, pts$x, method = "radix"), ]      # C-locale order: the same in both modes
 summ <- summ[order(summ$grp, summ$x, method = "radix"), ]
 rownames(pts) <- NULL; rownames(summ) <- NULL
@@ -97,20 +97,20 @@ summ$n <- as.integer(summ$n); summ$n_ids <- as.integer(summ$n_ids)
 summ$mean <- signif(summ$mean, 12); summ$sd <- signif(summ$sd, 12)  # SQL and R sum in different orders
 if (has_id && any(summ$n != summ$n_ids)) {
   b <- which(summ$n != summ$n_ids)[1]
-  stop("Some ", ID_COL, " values have more than one row at the same ", X_COL, " in the same curve (",
+  stop("D2F-E3001: ", "Some ", ID_COL, " values have more than one row at the same ", X_COL, " in the same curve (",
        SERIES_COL, " ", summ$grp[b], ", ", X_COL, " ", summ$x[b], "). Average replicates first, or give each ",
        "replicate its own ", ID_COL, ".")
 }
-if (length(unique(pts$x)) < 2) stop("Only one value of ", X_COL, ": a curve needs at least two x values.")
+if (length(unique(pts$x)) < 2) stop("D2F-E3001: ", "Only one value of ", X_COL, ": a curve needs at least two x values.")
 groups <- sort(unique(pts$grp), method = "radix")
 if (!is.null(SERIES_NAMES)) {
   if (is.null(names(SERIES_NAMES)) || !setequal(names(SERIES_NAMES), groups))
-    stop("SERIES_NAMES must name every value of ", SERIES_COL, " once, e.g. c(",
+    stop("D2F-E1001: ", "SERIES_NAMES must name every value of ", SERIES_COL, " once, e.g. c(",
          paste0(groups, " = \"...\"", collapse = ", "), ").")
   groups <- names(SERIES_NAMES)                               # drawing order as the user listed them
 }
 k <- length(groups)
-if (k > 4) stop(k, " curves in column '", SERIES_COL, "': more than four overlapping bands cannot be told apart. ",
+if (k > 4) stop("D2F-E2001: ", k, " curves in column '", SERIES_COL, "': more than four overlapping bands cannot be told apart. ",
                 "Use the time-course template (one panel per group) or draw a subset; nothing was saved.")
 lab <- setNames(if (is.null(SERIES_NAMES)) groups else unname(SERIES_NAMES), groups)
 z <- switch(BAND, ci95 = ifelse(summ$n > 1, qt(0.975, pmax(summ$n - 1, 1)) / sqrt(summ$n), NA),
@@ -168,10 +168,10 @@ cross0 <- min(ax_y$limits) < 0 && max(ax_y$limits) > 0               # thin zero
 shade <- NULL
 if (!is.null(SHADE_X)) {
   if (!is.numeric(SHADE_X) || length(SHADE_X) != 2 || any(!is.finite(SHADE_X)) || SHADE_X[1] >= SHADE_X[2])
-    stop("SHADE_X must be two numbers, smaller first, e.g. SHADE_X <- c(180, 360); nothing was saved.")
+    stop("D2F-E1001: ", "SHADE_X must be two numbers, smaller first, e.g. SHADE_X <- c(180, 360); nothing was saved.")
   xr <- range(pts$x)
   if (SHADE_X[2] <= xr[1] || SHADE_X[1] >= xr[2])
-    stop("SHADE_X (", SHADE_X[1], " to ", SHADE_X[2], ") lies outside the data (", X_COL, " from ", xr[1],
+    stop("D2F-E1001: ", "SHADE_X (", SHADE_X[1], " to ", SHADE_X[2], ") lies outside the data (", X_COL, " from ", xr[1],
          " to ", xr[2], "); set a range inside it; nothing was saved.")
   shade <- SHADE_X
 }

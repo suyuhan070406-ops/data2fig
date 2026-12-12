@@ -45,13 +45,13 @@ noun <- if (!is.null(ITEM_NOUN)) ITEM_NOUN else if (demo) "cars" else "rows"
 # columns used: every numeric column except the label column
 pick_columns <- function(fields, is_num) {
   if (!NAME_COL %in% fields)
-    stop(sprintf("The label column '%s' (NAME_COL) is not in the data. Columns found: %s",
+    stop("D2F-E2001: ", sprintf("The label column '%s' (NAME_COL) is not in the data. Columns found: %s",
                  NAME_COL, paste(fields, collapse = ", ")))
   vars <- setdiff(fields[is_num], NAME_COL)
   ignored <- setdiff(fields[!is_num], NAME_COL)
   if (length(ignored)) message("Ignored non-numeric columns: ", paste(ignored, collapse = ", "))
   if (length(vars) < 2)
-    stop(sprintf("Need at least two numeric columns besides '%s'; found %d (%s).", NAME_COL,
+    stop("D2F-E3001: ", sprintf("Need at least two numeric columns besides '%s'; found %d (%s).", NAME_COL,
                  length(vars), paste(vars, collapse = ", ")))
   vars
 }
@@ -97,10 +97,10 @@ const_v <- setdiff(vars, keep_v)
 if (length(const_v)) message("Excluded columns with no variation (cannot be standardised): ",
                              paste(const_v, collapse = ", "))
 vars <- keep_v
-if (length(vars) < 2) stop("Fewer than two numeric columns vary across the complete rows: nothing to cluster.")
-if (nrow(zd) < 3) stop(sprintf("Only %d complete rows: at least 3 are needed to cluster.", nrow(zd)))
+if (length(vars) < 2) stop("D2F-E3001: ", "Fewer than two numeric columns vary across the complete rows: nothing to cluster.")
+if (nrow(zd) < 3) stop("D2F-E3001: ", sprintf("Only %d complete rows: at least 3 are needed to cluster.", nrow(zd)))
 dup <- unique(zd$name[duplicated(zd$name)])
-if (length(dup)) stop(sprintf("Row labels in '%s' must be unique; repeated: %s", NAME_COL,
+if (length(dup)) stop("D2F-E1001: ", sprintf("Row labels in '%s' must be unique; repeated: %s", NAME_COL,
                               paste(head(dup, 10), collapse = ", ")))
 zd[vars] <- lapply(zd[vars], function(v) signif(v, 12))   # R and SQL sum in different orders
 n_ex <- n_in - nrow(zd)
@@ -124,7 +124,7 @@ if (is.null(K_CLUSTERS)) {
   k_cl <- ks[which.max(gaps)]; k_how <- "at the largest gap between successive merge heights (2 to 6 clusters considered)"
 } else {
   k_cl <- as.integer(K_CLUSTERS)
-  if (k_cl < 2 || k_cl > n - 1) stop(sprintf("K_CLUSTERS must be between 2 and %d.", n - 1))
+  if (k_cl < 2 || k_cl > n - 1) stop("D2F-E1001: ", sprintf("K_CLUSTERS must be between 2 and %d.", n - 1))
   k_how <- "as set in K_CLUSTERS"
 }
 cut_h <- (h[n - k_cl] + h[n - k_cl + 1]) / 2

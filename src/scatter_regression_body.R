@@ -10,12 +10,12 @@
 ## =========================================================================
 stopifnot(MODE %in% c("sql", "r"))
 if (!(identical(FIT, "auto") || identical(FIT, "overall") || identical(FIT, "per_group")))
-  stop('FIT must be "auto", "overall" or "per_group" (set it at the top of the script).')
+  stop("D2F-E1001: ", 'FIT must be "auto", "overall" or "per_group" (set it at the top of the script).')
 if (!(identical(Y_FLOOR, "auto") || (length(Y_FLOOR) == 1 && is.na(Y_FLOOR)) ||
       (is.numeric(Y_FLOOR) && length(Y_FLOOR) == 1 && is.finite(Y_FLOOR))))
-  stop('Y_FLOOR must be "auto", NA or one number: the lowest value the response can take.')
+  stop("D2F-E1001: ", 'Y_FLOOR must be "auto", NA or one number: the lowest value the response can take.')
 if (!(identical(CURVE, "line") || identical(CURVE, "log_y") || identical(CURVE, "quadratic")))
-  stop('CURVE must be "line", "log_y" or "quadratic" (set it at the top of the script).')
+  stop("D2F-E1001: ", 'CURVE must be "line", "log_y" or "quadratic" (set it at the top of the script).')
 demo <- is.null(DATA_FILE)
 if (demo) {
   pen_src <- "datasets::penguins"
@@ -24,7 +24,7 @@ if (demo) {
   } else if (requireNamespace("palmerpenguins", quietly = TRUE)) {     # R before 4.5: the same data
     input <- as.data.frame(palmerpenguins::penguins)[, c("species", "flipper_length_mm", "body_mass_g")]
     names(input) <- c("species", "flipper_len", "body_mass"); pen_src <- "palmerpenguins::penguins"
-  } else stop("The demo data datasets::penguins needs R 4.5 or later (or the palmerpenguins package); set DATA_FILE to a CSV instead.")
+  } else stop("D2F-E6002: ", "The demo data datasets::penguins needs R 4.5 or later (or the palmerpenguins package); set DATA_FILE to a CSV instead.")
   input$species <- as.character(input$species)
   X_COL <- "flipper_len"; Y_COL <- "body_mass"; GROUP_COL <- "species"
   message("Using the built-in demo data: ", pen_src)
@@ -39,7 +39,7 @@ if (is.null(GROUP_NOUN)) GROUP_NOUN <- if (demo) "species" else "group"
 if (is.null(ROW_NOUN))   ROW_NOUN   <- if (demo) "penguins" else "observations"
 check_cols <- function(have) {
   miss <- setdiff(c(X_COL, Y_COL, GROUP_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set X_COL, Y_COL and GROUP_COL at the top of the script.")
 }
 
@@ -74,16 +74,16 @@ if (MODE == "sql") {
 
 ## ---- 5b. Check the data and fit the line(s) (identical in both modes) -------
 if (!all(num_ok))
-  stop("Column(s) ", paste(c(X_COL, Y_COL)[!num_ok], collapse = " and "),
+  stop("D2F-E2002: ", "Column(s) ", paste(c(X_COL, Y_COL)[!num_ok], collapse = " and "),
        " must hold numbers (set X_COL and Y_COL at the top of the script); found text.")
 n_in <- cnt$n_in; n_out <- n_in - nrow(pts)
 message(sprintf("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s in %d; %d rows excluded (some may miss more than one); %d used",
                 toupper(MODE), n_in, X_COL, cnt$na_x, Y_COL, cnt$na_y, GROUP_COL, cnt$na_grp, n_out, nrow(pts)))
-if (!nrow(pts)) stop("No complete rows: every row misses ", X_COL, ", ", Y_COL, " or ", GROUP_COL, ".")
+if (!nrow(pts)) stop("D2F-E2004: ", "No complete rows: every row misses ", X_COL, ", ", Y_COL, " or ", GROUP_COL, ".")
 pts <- pts[order(pts$grp, pts$x, pts$y, method = "radix"), ]      # C-locale order: the same in both modes
 rownames(pts) <- NULL
 groups <- unique(pts$grp); k <- length(groups)
-if (k > 7) stop(k, " groups in column '", GROUP_COL, "': at most 7 can be told apart by colour. ",
+if (k > 7) stop("D2F-E4003: ", k, " groups in column '", GROUP_COL, "': at most 7 can be told apart by colour. ",
                 "Combine groups or draw one figure per subset.")
 # One overall line when the message is one trend (more than 3 groups crowd an 89 mm panel
 # with lines and bands); one line per group when the message compares the groups.
@@ -94,7 +94,7 @@ message(sprintf("FIT = \"%s\", %d group%s: %s", FIT, k, if (k > 1) "s" else "",
                 else "one least-squares line"))
 log_y <- CURVE == "log_y"; quad <- CURVE == "quadratic"
 if (log_y && any(pts$y <= 0))
-  stop(sprintf(paste0('CURVE = "log_y" needs every value of %s above 0 (a logarithmic axis has no 0); ',
+  stop("D2F-E1001: ", sprintf(paste0('CURVE = "log_y" needs every value of %s above 0 (a logarithmic axis has no 0); ',
                       '%d are 0 or below. Set CURVE <- "line" or "quadratic".'), Y_COL, sum(pts$y <= 0)))
 fd <- pts                                                 # the scale the fits are made and drawn on
 if (log_y) fd$y <- log10(fd$y)
@@ -106,12 +106,12 @@ need_txt <- if (quad) "A quadratic curve needs at least 4 complete rows with 3 d
 ok_g <- vapply(groups, function(g) fit_ok(pts$x[pts$grp == g]), logical(1))
 dr_g <- vapply(groups, function(g) draw_ok(pts$x[pts$grp == g]), logical(1))
 if (!overall && !all(dr_g))
-  stop(need_txt, " per group; too few in: ",
+  stop("D2F-E4003: ", need_txt, " per group; too few in: ",
        paste(groups[!dr_g], collapse = ", "), ". Combine or remove these groups in the CSV",
        if (k > 1) paste0(", or set FIT <- \"overall\" to fit one ", if (quad) "curve" else "line",
                          " to all rows") else "", ".")
 if (overall && !draw_ok(pts$x))
-  stop(need_txt, ".")
+  stop("D2F-E9001: ", need_txt, ".")
 show <- setNames(groups, groups)                          # display names
 if (demo) show[show == "Adelie"] <- "Ad\u00e9lie"
 # One fit: the straight line (its slope, 95 % CI and R squared are always reported) and,
@@ -175,7 +175,7 @@ n_coinc <- sum(duplicated(xy) | duplicated(xy, fromLast = TRUE))  # rows sharing
 floor_y <- if (log_y) NA_real_ else                      # a log axis never reaches 0
   if (identical(Y_FLOOR, "auto")) { if (min(pts$y) >= 0) 0 else NA_real_ } else as.numeric(Y_FLOOR)
 if (!is.na(floor_y) && min(pts$y) < floor_y)
-  stop(sprintf("Y_FLOOR is %g, but %d value(s) of %s are below it. Set Y_FLOOR to the lowest value %s can take, or NA.",
+  stop("D2F-E1001: ", sprintf("Y_FLOOR is %g, but %d value(s) of %s are below it. Set Y_FLOOR to the lowest value %s can take, or NA.",
                floor_y, sum(pts$y < floor_y), Y_COL, Y_COL))
 
 ## ---- 5c. Draw ---------------------------------------------------------------

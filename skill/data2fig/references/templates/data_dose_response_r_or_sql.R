@@ -49,7 +49,7 @@ if (is.null(ROW_NOUN))    ROW_NOUN    <- if (demo) "guinea pigs" else "samples"
 grp_noun <- if (demo) "supplement" else "group"
 check_cols <- function(have) {
   miss <- setdiff(c(GROUP_COL, DOSE_COL, VALUE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "),
                          ". The data have: ", paste(have, collapse = ", "),
                          ". Set GROUP_COL, DOSE_COL and VALUE_COL at the top of the script.")
 }
@@ -100,23 +100,23 @@ if (MODE == "sql") {
 }
 
 ## ---- 5b. Check the data, order groups and doses, test (identical in both modes)
-if (!is_num[["dose"]]) stop("Column '", DOSE_COL, "' (DOSE_COL) must hold numbers; it holds text.")
-if (!is_num[["val"]])  stop("Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
+if (!is_num[["dose"]]) stop("D2F-E2002: ", "Column '", DOSE_COL, "' (DOSE_COL) must hold numbers; it holds text.")
+if (!is_num[["val"]])  stop("D2F-E2002: ", "Column '", VALUE_COL, "' (VALUE_COL) must hold numbers; it holds text.")
 message(sprintf(paste("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s in %d;",
                       "%d rows excluded (some may miss more than one); %d used"),
                 toupper(MODE), na$n_in, GROUP_COL, na$grp, DOSE_COL, na$dose, VALUE_COL, na$val,
                 na$n_in - nrow(pts), nrow(pts)))
 present <- sort(unique(pts$grp))
 if (is.null(GROUP_NAMES)) GROUP_NAMES <- setNames(present, present)
-if (is.null(names(GROUP_NAMES))) stop('GROUP_NAMES needs names: c(value = "name in the key", ...).')
+if (is.null(names(GROUP_NAMES))) stop("D2F-E1001: ", 'GROUP_NAMES needs names: c(value = "name in the key", ...).')
 if (length(setdiff(present, names(GROUP_NAMES))))
-  stop("GROUP_NAMES has no name for these values of ", GROUP_COL, ": ",
+  stop("D2F-E1001: ", "GROUP_NAMES has no name for these values of ", GROUP_COL, ": ",
        paste(setdiff(present, names(GROUP_NAMES)), collapse = ", "))
 groups <- names(GROUP_NAMES)[names(GROUP_NAMES) %in% present]; K <- length(groups)
-if (K > 6) stop(K, " groups in '", GROUP_COL, "' are too many to tell apart by colour (at most 6).")
+if (K > 6) stop("D2F-E4003: ", K, " groups in '", GROUP_COL, "' are too many to tell apart by colour (at most 6).")
 doses <- sort(unique(pts$dose)); D <- length(doses)
-if (D < 2) stop("At least two doses are needed in '", DOSE_COL, "'; found ", D, ".")
-if (D > 12) stop(D, " distinct doses in '", DOSE_COL, "' do not fit as categories (at most 12); ",
+if (D < 2) stop("D2F-E3001: ", "At least two doses are needed in '", DOSE_COL, "'; found ", D, ".")
+if (D > 12) stop("D2F-E2001: ", D, " distinct doses in '", DOSE_COL, "' do not fit as categories (at most 12); ",
                  "is the dose column right?")
 pts  <- pts[order(match(pts$grp, groups), pts$dose, pts$val), ];  rownames(pts) <- NULL
 summ <- summ[order(match(summ$grp, groups), summ$dose), ];        rownames(summ) <- NULL
@@ -223,7 +223,7 @@ fit_layout <- function(key) {
   for (H in c(60, 75, 90)) for (size in c(1.2, 1.0, 0.85)) {
     L <- place(H, size, key); if (L$fits) return(L)
   }
-  stop("Too many close values to show every point beside its mean at 89 mm; ",
+  stop("D2F-E4003: ", "Too many close values to show every point beside its mean at 89 mm; ",
        "use fewer doses or groups, or a 183 mm figure.")
 }
 

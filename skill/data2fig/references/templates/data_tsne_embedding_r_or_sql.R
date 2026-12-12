@@ -64,15 +64,15 @@ if (is.null(MEASURE))    MEASURE    <- "expression"
 if (is.null(GENE_LABEL)) GENE_LABEL <- GENE
 FIELDS <- c(ID_COL, X_COL, Y_COL, GROUP_COL, GENE)
 check_cols <- function(have) {
-  if (!GENE %in% have) stop("Column '", GENE, "' (GENE) is not in the data; set GENE at the top to the column ",
+  if (!GENE %in% have) stop("D2F-E2001: ", "Column '", GENE, "' (GENE) is not in the data; set GENE at the top to the column ",
                             "to show in panel b.")
   miss <- setdiff(FIELDS, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(head(have, 12), collapse = ", "), if (length(have) > 12) ", ...",
                          ". Set ID_COL, X_COL, Y_COL and GROUP_COL at the top.")
 }
 need_numeric <- function(ok) if (!all(ok))
-  stop("Column(s) ", paste(c(X_COL, Y_COL, GENE)[!ok], collapse = ", "), " must hold numbers; they hold text.")
+  stop("D2F-E2002: ", "Column(s) ", paste(c(X_COL, Y_COL, GENE)[!ok], collapse = ", "), " must hold numbers; they hold text.")
 
 ## ---- 5a. Read and select (the only part that differs by MODE) -------------
 if (MODE == "sql") {
@@ -112,12 +112,12 @@ if (MODE == "sql") {
 names(miss) <- FIELDS; rownames(d) <- NULL
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (missing: %s)", toupper(MODE), n_in,
                 nrow(d), n_in - nrow(d), paste(names(miss), miss, collapse = ", ")))
-if (nrow(d) < 3) stop("Fewer than 3 rows have all of ", paste(FIELDS, collapse = ", "), "; nothing to draw.")
+if (nrow(d) < 3) stop("D2F-E3001: ", "Fewer than 3 rows have all of ", paste(FIELDS, collapse = ", "), "; nothing to draw.")
 
 ## ---- 5b. Cluster summaries and test (identical in both modes) --------------
 cl <- unique(d$cluster); cl_num <- suppressWarnings(as.numeric(cl))
 cl <- if (!anyNA(cl_num)) cl[order(cl_num)] else sort(cl, method = "radix")   # 2 before 10
-if (length(cl) < 2) stop("Column '", GROUP_COL, "' holds one group only; the figure compares groups.")
+if (length(cl) < 2) stop("D2F-E2001: ", "Column '", GROUP_COL, "' holds one group only; the figure compares groups.")
 summ <- do.call(rbind, lapply(cl, function(g) { v <- d$expression[d$cluster == g]
   data.frame(cluster = g, n = length(v), n_detected = sum(v > 0), pct_detected = 100 * mean(v > 0),
              mean_expression = mean(v)) }))
@@ -222,7 +222,7 @@ for (it in 1:3) {
   mm_x <- (W - fx$w) / fx$n_panels / diff(ax1$limits)        # panels share the width equally
   H <- round(fx$h + mm_x * diff(ax2$limits), 1)
 }
-if (H > NATURE$max_height_mm) stop("The embedding is too tall for 1:1 axes at 183 mm wide (", H, " mm); ",
+if (H > NATURE$max_height_mm) stop("D2F-E4003: ", "The embedding is too tall for 1:1 axes at 183 mm wide (", H, " mm); ",
                                    "its height range is more than about twice its width range.")
 mm_y <- (H - fx$h) / diff(ax2$limits)                         # equals mm_x up to the 0.1 mm rounding
 

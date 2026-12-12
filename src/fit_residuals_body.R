@@ -33,11 +33,11 @@ if (!demo && (is.null(X_UNIT) || is.null(Y_UNIT)))
 check_cols <- function(cols, numeric_ok) {
   need <- c(SUBJECT_COL, X_COL, Y_COL)
   if (length(setdiff(need, cols)))
-    stop("Column(s) not found in the data: ", paste(setdiff(need, cols), collapse = ", "),
+    stop("D2F-E2001: ", "Column(s) not found in the data: ", paste(setdiff(need, cols), collapse = ", "),
          ". Set SUBJECT_COL, X_COL and Y_COL at the top to your column names.")
   num <- c(X_COL, Y_COL)
   if (!all(numeric_ok[num]))
-    stop("Column(s) ", paste(num[!numeric_ok[num]], collapse = ", "), " must hold numbers only.")
+    stop("D2F-E2002: ", "Column(s) ", paste(num[!numeric_ok[num]], collapse = ", "), " must hold numbers only.")
 }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) --------------
@@ -78,13 +78,13 @@ message(sprintf(paste("[%s mode] rows read: %d; missing: %s %d, %s %d, %s %d; %s
                 toupper(MODE), cnt$n_in, SUBJECT_COL, cnt$miss_subject, X_COL, cnt$miss_x, Y_COL,
                 cnt$miss_y, Y_COL, cnt$not_positive, n_excl, nrow(d)))
 if (nrow(d) < 6 || length(unique(d$x)) < 5)
-  stop("The bi-exponential fit needs at least 6 usable rows at 5 or more different x values.")
+  stop("D2F-E3001: ", "The bi-exponential fit needs at least 6 usable rows at 5 or more different x values.")
 
 ## ---- 5b. Pooled bi-exponential fit on the log scale (identical in both modes) ----
 # ln y = ln( exp(lA1 - exp(lrc1) x) + exp(lA2 - exp(lrc2) x) ): one curve for all subjects,
 # least squares on ln y (constant relative error). Starting values from SSbiexp.
 st <- tryCatch(getInitial(y ~ SSbiexp(x, A1, lrc1, A2, lrc2), data = d), error = function(e) NULL)
-if (is.null(st)) stop("No starting values for a bi-exponential fit were found: the data may not ",
+if (is.null(st)) stop("D2F-E3002: ", "No starting values for a bi-exponential fit were found: the data may not ",
                       "decline in two phases.")
 fit_log <- function(s) tryCatch(nls(log(y) ~ log(exp(lA1 - exp(lrc1) * x) + exp(lA2 - exp(lrc2) * x)),
                                     data = d, start = s, control = nls.control(maxiter = 500)),
@@ -97,7 +97,7 @@ if (is.null(m)) {                                       # second try: start from
     m <- fit_log(list(lA1 = log(abs(cu[["A1"]])), lrc1 = cu[["lrc1"]],
                       lA2 = log(abs(cu[["A2"]])), lrc2 = cu[["lrc2"]])) }
 }
-if (is.null(m)) stop("The bi-exponential model could not be fitted to these data on the log scale.")
+if (is.null(m)) stop("D2F-E3002: ", "The bi-exponential model could not be fitted to these data on the log scale.")
 est <- coef(m); se <- summary(m)$coefficients[, "Std. Error"]
 rse <- summary(m)$sigma; dfr <- df.residual(m)
 rates <- c("lrc1", "lrc2")

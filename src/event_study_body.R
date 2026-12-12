@@ -14,7 +14,7 @@ if (!requireNamespace("did", quietly = TRUE))
   install.packages("did", repos = cran_repos())
 demo <- is.null(DATA_FILE)
 FIELDS <- c(ID_COL, TIME_COL, Y_COL, GROUP_COL)
-if (anyDuplicated(FIELDS)) stop("ID_COL, TIME_COL, Y_COL and GROUP_COL must name four different columns.")
+if (anyDuplicated(FIELDS)) stop("D2F-E1001: ", "ID_COL, TIME_COL, Y_COL and GROUP_COL must name four different columns.")
 cap <- function(s) paste0(toupper(substr(s, 1, 1)), substring(s, 2))
 ## Wording: the demo's own, or the settings (generic when NULL)
 outcome  <- if (!is.null(OUTCOME_NAME)) OUTCOME_NAME else if (demo) "log teen employment" else Y_COL
@@ -30,7 +30,7 @@ if (demo) {
 } else message("Reading data from ", normalizePath(DATA_FILE))
 col_check <- function(have) {
   gone <- setdiff(FIELDS, have)
-  if (length(gone)) stop("Missing column(s): ", paste(gone, collapse = ", "),
+  if (length(gone)) stop("D2F-E2001: ", "Missing column(s): ", paste(gone, collapse = ", "),
                          ". Set ID_COL, TIME_COL, Y_COL and GROUP_COL in the settings to match your CSV.")
 }
 
@@ -45,7 +45,7 @@ if (MODE == "sql") {
   bad <- setNames(unlist(DBI::dbGetQuery(con, paste0("SELECT ",
     paste(sprintf("CAST(COUNT(%s) - COUNT(TRY_CAST(%s AS DOUBLE)) AS INTEGER) AS b%d", q, q, 1:4), collapse = ", "),
     " FROM raw_data"))), FIELDS)
-  if (any(bad > 0)) stop("Text in number column(s): ", paste(sprintf("%s (%d values)", FIELDS, bad)[bad > 0], collapse = ", "), ".")
+  if (any(bad > 0)) stop("D2F-E2002: ", "Text in number column(s): ", paste(sprintf("%s (%d values)", FIELDS, bad)[bad > 0], collapse = ", "), ".")
   panel <- DBI::dbGetQuery(con, sprintf('
     SELECT CAST(%s AS INTEGER) AS unit, CAST(%s AS INTEGER) AS period,
            CAST(%s AS DOUBLE) AS y, CAST(%s AS INTEGER) AS first_treat
@@ -61,7 +61,7 @@ if (MODE == "sql") {
   numv <- lapply(FIELDS, function(f) { v <- raw[[f]]          # numbers kept exact; text converted
     if (is.numeric(v)) as.numeric(v) else suppressWarnings(as.numeric(as.character(v))) })
   bad <- setNames(vapply(seq_along(FIELDS), function(i) sum(!is.na(raw[[FIELDS[i]]]) & is.na(numv[[i]])), integer(1)), FIELDS)
-  if (any(bad > 0)) stop("Text in number column(s): ", paste(sprintf("%s (%d values)", FIELDS, bad)[bad > 0], collapse = ", "), ".")
+  if (any(bad > 0)) stop("D2F-E2002: ", "Text in number column(s): ", paste(sprintf("%s (%d values)", FIELDS, bad)[bad > 0], collapse = ", "), ".")
   keep <- stats::complete.cases(as.data.frame(numv))
   panel <- data.frame(unit = as.integer(round(numv[[1]][keep])), period = as.integer(round(numv[[2]][keep])),
                       y = numv[[3]][keep], first_treat = as.integer(round(numv[[4]][keep])))
@@ -72,8 +72,8 @@ n_out <- n_in - nrow(panel)
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded for missing values: %d (missing %s)",
                 toupper(MODE), n_in, nrow(panel), n_out,
                 paste(sprintf("%s %d", FIELDS, as.integer(miss)), collapse = ", ")))
-if (!any(panel$first_treat == 0)) stop("No never-treated units (", GROUP_COL, " = 0): this estimator needs them as controls.")
-if (!any(panel$first_treat > 0)) stop("No treated units (", GROUP_COL, " > 0).")
+if (!any(panel$first_treat == 0)) stop("D2F-E1001: ", "No never-treated units (", GROUP_COL, " = 0): this estimator needs them as controls.")
+if (!any(panel$first_treat > 0)) stop("D2F-E1001: ", "No treated units (", GROUP_COL, " > 0).")
 
 ## ---- 5b. Group-time ATTs and their aggregations (identical in both modes) ----
 ## Callaway-Sant'Anna estimator, never-treated controls, analytic standard errors

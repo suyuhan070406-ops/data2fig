@@ -23,20 +23,20 @@ UNIT <- if (grepl("\\([^()]*\\)\\s*$", VALUE_LABEL)) sub("^.*\\(([^()]*)\\)\\s*$
 VALUE_NAME <- sub("\\s*\\([^()]*\\)\\s*$", "", VALUE_LABEL)      # the label without its unit
 check_cols <- function(have) {
   miss <- setdiff(c(ID_COL, COND_COL, VALUE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set ID_COL, COND_COL and VALUE_COL at the top.")
 }
 need_numeric <- function(ok) if (!ok)
-  stop("Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
+  stop("D2F-E2002: ", "Column '", VALUE_COL, "' must hold numbers (VALUE_COL); it holds text.")
 pick_conds <- function(first) {                       # the two conditions, left to right
   if (!is.null(COND_ORDER)) {
     co <- as.character(COND_ORDER)
-    if (length(co) != 2 || co[1] == co[2]) stop("COND_ORDER must name two different conditions.")
-    if (length(setdiff(co, first))) stop("COND_ORDER names condition(s) not found in column '", COND_COL, "': ",
+    if (length(co) != 2 || co[1] == co[2]) stop("D2F-E1001: ", "COND_ORDER must name two different conditions.")
+    if (length(setdiff(co, first))) stop("D2F-E1001: ", "COND_ORDER names condition(s) not found in column '", COND_COL, "': ",
       paste(setdiff(co, first), collapse = ", "), ". The column holds: ", paste(head(first, 10), collapse = ", "))
     return(co)
   }
-  if (length(first) != 2) stop("Column '", COND_COL, "' must hold exactly two conditions; it holds ",
+  if (length(first) != 2) stop("D2F-E2001: ", "Column '", COND_COL, "' must hold exactly two conditions; it holds ",
     length(first), ": ", paste(head(first, 10), collapse = ", "),
     if (length(first) > 2) ". Set COND_ORDER to the two to compare." else ".")
   first
@@ -83,16 +83,16 @@ if (MODE == "sql") {
 rownames(w) <- NULL
 
 ## ---- 5b. Check the pairs, summarise and test (identical in both modes) ------
-if (nrow(dup)) stop("Some ", SUBJECT_NOUN, " have more than one row for a condition (e.g. ID ", dup$id[1],
+if (nrow(dup)) stop("D2F-E1001: ", "Some ", SUBJECT_NOUN, " have more than one row for a condition (e.g. ID ", dup$id[1],
   ", condition ", dup$cond[1], "). Give one value per subject and condition, e.g. the mean of repeats.")
 n <- nrow(w)
 message(sprintf(paste0("[%s mode] rows read: %d; missing %s in %d, %s in %d, %s in %d; %d %s seen under ",
                        "one condition only; %d rows excluded in all; complete pairs: %d"),
                 toupper(MODE), cnt$n_in, ID_COL, cnt$na_id, COND_COL, cnt$na_cond, VALUE_COL, cnt$na_val,
                 n_ids - n, SUBJECT_NOUN, cnt$n_in - 2 * n, n))
-if (n < 3) stop("At least three complete pairs are needed for the paired t-test; found ", n, ".")
+if (n < 3) stop("D2F-E3001: ", "At least three complete pairs are needed for the paired t-test; found ", n, ".")
 if (is.null(COND_LABELS)) COND_LABELS <- if (demo) c("Drug 1", "Drug 2") else conds
-if (length(COND_LABELS) != 2) stop("COND_LABELS must give two names, one per condition.")
+if (length(COND_LABELS) != 2) stop("D2F-E1001: ", "COND_LABELS must give two names, one per condition.")
 tt <- t.test(w$v2, w$v1, paired = TRUE)
 dif <- w$v2 - w$v1
 summ <- data.frame(condition = conds, label = COND_LABELS, n = n, mean = c(mean(w$v1), mean(w$v2)),
@@ -145,7 +145,7 @@ for (size in c(1.2, 1.0, 0.85)) {                             # point size (mm),
   }
   if (fits <- max(abs(long$x - long$side)) <= 0.35) break     # swarm stays in the inner third
 }
-if (!fits) stop("Too many equal values to show every point side by side at 89 mm; use a 183 mm figure.")
+if (!fits) stop("D2F-E4003: ", "Too many equal values to show every point side by side at 89 mm; use a 183 mm figure.")
 fig <- draw(long, size, mx)
 
 ## ---- 5d. Check, save, source data, legend ---------------------------------

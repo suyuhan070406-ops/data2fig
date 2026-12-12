@@ -11,9 +11,9 @@
 stopifnot(MODE %in% c("sql", "r"))
 for (p in c("igraph", "patchwork")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
 library(patchwork)
-if (!is.numeric(INTERVALS) || INTERVALS < 3 || INTERVALS > 40) stop("INTERVALS must be a number from 3 to 40; nothing was saved.")
-if (!is.numeric(OVERLAP) || OVERLAP < 0.1 || OVERLAP > 0.6) stop("OVERLAP must be a number from 0.1 to 0.6; nothing was saved.")
-if (!is.numeric(MAX_POINTS) || MAX_POINTS < 30 || MAX_POINTS > 3000) stop("MAX_POINTS must be a number from 30 to 3000; nothing was saved.")
+if (!is.numeric(INTERVALS) || INTERVALS < 3 || INTERVALS > 40) stop("D2F-E1001: ", "INTERVALS must be a number from 3 to 40; nothing was saved.")
+if (!is.numeric(OVERLAP) || OVERLAP < 0.1 || OVERLAP > 0.6) stop("D2F-E1001: ", "OVERLAP must be a number from 0.1 to 0.6; nothing was saved.")
+if (!is.numeric(MAX_POINTS) || MAX_POINTS < 30 || MAX_POINTS > 3000) stop("D2F-E1001: ", "MAX_POINTS must be a number from 30 to 3000; nothing was saved.")
 demo <- is.null(DATA_FILE)
 if (demo) {                                     # simulated: a stem that branches into two lineages
   set.seed(20261207); n1 <- 200; n2 <- 200; n3 <- 200
@@ -36,10 +36,10 @@ COLOUR_NAME <- paste0(toupper(substring(COLOUR_NAME, 1, 1)), substring(COLOUR_NA
 pick <- function(types) {
   f <- if (is.null(FEATURES)) setdiff(names(types)[types], c(col_col, lens_col)) else FEATURES
   need <- unique(c(f, col_col, lens_col)); miss <- setdiff(need, names(types))
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(names(types), collapse = ", "), "; nothing was saved.")
-  if (length(f) < 2) stop("At least two numeric feature columns are needed; set FEATURES; nothing was saved.")
-  if (!all(types[need])) stop("These columns must be numeric: ", paste(need[!types[need]], collapse = ", "), "; nothing was saved.")
+  if (length(f) < 2) stop("D2F-E3001: ", "At least two numeric feature columns are needed; set FEATURES; nothing was saved.")
+  if (!all(types[need])) stop("D2F-E2001: ", "These columns must be numeric: ", paste(need[!types[need]], collapse = ", "), "; nothing was saved.")
   f
 }
 fs <- paste0("f", seq_len(64))
@@ -83,8 +83,8 @@ for (f in c(fs, if (length(extra)) paste0("x", seq_along(extra)))) d[[f]] <- sig
 na_f <- setNames(as.numeric(na_f), all_c)
 message(sprintf("[%s mode] rows read: %d; missing %s; %d rows excluded; %d used", toupper(MODE), n_in,
                 paste(sprintf("%s in %d", names(na_f), na_f), collapse = ", "), n_in - n_ok, nrow(d)))
-if (nrow(d) < 20) stop("Only ", nrow(d), " complete rows: Mapper needs at least 20 points; nothing was saved.")
-if (isTRUE(SCALE) && any(!is.finite(as.matrix(d[, fs])))) stop("A feature has the same value in every row; drop it from FEATURES; nothing was saved.")
+if (nrow(d) < 20) stop("D2F-E3001: ", "Only ", nrow(d), " complete rows: Mapper needs at least 20 points; nothing was saved.")
+if (isTRUE(SCALE) && any(!is.finite(as.matrix(d[, fs])))) stop("D2F-E1001: ", "A feature has the same value in every row; drop it from FEATURES; nothing was saved.")
 X <- as.matrix(d[, fs]); n <- nrow(X)
 pc <- stats::prcomp(X); P <- pc$x[, 1:2]
 for (j in 1:2) if (pc$rotation[which.max(abs(pc$rotation[, j])), j] < 0) P[, j] <- -P[, j]   # fixed sign
@@ -92,7 +92,7 @@ P <- signif(P, 10); pc_var <- 100 * pc$sdev[1:2]^2 / sum(pc$sdev^2)
 DX <- as.matrix(stats::dist(X))
 lens <- switch(lens_kind, pc1 = P[, 1], eccentricity = signif(rowMeans(DX), 10), column = d[[paste0("x", match(lens_col, extra))]])
 colv <- if (!is.null(col_col)) d[[paste0("x", match(col_col, extra))]] else lens
-if (diff(range(lens)) == 0) stop("The lens has the same value for every point; choose another LENS; nothing was saved.")
+if (diff(range(lens)) == 0) stop("D2F-E1001: ", "The lens has the same value for every point; choose another LENS; nothing was saved.")
 flat_lens <- diff(range(lens)) < 0.25 * stats::median(abs(lens))   # e.g. eccentricity on an evenly sampled circle
 if (flat_lens) message("Note: the lens varies little across the points, so its slices cut noise; try LENS = \"pc1\" or a column.")
 
@@ -111,7 +111,7 @@ for (i in seq_len(INTERVALS)) {
     nodes[[length(nodes) + 1]] <- idx[cl == c1]; node_int <- c(node_int, i) }
 }
 nn <- length(nodes)
-if (nn < 2) stop("Mapper found fewer than two clusters; try more INTERVALS or another LENS; nothing was saved.")
+if (nn < 2) stop("D2F-E3001: ", "Mapper found fewer than two clusters; try more INTERVALS or another LENS; nothing was saved.")
 noise <- setdiff(noise, unlist(nodes))                            # points in a node of a neighbouring interval are not noise
 E <- NULL
 for (u in seq_len(nn - 1)) for (v in (u + 1):nn) if (abs(node_int[u] - node_int[v]) == 1 && length(intersect(nodes[[u]], nodes[[v]])))

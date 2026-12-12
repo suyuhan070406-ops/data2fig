@@ -18,7 +18,7 @@ if (demo) {
 if (is.null(TRIAL_NAME)) TRIAL_NAME <- if (demo) "a simulated trial (not data)" else "the trial"
 cols <- c(PATIENT_COL, CHANGE_COL, TIME_COL, ONGOING_COL, RESPONSE_COL)
 need_cols <- function(have) { miss <- setdiff(cols, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set the column names at the top; nothing was saved.") }
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "), "; set the column names at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
 if (MODE == "sql") {
@@ -42,19 +42,19 @@ if (MODE == "sql") {
 rownames(pts) <- NULL; n <- nrow(pts)
 og_txt <- ifelse(is.na(pts$ongoing), "", as.character(pts$ongoing))
 yes <- og_txt %in% c("1", "1.0", "yes", "y", "true"); no <- og_txt %in% c("0", "0.0", "no", "n", "false", "")
-if (any(!yes & !no)) stop("ONGOING_COL must hold 1/0 (or yes/no, true/false); found: ", paste(unique(og_txt[!yes & !no]), collapse = ", "), "; nothing was saved.")
+if (any(!yes & !no)) stop("D2F-E1001: ", "ONGOING_COL must hold 1/0 (or yes/no, true/false); found: ", paste(unique(og_txt[!yes & !no]), collapse = ", "), "; nothing was saved.")
 n_og_na <- sum(og_txt == ""); pts$ongoing <- as.integer(yes)
 message(sprintf("[%s mode] rows read: %d; %d complete patients", toupper(MODE), n_in, n))
-if (n < 3) stop("Fewer than 3 complete patients; nothing was saved.")
-if (anyDuplicated(pts$patient)) stop("Patient ", pts$patient[duplicated(pts$patient)][1], " has more than one row; give one row per patient (the best change); nothing was saved.")
-if (any(pts$change < -100)) stop("A change below -100% is impossible for tumour size; check CHANGE_COL; nothing was saved.")
-if (any(pts$time < 0)) stop("Negative time on treatment; check TIME_COL; nothing was saved.")
-if (n > 80) stop("More than 80 patients cannot be shown one bar each at this size; nothing was saved.")
+if (n < 3) stop("D2F-E3001: ", "Fewer than 3 complete patients; nothing was saved.")
+if (anyDuplicated(pts$patient)) stop("D2F-E2005: ", "Patient ", pts$patient[duplicated(pts$patient)][1], " has more than one row; give one row per patient (the best change); nothing was saved.")
+if (any(pts$change < -100)) stop("D2F-E1001: ", "A change below -100% is impossible for tumour size; check CHANGE_COL; nothing was saved.")
+if (any(pts$time < 0)) stop("D2F-E1001: ", "Negative time on treatment; check TIME_COL; nothing was saved.")
+if (n > 80) stop("D2F-E2005: ", "More than 80 patients cannot be shown one bar each at this size; nothing was saved.")
 
 ## ---- 5b. Response categories (same in both modes) -----------------------------------------------------
 lv <- c("CR", "PR", "SD", "PD"); full <- c(CR = "Complete response", PR = "Partial response", SD = "Stable disease", PD = "Progressive disease")
 if (is.null(RESPONSE_COL)) pts$response <- ifelse(pts$change <= -100, "CR", ifelse(pts$change <= -30, "PR", ifelse(pts$change >= 20, "PD", "SD")))
-if (any(!pts$response %in% lv)) stop("RESPONSE_COL must hold CR, PR, SD or PD; found: ", paste(unique(setdiff(pts$response, lv)), collapse = ", "), "; nothing was saved.")
+if (any(!pts$response %in% lv)) stop("D2F-E1001: ", "RESPONSE_COL must hold CR, PR, SD or PD; found: ", paste(unique(setdiff(pts$response, lv)), collapse = ", "), "; nothing was saved.")
 pts$resp <- factor(full[pts$response], levels = full)
 odd <- sum(pts$response %in% c("CR", "PR") & pts$change > -30)   # responders with little shrinkage
 ord_w <- pts$patient[order(-pts$change, pts$patient, method = "radix")]; ord_s <- pts$patient[order(pts$time, pts$patient, method = "radix")]

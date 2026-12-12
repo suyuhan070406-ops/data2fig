@@ -35,9 +35,9 @@ if (demo) {
   message("Using the built-in demo data: datasets::pressure (vapour pressure of mercury)")
 } else message("Reading data from ", normalizePath(DATA_FILE))
 PA_PER <- c(mmHg = 101325 / 760, Torr = 101325 / 760, Pa = 1, kPa = 1000, bar = 1e5, atm = 101325)
-if (!TEMP_UNIT %in% c("C", "K")) stop('TEMP_UNIT must be "C" or "K".')
+if (!TEMP_UNIT %in% c("C", "K")) stop("D2F-E1001: ", 'TEMP_UNIT must be "C" or "K".')
 if (!PRESSURE_UNIT %in% names(PA_PER))
-  stop("PRESSURE_UNIT must be one of: ", paste(names(PA_PER), collapse = ", "), ".")
+  stop("D2F-E1001: ", "PRESSURE_UNIT must be one of: ", paste(names(PA_PER), collapse = ", "), ".")
 t_off <- if (TEMP_UNIT == "C") 273.15 else 0            # add to the temperature to get kelvin
 p_fac <- PA_PER[[PRESSURE_UNIT]]                         # multiply the pressure to get Pa
 R_GAS  <- 8.314462618       # molar gas constant, J per K per mol (exact, SI 2019)
@@ -48,10 +48,10 @@ substance <- if (!is.null(SUBSTANCE)) SUBSTANCE else if (demo) "mercury" else "t
 check_cols <- function(cols, numeric_ok) {
   need <- c(TEMP_COL, PRESSURE_COL)
   if (length(setdiff(need, cols)))
-    stop("Column(s) not found in the data: ", paste(setdiff(need, cols), collapse = ", "),
+    stop("D2F-E2001: ", "Column(s) not found in the data: ", paste(setdiff(need, cols), collapse = ", "),
          ". Set TEMP_COL and PRESSURE_COL at the top to your column names.")
   if (!all(numeric_ok[need]))
-    stop("Columns ", paste(need[!numeric_ok[need]], collapse = ", "), " must hold numbers ",
+    stop("D2F-E2002: ", "Columns ", paste(need[!numeric_ok[need]], collapse = ", "), " must hold numbers ",
          "(temperature in ", TEMP_UNIT, ", pressure in ", PRESSURE_UNIT, ").")
 }
 
@@ -106,8 +106,8 @@ message(sprintf(paste("[%s mode] rows read: %d, used: %d, excluded: %d (temperat
                       "pressure missing in %d, %d rows miss one or both; pressure not positive or",
                       "temperature at or below 0 K in %d)"),
                 toupper(MODE), n_in, nrow(pts), n_in - nrow(pts), na_t, na_p, n_miss, n_bad))
-if (nrow(pts) < 4) stop("At least 4 usable rows are needed for the fits.")
-if (length(unique(pts$t_in)) < 4) stop("At least 4 different temperatures are needed for the fits.")
+if (nrow(pts) < 4) stop("D2F-E3001: ", "At least 4 usable rows are needed for the fits.")
+if (length(unique(pts$t_in)) < 4) stop("D2F-E3001: ", "At least 4 different temperatures are needed for the fits.")
 
 ## ---- 5b. Fits (identical in both modes) -----------------------------------
 # Clausius-Clapeyron: ln p = c - dH / (R T). With x = 1000/T the slope is -dH / (1000 R),

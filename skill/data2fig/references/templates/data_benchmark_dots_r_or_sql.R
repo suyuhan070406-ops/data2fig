@@ -38,13 +38,13 @@ outcome_name <- if (!is.null(OUTCOME_NAME)) OUTCOME_NAME else if (demo) "diabete
 noun <- if (!is.null(CASE_NOUN)) CASE_NOUN else if (demo) "women" else "cases"
 pick_features <- function(fields, is_num) {     # predictors: FEATURES, or every numeric column but the outcome
   if (!OUTCOME_COL %in% fields)
-    stop(sprintf("The outcome column '%s' (OUTCOME_COL) is not in the data. Columns found: %s",
+    stop("D2F-E2001: ", sprintf("The outcome column '%s' (OUTCOME_COL) is not in the data. Columns found: %s",
                  OUTCOME_COL, paste(fields, collapse = ", ")))
   if (!is.null(FEATURES)) {
     miss <- setdiff(FEATURES, fields)
-    if (length(miss)) stop("FEATURES not found in the data: ", paste(miss, collapse = ", "))
+    if (length(miss)) stop("D2F-E1001: ", "FEATURES not found in the data: ", paste(miss, collapse = ", "))
     bad <- FEATURES[!is_num[match(FEATURES, fields)]]
-    if (length(bad)) stop("FEATURES must be numeric columns; not numeric: ", paste(bad, collapse = ", "))
+    if (length(bad)) stop("D2F-E2002: ", "FEATURES must be numeric columns; not numeric: ", paste(bad, collapse = ", "))
     f <- setdiff(FEATURES, OUTCOME_COL)
   } else {
     f <- setdiff(fields[is_num], OUTCOME_COL)
@@ -52,7 +52,7 @@ pick_features <- function(fields, is_num) {     # predictors: FEATURES, or every
     if (length(ignored)) message("Ignored non-numeric columns: ", paste(ignored, collapse = ", "))
   }
   if (length(f) < 2)
-    stop(sprintf("Need at least two numeric predictor columns besides '%s'; found %d.", OUTCOME_COL, length(f)))
+    stop("D2F-E3001: ", sprintf("Need at least two numeric predictor columns besides '%s'; found %d.", OUTCOME_COL, length(f)))
   f
 }
 q  <- function(v) paste0('"', gsub('"', '""', v), '"')     # SQL identifier
@@ -94,10 +94,10 @@ if (MODE == "sql") {
 }
 classes <- sort(classes, method = "radix")
 if (!tolower(POSITIVE) %in% classes)
-  stop(sprintf("POSITIVE = '%s' is not a value of '%s'. Values found: %s", POSITIVE, OUTCOME_COL,
+  stop("D2F-E1001: ", sprintf("POSITIVE = '%s' is not a value of '%s'. Values found: %s", POSITIVE, OUTCOME_COL,
                paste(head(classes, 10), collapse = ", ")))
 if (length(classes) != 2)
-  stop(sprintf("'%s' must have exactly two values; found %d: %s", OUTCOME_COL, length(classes),
+  stop("D2F-E1001: ", sprintf("'%s' must have exactly two values; found %d: %s", OUTCOME_COL, length(classes),
                paste(head(classes, 10), collapse = ", ")))
 d <- d[do.call(order, unname(as.list(d))), , drop = FALSE]; rownames(d) <- NULL   # same row order in both modes
 n_ex <- n_in - nrow(d)
@@ -110,16 +110,16 @@ if (length(flat)) {
   message("Excluded predictors with no variation: ", paste(feat[match(flat, xs)], collapse = ", "))
   keep <- !xs %in% flat; feat <- feat[keep]; d <- d[c("y", xs[keep])]
   xs <- paste0("x", seq_along(feat)); names(d) <- c("y", xs); p <- length(feat)
-  if (p < 2) stop("Fewer than two predictors vary: nothing to compare.")
+  if (p < 2) stop("D2F-E3001: ", "Fewer than two predictors vary: nothing to compare.")
 }
 n1 <- sum(d$y == 1); n0 <- sum(d$y == 0)
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded for missing values: %d (missing per column: %s); %d positive, %d negative",
                 toupper(MODE), n_in, nrow(d), n_ex, na_txt, n1, n0))
 if (min(n1, n0) < 2 * FOLDS)
-  stop(sprintf("Each class needs at least %d complete rows for %d-fold cross-validation; found %d positive and %d negative.",
+  stop("D2F-E3001: ", sprintf("Each class needs at least %d complete rows for %d-fold cross-validation; found %d positive and %d negative.",
                2 * FOLDS, FOLDS, n1, n0))
 if (floor(min(n1, n0) * (FOLDS - 1) / FOLDS) <= p + 1)
-  stop(sprintf("Quadratic discriminant analysis needs more than %d cases of each class in every training fold (smaller class: %d rows); set fewer FEATURES.",
+  stop("D2F-E1001: ", sprintf("Quadratic discriminant analysis needs more than %d cases of each class in every training fold (smaller class: %d rows); set fewer FEATURES.",
                p + 1, min(n1, n0)))
 
 ## ---- 5b. Repeated stratified cross-validation, DeLong CIs and tests (identical in both modes) ----
@@ -224,7 +224,7 @@ top_mm <- GAP + max(res$up_mm) + PT_REP / 2                  # highest repeat po
 pitch <- max(7, top_mm + PT_MEAN / 2 + 1.5)                  # row spacing in mm
 yl <- c(1 - 2.5 / pitch, m + (top_mm + 1) / pitch)
 H <- ceiling(fixed_v + diff(yl) * pitch)
-if (H > NATURE$max_height_mm) stop(sprintf("The repeat points stack too high (figure %d mm tall).", H))
+if (H > NATURE$max_height_mm) stop("D2F-E4003: ", sprintf("The repeat points stack too high (figure %d mm tall).", H))
 yl[2] <- yl[2] + (H - fixed_v - diff(yl) * pitch) / pitch    # spend the rounding at the top
 res$row <- match(res$method, ord); res$y <- res$row + (GAP + res$up_mm) / pitch
 summ$row <- match(summ$method, ord)

@@ -114,6 +114,20 @@ data2fig 是一个 Claude 技能，可以把你的数据或对示意图的描述
 
 面板会重新编号为 a、b、c……（本来就有 a–c 小图的图，每个小图各得一个字母），合成后的图和其他图一样要通过检查，图注草稿由各图自己的图注拼成。某个面板分到的空间太小时会被拒绝，而不是硬挤进去。在图里面自己画字母的示意图（传染病模型、Gillespie、图同构）会保留原来的字母：请把它们放在最前面，或者手动改字母。
 
+### 命令行、Docker 与错误码
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R) 可以在 macOS、Linux 和 Windows 的终端里运行（`Rscript skill/data2fig/scripts/data2fig.R <命令>`）：
+
+| 命令 | 作用 |
+|---|---|
+| `doctor` | 检查这台电脑：R 版本、各个包、Arial、能嵌入字体的 PDF 设备 |
+| `verify 脚本.R` | 脚本里的 kit 被改过，或有哪一行重新定义了 kit 的函数或规则，就拒绝这个脚本 |
+| `audit 图.pdf` | 在生成它的脚本之外，用可信的 kit 检查做好的 PDF（尺寸、字体、字号、重叠、负号），并核对文件自生成记录以来没有被改动 |
+| `render 脚本.R [数据]` | 先检查 kit，再在空的临时文件夹里运行脚本、审查它的 PDF，全部通过后才把文件复制到 `nature_figures/`；报告里统计方法单独列为一项，交给人来判断 |
+| `reproduce 脚本.R 生成记录.json [数据]` | 重新运行脚本，把 SVG 和源数据与保存的文件逐字节比较 |
+
+[`Dockerfile`](Dockerfile) 把同样的工具装进一个隔离环境：断网、数据只读、只有一个可写文件夹、不用 root，并限制 CPU、内存和运行时间（[docs/docker.md](docs/docker.md)）。每条停止信息都以一个错误码开头，例如 `D2F-E2001`（缺少某一列）；[错误码表](skill/data2fig/references/error-codes.md)写明每个码的含义和处理办法。
+
 ## 每个脚本如何自我检查
 
 每个脚本都带有同一个工具包 [`src/kit.R`](src/kit.R)，并分三个阶段进行检查：
@@ -166,7 +180,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 脚本在你的电脑上运行。它们只读取你指定的数据文件（或内置的演示数据集），不读取其他文件；把输出写入 R 工作目录下的 `nature_figures/`；不会把你的数据发送到任何地方。首次运行时，它们会从 CRAN（R 里设置的软件源，没有设置则为 `cloud.r-project.org`）下载缺少的 R 包，CRAN 能看到这些下载请求，但看不到你的数据。SQL 模式在 R 进程内部运行 DuckDB。当你在 Claude 中使用该技能时，你提供给它的任何内容（数据、列名、消息）都会按照你的 Claude 账户条款发送给 Anthropic；超出 Anthropic 已公布政策的数据保留细节，本项目并不知晓。
 
-**脚本就是代码。** 作图脚本是普通的 R 代码，以你的用户权限运行；和任何 AI 写的代码一样，运行前请先看一遍。要确认脚本里的 kit（规则和检查）没有被改动、也没有哪一行重新定义规则，运行 `sh skill/data2fig/scripts/assemble.sh --verify 你的脚本.R`。生成记录里只写数据文件名，不写所在文件夹。
+**脚本就是代码。** 作图脚本是普通的 R 代码，以你的用户权限运行；和任何 AI 写的代码一样，运行前请先看一遍。要确认脚本里的 kit（规则和检查）没有被改动、也没有哪一行重新定义规则，运行 `Rscript skill/data2fig/scripts/data2fig.R verify 你的脚本.R`。生成记录里只写数据文件名，不写所在文件夹。想让脚本与电脑隔离运行，可以用 Docker 镜像（[docs/docker.md](docs/docker.md)）。
 
 ## 仓库结构
 
@@ -179,6 +193,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 | [`gallery/`](gallery) | 渲染好的图：PNG 预览和 PDF |
 | [`tests/`](tests)、[`tools/`](tools)、[`results/`](results) | 测试用例、运行器和最新结果 |
 | [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 一次性的包安装；用 Claude Code 修改代码时的说明 |
+| [`Dockerfile`](Dockerfile)、[`docs/docker.md`](docs/docker.md) | 隔离运行环境（断网、数据只读） |
 
 ## 致谢
 

@@ -39,25 +39,25 @@ if (demo) {
 NEED <- c("lon", "lat", VALUE_COL)
 check_cols <- function(have) {
   gone <- setdiff(NEED, have)
-  if (length(gone)) stop("The data need columns ", paste(NEED, collapse = ", "), " (and optionally lev); missing: ",
+  if (length(gone)) stop("D2F-E2001: ", "The data need columns ", paste(NEED, collapse = ", "), " (and optionally lev); missing: ",
                          paste(gone, collapse = ", "), ". Set VALUE_COL in the header to your value column.")
 }
-need_num <- function(ok) if (!all(ok)) stop("Column(s) ", paste(names(ok)[!ok], collapse = ", "), " must hold numbers.")
+need_num <- function(ok) if (!all(ok)) stop("D2F-E2002: ", "Column(s) ", paste(names(ok)[!ok], collapse = ", "), " must hold numbers.")
 # Pressure level: LEV if set; otherwise the only level in the data, or 500 hPa if there are several
 pick_level <- function(levs, has_lev) {
   if (!has_lev) {
-    if (!is.null(LEV)) stop("LEV is ", LEV, " but the data have no lev column; set LEV <- NULL.")
+    if (!is.null(LEV)) stop("D2F-E1001: ", "LEV is ", LEV, " but the data have no lev column; set LEV <- NULL.")
     return(NA_real_)
   }
-  if (!length(levs)) stop("Column lev is empty; fill it in or remove it.")
+  if (!length(levs)) stop("D2F-E2001: ", "Column lev is empty; fill it in or remove it.")
   lv <- paste(format(levs, trim = TRUE), collapse = ", ")
   if (!is.null(LEV)) {
-    if (!any(levs == LEV)) stop("No rows at LEV = ", LEV, " hPa; levels in the data: ", lv, " hPa.")
+    if (!any(levs == LEV)) stop("D2F-E2004: ", "No rows at LEV = ", LEV, " hPa; levels in the data: ", lv, " hPa.")
     return(as.numeric(LEV))
   }
   if (length(levs) == 1) return(levs)
   if (any(levs == 500)) return(500)
-  stop("The data have several levels (", lv, " hPa) and none is 500 hPa; set LEV in the header to one of them.")
+  stop("D2F-E1001: ", "The data have several levels (", lv, " hPa) and none is 500 hPa; set LEV in the header to one of them.")
 }
 
 ## ---- 5a. Read, check, select the level (differs by MODE) ---------------------
@@ -109,12 +109,12 @@ if (MODE == "sql") {
 # the last bit (DuckDB's SUM may add the values in another order).
 grid <- grid[order(grid$lat, grid$lon), ]; rownames(grid) <- NULL
 lev_txt <- if (is.na(lev_use)) "" else paste0(format(lev_use), " hPa ")
-if (!nrow(grid)) stop("No complete rows", if (!is.na(lev_use)) paste0(" at ", lev_use, " hPa"), ".")
+if (!nrow(grid)) stop("D2F-E2004: ", "No complete rows", if (!is.na(lev_use)) paste0(" at ", lev_use, " hPa"), ".")
 if (any(abs(grid$lat) > 90) || any(grid$lon < -180 | grid$lon > 360))
-  stop("lat must lie within -90 to 90 and lon within -180 to 360 degrees.")
+  stop("D2F-E2005: ", "lat must lie within -90 to 90 and lon within -180 to 360 degrees.")
 grid$lon180 <- ifelse(grid$lon >= 180, grid$lon - 360, grid$lon)
 dup <- duplicated(grid[, c("lat", "lon180")])
-if (any(dup)) stop(sum(dup), " grid points appear more than once (same lon and lat",
+if (any(dup)) stop("D2F-E2005: ", sum(dup), " grid points appear more than once (same lon and lat",
                    if (!is.na(lev_use)) " at the level used", "); keep one row per point.")
 grid$zonal_mean <- ave(grid$value, grid$lat, FUN = function(v) sum(v) / length(v))
 grid$anomaly <- grid$value - grid$zonal_mean
@@ -128,14 +128,14 @@ message(sprintf(paste("[%s mode] rows read: %d (pressure level missing in %d);%s
 # geom_raster cannot be reprojected, so the bands are traced in lon/lat with
 # isoband (linear interpolation between grid points) and projected by coord_sf.
 lons <- sort(unique(grid$lon180)); lats <- sort(unique(grid$lat))
-if (length(lons) < 2 || length(lats) < 2) stop("The grid needs at least two longitudes and two latitudes.")
+if (length(lons) < 2 || length(lats) < 2) stop("D2F-E3001: ", "The grid needs at least two longitudes and two latitudes.")
 z <- matrix(NA_real_, length(lats), length(lons))
 z[cbind(match(grid$lat, lats), match(grid$lon180, lons))] <- grid$anomaly
 step_lon <- min(diff(lons))
 global <- abs(max(lons) + step_lon - 360 - min(lons)) < 1e-9
 if (global) { lons <- c(lons, min(lons) + 360); z <- cbind(z, z[, 1]) }   # close the seam at 180 deg
 amax <- max(abs(grid$anomaly))
-if (amax == 0) stop("The field equals its zonal mean everywhere; there is nothing to map.")
+if (amax == 0) stop("D2F-E2005: ", "The field equals its zonal mean everywhere; there is nothing to map.")
 bw <- diff(pretty(c(-amax, amax), n = 10))[1]                  # band width (data unit)
 edges <- seq(floor(min(grid$anomaly) / bw) * bw, ceiling(max(grid$anomaly) / bw) * bw, by = bw)
 bands <- isoband::isobands(lons, lats, z, edges[-length(edges)], edges[-1])
@@ -219,7 +219,7 @@ if (pos == "bottom") key_len <- min(8 * nb, 0.6 * W)
 fig <- make_map(pos, key_len)
 ps <- panel_size_mm(fig, W, 100)
 H <- ceiling(2 * (ps$width_mm[1] / aspect + 100 - ps$height_mm[1])) / 2
-if (H > NATURE$max_height_mm) stop("The map would be ", H, " mm tall; the limit is ", NATURE$max_height_mm, " mm.")
+if (H > NATURE$max_height_mm) stop("D2F-E4003: ", "The map would be ", H, " mm tall; the limit is ", NATURE$max_height_mm, " mm.")
 # Latitude labels just outside the map's left edge, where the Equal Earth outline curves
 # inward; a label is drawn only if it fits between the outline and the panel edge.
 mpm <- unname(bb["xmax"] - bb["xmin"]) / ps$width_mm[1]          # map metres per mm

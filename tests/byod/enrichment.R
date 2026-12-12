@@ -94,7 +94,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.0.2"   # written into each figure's provenance record
+KIT_VERSION <- "2.1.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -143,7 +143,7 @@ fig_spec <- function() {
     w <- gsub("[^a-z]", "", tolower(target))
     if (w %in% c("doc", "docs", "document", "documents") ||
         (nchar(w) >= 6 && utils::adist(w, "document")[1, 1] <= 2))
-      stop(sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
+      stop("D2F-E1001: ", sprintf(paste0("TARGET is \"%s\": did you mean TARGET <- \"document\"? ",
                           "(Without TARGET, or with TARGET <- \"nature\", the figure is drawn for Nature.)"),
                    target))
   }
@@ -152,10 +152,10 @@ fig_spec <- function() {
                 min_pt = NATURE$min_pt, max_pt = NATURE$max_pt, tag_pt = NATURE$tag_pt))
   wmax <- get0("DOC_WIDTH_MM", ifnotfound = DOC$width_mm)
   if (!is.numeric(wmax) || length(wmax) != 1 || !is.finite(wmax) || wmax <= 0)
-    stop("DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
+    stop("D2F-E1001: ", "DOC_WIDTH_MM must be one number: the text width of the page in mm (e.g. 165).")
   hmax <- get0("DOC_HEIGHT_MM", ifnotfound = DOC$max_height_mm)
   if (!is.numeric(hmax) || length(hmax) != 1 || !is.finite(hmax) || hmax <= 0 || hmax > DOC$max_height_mm)
-    stop(sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
+    stop("D2F-E1001: ", sprintf(paste0("DOC_HEIGHT_MM must be one number up to %g: the tallest the printed figure ",
                         "may be, in mm (e.g. 200 to leave room for a caption)."), DOC$max_height_mm))
   list(target = "document", name = "document", zoom = DOC$scale,
        text = function(pt) ifelse(pt > 0, pt + DOC$text_add_pt, pt),
@@ -209,7 +209,7 @@ nature_pdf_device <- function(family = FONT) {
     return(function(filename, width, height, bg = "white", ...)
       grDevices::quartz(type = "pdf", file = filename, width = width,
                         height = height, bg = bg))
-  stop("No PDF device can embed ", family, ": install Cairo support or use the SVG.")
+  stop("D2F-E6001: ", "No PDF device can embed ", family, ": install Cairo support or use the SVG.")
 }
 
 # The family the kit asks for: Arial, else Helvetica (the first one installed). With
@@ -284,7 +284,7 @@ local({
             "so with them a text-width failure (cut off, overlap, labels inside) may come from the font.")
     return(invisible())
   }
-  stop(paste0(
+  stop("D2F-E6001: ", paste0(
     "This computer would set the text in ", if (length(fu$bad)) fu$bad[1] else "no font at all",
     ", not Arial or Helvetica (Arial is missing, or the PDF device cannot use it). Nature accepts only ",
     "Arial or Helvetica, so the kit stops before drawing: nothing was drawn and nothing was saved. ",
@@ -920,7 +920,7 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     out[nrow(out) + 1, ] <<- list(check, if (isTRUE(ok)) "PASS" else if (soft) "WARN" else "FAIL", detail)
   }
   if (inherits(plot, "patchwork"))
-    stop("Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
+    stop("D2F-E1001: ", "Pass the panels of a multi-panel figure as a list: nature_check(list(p_a, p_b), w, h)")
   parts <- if (inherits(plot, "ggplot")) list(plot) else plot
   sp <- fig_spec(); zoom <- sp$zoom
   if (sp$target == "nature") {
@@ -1348,10 +1348,10 @@ nature_check <- function(plot, width_mm, height_mm, strict = TRUE) {
     message("Only the Font row fails, because Arial is not installed here (DATA2FIG_CHECK_WITHOUT_ARIAL); ",
             "the other checks continue, and nothing will be saved.")
   if (strict && any(fail)) {
-    if (sp$target == "nature") stop("Figure fails the Nature spec: fix the FAIL rows above before saving.")
+    if (sp$target == "nature") stop("D2F-E4001: ", "Figure fails the Nature spec: fix the FAIL rows above before saving.")
     too_big <- doc_size_problem(width_mm, height_mm, sp)
     other <- any(fail & !out$check %in% c("Width", "Height"))
-    stop("Figure fails the document spec: ", if (!is.null(too_big)) too_big,
+    stop("D2F-E4001: ", "Figure fails the document spec: ", if (!is.null(too_big)) too_big,
          if (is.null(too_big)) "fix the FAIL rows above before saving."
          else if (other) " Then fix the other FAIL rows above.")
   }
@@ -1679,9 +1679,9 @@ save_nature <- function(plot, name, width_mm, height_mm,
   sp <- fig_spec()
   if (sp$target == "document") {
     too_big <- doc_size_problem(width_mm, height_mm, sp)
-    if (!is.null(too_big)) stop(too_big, " Nothing was saved.")
+    if (!is.null(too_big)) stop("D2F-E4003: ", too_big, " Nothing was saved.")
     if (!inherits(plot, "ggplot"))
-      stop("Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
+      stop("D2F-E1001: ", "Document mode enlarges a ggplot or patchwork figure; this one is a ", class(plot)[1],
            ". Pass the ggplot or patchwork object, or set TARGET <- \"nature\". Nothing was saved.")
     plot <- zoom_plot(plot, sp)
     width_mm <- width_mm * sp$zoom; height_mm <- height_mm * sp$zoom
@@ -1709,7 +1709,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
            paste(audit$hyphen_minus, collapse = ", ")) else "PASS"))
   if (length(audit$bad_fonts) || length(audit$overlaps) || length(audit$bad_sizes) || length(audit$outside) ||
       length(crossed) || length(audit$hyphen_minus))
-    stop("Rendered PDF fails the audit above: nothing was saved.",
+    stop("D2F-E4002: ", "Rendered PDF fails the audit above: nothing was saved.",
          if (length(audit$bad_fonts) && check_without_arial())
            paste0(" (DATA2FIG_CHECK_WITHOUT_ARIAL: the fonts fail because Arial is not installed here; the ",
                   "other lines are measured in the substitute font, which has Arial's widths only if it is ",
@@ -1745,20 +1745,20 @@ save_nature <- function(plot, name, width_mm, height_mm,
 # ---------------------------------------------------------------------------
 excel_as_csv <- function(path, sheet = 1, skip = 0) {
   if (!requireNamespace("readxl", quietly = TRUE)) install.packages("readxl", repos = cran_repos())
-  if (!file.exists(path)) stop("No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
+  if (!file.exists(path)) stop("D2F-E2003: ", "No file at ", path, " (working directory: ", getwd(), "); set DATA_FILE to the full path; nothing was saved.")
   sheets <- readxl::excel_sheets(path)
   sh <- if (is.numeric(sheet)) sheets[sheet] else sheet
   if (length(sh) != 1 || is.na(sh) || !sh %in% sheets)
-    stop("Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
+    stop("D2F-E2003: ", "Sheet ", sheet, " is not in ", basename(path), ". Its sheets: ", paste(sheets, collapse = ", "), "; set SHEET; nothing was saved.")
   tb <- readxl::read_excel(path, sheet = sh, skip = skip, .name_repair = "minimal", guess_max = 10000)
   d <- as.data.frame(tb, stringsAsFactors = FALSE); names(d) <- names(tb)
   empty <- as.matrix(as.data.frame(lapply(d, function(v) is.na(v) | (is.character(v) & trimws(v) == ""))))
   keep_c <- if (ncol(d)) colSums(!empty) > 0 else logical(); keep_r <- if (ncol(d)) rowSums(!empty) > 0 else logical()
   nm <- names(d); d <- d[keep_r, keep_c, drop = FALSE]; nm <- nm[keep_c]
-  if (!nrow(d) || !ncol(d)) stop("Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
+  if (!nrow(d) || !ncol(d)) stop("D2F-E2003: ", "Sheet ", sh, " of ", basename(path), " has no data; nothing was saved.")
   blank <- !nzchar(trimws(nm))
   if (sum(blank) >= max(1, ncol(d) - 1))
-    stop("The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
+    stop("D2F-E2003: ", "The header row of sheet ", sh, " is mostly empty: if the first row is a title, add SKIP <- 1 (or more) under DATA_FILE; nothing was saved.")
   nm[blank] <- paste0("column_", which(blank)); nm <- make.unique(nm, sep = "_"); names(d) <- nm
   for (j in seq_along(d)) if (inherits(d[[j]], c("POSIXct", "Date"))) d[[j]] <- format(d[[j]], "%Y-%m-%d %H:%M:%S")
   for (j in seq_along(d)) if (is.character(d[[j]]) && all(is.na(d[[j]]) | grepl(" 00:00:00$", d[[j]]))) d[[j]] <- sub(" 00:00:00$", "", d[[j]])
@@ -1830,9 +1830,9 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
     nt <- if (exists("NAMES_TO")) NAMES_TO else "group"; vt <- if (exists("VALUES_TO")) VALUES_TO else "value"
     wd <- utils::read.csv(DATA_FILE, check.names = FALSE, colClasses = "character", na.strings = c("NA", ""))
     miss <- setdiff(WIDE_COLS, names(wd))
-    if (length(miss)) stop("WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
+    if (length(miss)) stop("D2F-E2001: ", "WIDE_COLS names column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(names(wd), collapse = ", "), "; nothing was saved.")
     ids <- setdiff(names(wd), WIDE_COLS)
-    if (any(c(nt, vt) %in% ids)) stop("The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
+    if (any(c(nt, vt) %in% ids)) stop("D2F-E1001: ", "The data already have a column called ", paste(intersect(c(nt, vt), ids), collapse = " and "), "; set NAMES_TO and VALUES_TO to other names; nothing was saved.")
     long <- do.call(rbind, lapply(WIDE_COLS, function(w) { x <- wd[ids]; x[[nt]] <- w; x[[vt]] <- wd[[w]]; x }))
     long <- long[!is.na(long[[vt]]) & nzchar(trimws(long[[vt]])), , drop = FALSE]
     DATA_FILE <- plain_csv(long, file.path(tempdir(), paste0("long_", basename(DATA_FILE))))
@@ -1841,11 +1841,11 @@ if (exists("WIDE_COLS") && length(WIDE_COLS)) {
 }
 if (exists("COLOURS") && length(COLOURS)) {
   series_names <- c("blue", "orange", "green", "vermillion", "purple", "sky", "yellow")
-  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
+  if (is.null(names(COLOURS))) { if (length(COLOURS) > 7) stop("D2F-E1001: ", "COLOURS gives more than 7 colours; nothing was saved."); names(COLOURS) <- series_names[seq_along(COLOURS)] }
   bad <- setdiff(names(COLOURS), names(nature_pal))
-  if (length(bad)) stop("COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
+  if (length(bad)) stop("D2F-E1001: ", "COLOURS names unknown colour(s): ", paste(bad, collapse = ", "), ". Use: ", paste(names(nature_pal), collapse = ", "), "; nothing was saved.")
   okc <- vapply(COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(COLOURS[!okc], collapse = ", "), " (use e.g. \"#1F77B4\" or \"steelblue\"); nothing was saved.")
   nature_pal[names(COLOURS)] <- vapply(COLOURS, function(cl) grDevices::rgb(t(grDevices::col2rgb(cl)) / 255), "")
   nature_series <- unname(nature_pal[series_names])
   message("Colours replaced: ", paste(names(COLOURS), collapse = ", "), "; the colour checks still apply.")
@@ -1899,15 +1899,15 @@ recolour <- function(p) {
 }
 apply_group_colours <- function(p) {
   if (!exists("GROUP_COLOURS") || !length(GROUP_COLOURS)) return(p)
-  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
+  if (is.null(names(GROUP_COLOURS)) || any(!nzchar(names(GROUP_COLOURS)))) stop("D2F-E1001: ", "GROUP_COLOURS needs a group name for every colour, e.g. c(Control = \"grey50\"); nothing was saved.")
   okc <- vapply(GROUP_COLOURS, function(cl) !inherits(try(grDevices::col2rgb(cl), silent = TRUE), "try-error"), TRUE)
-  if (!all(okc)) stop("Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
+  if (!all(okc)) stop("D2F-E1001: ", "Not a colour: ", paste(GROUP_COLOURS[!okc], collapse = ", "), "; nothing was saved.")
   assign("levels", character(), envir = .gc_seen); assign("swap", character(), envir = .gc_seen)
   p <- swap_fixed(recolour(p))
   lv <- get("levels", .gc_seen)
-  if (!length(lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(lv, collapse = ", "), "; nothing was saved.")
   p
 }
 apply_group_colours_list <- function(l) {
@@ -1916,9 +1916,9 @@ apply_group_colours_list <- function(l) {
   out <- lapply(l, function(p) { if (!inherits(p, "ggplot")) return(p); assign("levels", character(), envir = .gc_seen)
     q <- recolour(p); all_lv <<- c(all_lv, get("levels", .gc_seen)); q })
   out <- lapply(out, function(p) if (inherits(p, "ggplot")) swap_fixed(p) else p)
-  if (!length(all_lv)) stop("GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
+  if (!length(all_lv)) stop("D2F-E1001: ", "GROUP_COLOURS: this figure has no groups coloured by a legend; use COLOURS to change its colours; nothing was saved.")
   miss <- setdiff(names(GROUP_COLOURS), all_lv)
-  if (length(miss)) stop("GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
+  if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
   out
 }
 
@@ -1949,39 +1949,39 @@ need_txt <- paste(c(
   "GSEA writes two reports (positive and negative NES): give both as DATA_FILE <- c(\"pos.tsv\", \"neg.tsv\").",
   "The script never runs an enrichment test: that needs your gene list and your gene sets."),
   collapse = "\n")
-if (is.null(DATA_FILE)) stop("No results table given (DATA_FILE is NULL).", need_txt, call. = FALSE)
+if (is.null(DATA_FILE)) stop("D2F-E1001: ", "No results table given (DATA_FILE is NULL).", need_txt, call. = FALSE)
 fail <- function(...) stop(..., call. = FALSE)
 if (!is.character(DATA_FILE) || !length(DATA_FILE) %in% 1:2 || anyNA(DATA_FILE) || any(!nzchar(DATA_FILE)))
-  fail("DATA_FILE must be one path in quotes, e.g. DATA_FILE <- \"go_enrichment.csv\", or the two reports of ",
+  fail("D2F-E1001: ", "DATA_FILE must be one path in quotes, e.g. DATA_FILE <- \"go_enrichment.csv\", or the two reports of ",
        "one GSEA run, c(\"..._pos_....tsv\", \"..._neg_....tsv\").", need_txt)
 for (f in DATA_FILE) if (!file.exists(f) || dir.exists(f))
-  fail("File not found: ", f, " (working directory: ", getwd(), "). ",
+  fail("D2F-E2003: ", "File not found: ", f, " (working directory: ", getwd(), "). ",
        "Set DATA_FILE to the full path of your results table.")
-if (anyDuplicated(normalizePath(DATA_FILE))) fail("DATA_FILE names the same file twice.")
+if (anyDuplicated(normalizePath(DATA_FILE))) fail("D2F-E1001: ", "DATA_FILE names the same file twice.")
 files_txt <- paste(basename(DATA_FILE), collapse = " and ")
 if (!is.numeric(TOP_N) || length(TOP_N) != 1 || TOP_N < 1 || TOP_N != round(TOP_N))
-  fail("TOP_N must be a whole number of terms, e.g. TOP_N <- 20.")
+  fail("D2F-E1001: ", "TOP_N must be a whole number of terms, e.g. TOP_N <- 20.")
 if (!is.numeric(PADJ_MAX) || length(PADJ_MAX) != 1 || PADJ_MAX <= 0 || PADJ_MAX > 1)
-  fail("PADJ_MAX must be a number above 0 and at most 1, e.g. PADJ_MAX <- 0.05.")
-if (!identical(ORDER_BY, "x") && !identical(ORDER_BY, "padj")) fail("ORDER_BY must be \"x\" or \"padj\".")
-if (!identical(TERM_CASE, "sentence") && !identical(TERM_CASE, "asis")) fail("TERM_CASE must be \"sentence\" or \"asis\".")
+  fail("D2F-E1001: ", "PADJ_MAX must be a number above 0 and at most 1, e.g. PADJ_MAX <- 0.05.")
+if (!identical(ORDER_BY, "x") && !identical(ORDER_BY, "padj")) fail("D2F-E1001: ", "ORDER_BY must be \"x\" or \"padj\".")
+if (!identical(TERM_CASE, "sentence") && !identical(TERM_CASE, "asis")) fail("D2F-E1001: ", "TERM_CASE must be \"sentence\" or \"asis\".")
 if (!is.numeric(WIDTH_MM) || length(WIDTH_MM) != 1 || !WIDTH_MM %in% c(89, 183))
-  fail("WIDTH_MM must be 89 (single column) or 183 (double column).")
+  fail("D2F-E1001: ", "WIDTH_MM must be 89 (single column) or 183 (double column).")
 if (!is.null(X_KIND) && !(length(X_KIND) == 1 && X_KIND %in% c("ratio", "nes", "other")))
-  fail("X_KIND must be NULL, \"ratio\", \"nes\" or \"other\".")
+  fail("D2F-E1001: ", "X_KIND must be NULL, \"ratio\", \"nes\" or \"other\".")
 if (!is.null(PADJ_FLOOR) && (!is.numeric(PADJ_FLOOR) || length(PADJ_FLOOR) != 1 || PADJ_FLOOR <= 0 ||
                              PADJ_FLOOR >= PADJ_MAX))
-  fail("PADJ_FLOOR must be NULL or one number above 0 and below PADJ_MAX, e.g. 0.001.")
+  fail("D2F-E1001: ", "PADJ_FLOOR must be NULL or one number above 0 and below PADJ_MAX, e.g. 0.001.")
 if (!is.logical(GSEA_ONE_REPORT) || length(GSEA_ONE_REPORT) != 1 || is.na(GSEA_ONE_REPORT))
-  fail("GSEA_ONE_REPORT must be TRUE or FALSE.")
+  fail("D2F-E1001: ", "GSEA_ONE_REPORT must be TRUE or FALSE.")
 if (!is.null(TERM_LABELS) && (!is.character(TERM_LABELS) || is.null(names(TERM_LABELS)) ||
                               any(!nzchar(names(TERM_LABELS)))))
-  fail("TERM_LABELS must be a named vector: c(\"name in your table\" = \"name to draw\").")
+  fail("D2F-E1001: ", "TERM_LABELS must be a named vector: c(\"name in your table\" = \"name to draw\").")
 for (s in c("TERM_COL", "ID_COL", "PADJ_COL", "X_COL", "COUNT_COL", "CATEGORY_COL", "X_TITLE", "COUNT_TITLE",
             "GENE_SETS", "PADJ_METHOD", "ENRICH_TOOL", "BACKGROUND", "RANKING")) {
   v <- get(s)
   if (!is.null(v) && !(is.character(v) && length(v) == 1 && !is.na(v) && nzchar(v)))
-    fail(s, " must be NULL or one text in quotes.")
+    fail("D2F-E1001: ", s, " must be NULL or one text in quotes.")
 }
 NUMRE <- "^ *[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)? *$"   # a plain decimal number
 num <- function(v) {               # text -> finite number, else NA (Inf, NaN, "1,5" and "0x1A" give NA, as in SQL)
@@ -1999,28 +1999,28 @@ check_file <- function(f) {
   b <- readBin(f, "raw", file.size(f))
   if (length(b) >= 4 && (identical(b[1:4], as.raw(c(0x50, 0x4b, 0x03, 0x04))) ||
                          identical(b[1:4], as.raw(c(0xd0, 0xcf, 0x11, 0xe0)))))
-    fail(nm, " is an Excel workbook. Open it, save the results sheet with File > Save As > ",
+    fail("D2F-E2003: ", nm, " is an Excel workbook. Open it, save the results sheet with File > Save As > ",
          "CSV UTF-8 (Comma delimited) and set DATA_FILE to the .csv file.")
   if (length(b) >= 2 && (identical(b[1:2], as.raw(c(0xff, 0xfe))) || identical(b[1:2], as.raw(c(0xfe, 0xff)))))
-    fail(nm, " is UTF-16 text (what Excel calls 'Unicode Text'). Save the table with File > Save As > ",
+    fail("D2F-E1001: ", nm, " is UTF-16 text (what Excel calls 'Unicode Text'). Save the table with File > Save As > ",
          "CSV UTF-8 (Comma delimited) and set DATA_FILE to that file.")
   if (any(b == as.raw(0)))
-    fail(nm, " contains zero bytes, so it is not a plain text table (UTF-16 text or a binary file?). ",
+    fail("D2F-E2003: ", nm, " contains zero bytes, so it is not a plain text table (UTF-16 text or a binary file?). ",
          "Save the table as CSV UTF-8 (Comma delimited).")
   if (length(b) >= 3 && identical(b[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) b <- b[-(1:3)]   # UTF-8 byte-order mark
   txt <- rawToChar(b)
   lines <- strsplit(txt, "\n", fixed = TRUE, useBytes = TRUE)[[1]]
   if (!validUTF8(txt))
-    fail(nm, " is not UTF-8 text: line ", which(!validUTF8(lines))[1], " has a character in another encoding ",
+    fail("D2F-E2003: ", nm, " is not UTF-8 text: line ", which(!validUTF8(lines))[1], " has a character in another encoding ",
          "(Latin-1 or Windows-1252, as Excel's plain 'CSV (Comma delimited)' writes accented letters and ",
          "symbols). Save the table as CSV UTF-8 (Excel: File > Save As > CSV UTF-8 (Comma delimited); ",
          "R: write.csv(..., fileEncoding = \"UTF-8\")) and run again.")
   lines <- sub("\r$", "", lines)
-  if (!length(lines) || !nzchar(trimws(lines[1]))) fail(nm, " is empty or starts with a blank line.")
+  if (!length(lines) || !nzchar(trimws(lines[1]))) fail("D2F-E2003: ", nm, " is empty or starts with a blank line.")
   h <- lines[1]
   n_tab <- lengths(regmatches(h, gregexpr("\t", h))); n_com <- lengths(regmatches(h, gregexpr(",", h)))
   if (n_tab == 0 && n_com == 0 && grepl(";", h))
-    fail(nm, " is separated by semicolons (a CSV saved with European settings, often with decimal commas). ",
+    fail("D2F-E2003: ", nm, " is separated by semicolons (a CSV saved with European settings, often with decimal commas). ",
          "Save it separated by commas: Excel: File > Save As > CSV UTF-8 (Comma delimited), with '.' as the ",
          "decimal separator; R: write.csv().")
   ext <- tolower(tools::file_ext(f))
@@ -2028,17 +2028,17 @@ check_file <- function(f) {
     if (ext == "csv") "," else if (ext %in% c("tsv", "xls", "tab")) "\t" else if (n_tab > n_com) "\t" else ","
   cnt <- count.fields(f, sep = sep, quote = "\"", comment.char = "", blank.lines.skip = FALSE)
   rec <- which(!is.na(cnt) & cnt > 0)                     # last line of each record (blank lines skipped)
-  if (!length(rec) || rec[1] != 1) fail(nm, ": the header row could not be read (a line break inside quotes?).")
+  if (!length(rec) || rec[1] != 1) fail("D2F-E2003: ", nm, ": the header row could not be read (a line break inside quotes?).")
   m <- cnt[1]; dl <- rec[-1]; d <- cnt[dl]
-  if (!length(d)) fail(nm, " has a header row but no data rows: there are no terms to draw.")
+  if (!length(d)) fail("D2F-E2003: ", nm, " has a header row but no data rows: there are no terms to draw.")
   rh <- which(lines[dl] == h)
   if (length(rh))
-    fail("Line ", dl[rh[1]], " of ", nm, " repeats the header row: two tables were probably pasted together. ",
+    fail("D2F-E2003: ", "Line ", dl[rh[1]], " of ", nm, " repeats the header row: two tables were probably pasted together. ",
          "Give one table (the two reports of one GSEA run go in as DATA_FILE <- c(\"pos.tsv\", \"neg.tsv\")).")
   hdr <- scan(f, what = "", sep = sep, quote = "\"", nlines = 1, quiet = TRUE, na.strings = character(0),
               strip.white = FALSE, comment.char = "", blank.lines.skip = FALSE, encoding = "UTF-8")
   hdr[1] <- sub("^\ufeff", "", hdr[1])
-  if (length(hdr) != m) fail(nm, ": the header row could not be read.")
+  if (length(hdr) != m) fail("D2F-E2003: ", nm, ": the header row could not be read.")
   lay <- "plain"; cols <- hdr
   if (all(d == m)) {
   } else if (all(d == m + 1)) {                             # one field more on every data line
@@ -2049,7 +2049,7 @@ check_file <- function(f) {
   } else {
     e <- if (sum(d == m + 1) > sum(d == m)) m + 1 else m
     i <- which(d != e)[1]; k <- d[i]
-    fail("Line ", dl[i], " of ", nm, " has ", k, " fields but ",
+    fail("D2F-E2003: ", "Line ", dl[i], " of ", nm, " has ", k, " fields but ",
          if (e == m) paste0("the header has ", m) else paste0("the other lines have ", e), ". ",
          if (k > e) paste0("A value with a ", if (sep == "\t") "tab" else "comma", " in it (a term name such as ",
                            "'mRNA splicing, via spliceosome') is probably not in double quotes. ")
@@ -2061,7 +2061,7 @@ check_file <- function(f) {
 fi <- lapply(DATA_FILE, check_file)
 sep <- fi[[1]]$sep; have <- fi[[1]]$cols
 if (length(fi) == 2 && (!identical(fi[[2]]$sep, sep) || !identical(fi[[2]]$cols, have)))
-  fail("The two files in DATA_FILE must have the same columns in the same order (as the two reports of one ",
+  fail("D2F-E2001: ", "The two files in DATA_FILE must have the same columns in the same order (as the two reports of one ",
        "GSEA run do).")
 n_file <- vapply(fi, function(z) as.numeric(z$n), 0)
 for (z in fi) message("Reading data from ", normalizePath(z$file), if (z$sep == "\t") " (tab-separated" else " (comma-separated",
@@ -2088,7 +2088,7 @@ if (MODE == "sql") {
                             k, ql(normalizePath(DATA_FILE[k])), ql(sep), coldef)
   tryCatch(DBI::dbExecute(con, paste("CREATE TABLE raw_data AS",
                                      paste(vapply(seq_along(DATA_FILE), rd, ""), collapse = " UNION ALL "))),
-           error = function(e) fail("DuckDB could not read ", files_txt, ": ", sub("\n.*", "", conditionMessage(e)),
+           error = function(e) fail("D2F-E2003: ", "DuckDB could not read ", files_txt, ": ", sub("\n.*", "", conditionMessage(e)),
                                     ". Save the table as CSV UTF-8 (values with commas in double quotes) and run again."))
   nr <- DBI::dbGetQuery(con, "SELECT file_no, COUNT(*) AS n FROM raw_data GROUP BY 1 ORDER BY 1")
   n_read <- as.numeric(nr$n[match(seq_along(DATA_FILE), nr$file_no)])
@@ -2169,9 +2169,9 @@ if (MODE == "sql") {
                                     na.strings = c("NA", ""), colClasses = "character",
                                     col.names = paste0("c", seq_along(have)), check.names = FALSE,
                                     comment.char = "", fill = FALSE, strip.white = FALSE, encoding = "UTF-8"),
-                  warning = function(w) fail("R could not read ", basename(DATA_FILE[k]), ": ", conditionMessage(w),
+                  warning = function(w) fail("D2F-E2003: ", "R could not read ", basename(DATA_FILE[k]), ": ", conditionMessage(w),
                                              ". Save the table as CSV UTF-8 and run again."),
-                  error = function(e) fail("R could not read ", basename(DATA_FILE[k]), ": ", conditionMessage(e),
+                  error = function(e) fail("D2F-E2003: ", "R could not read ", basename(DATA_FILE[k]), ": ", conditionMessage(e),
                                            ". Save the table as CSV UTF-8 and run again."))
     r$file_no <- rep(k, nrow(r))
     r
@@ -2248,7 +2248,7 @@ if (MODE == "sql") {
   }
 }
 if (anyNA(n_read) || any(n_read != n_file))
-  fail("Only ", sum(n_read, na.rm = TRUE), " of the ", sum(n_file), " data rows of ", files_txt, " could be read in ",
+  fail("D2F-E3001: ", "Only ", sum(n_read, na.rm = TRUE), " of the ", sum(n_file), " data rows of ", files_txt, " could be read in ",
        MODE, " mode. Save the table as CSV UTF-8 (values with commas in double quotes) and run again.")
 
 ## ---- 5c. Find the columns, check the values, pick the terms (both modes) ---
@@ -2257,7 +2257,7 @@ pick <- function(set, auto, setting) {
   if (!is.null(set)) {
     hit <- have[have == set]
     if (!length(hit)) hit <- have[tolower(have) == tolower(set)]
-    if (!length(hit)) fail(setting, " = \"", set, "\" is not a column of ", files_txt,
+    if (!length(hit)) fail("D2F-E2001: ", setting, " = \"", set, "\" is not a column of ", files_txt,
                            ". Its columns are: ", have_txt(), ".")
     return(hit[1])
   }
@@ -2265,7 +2265,7 @@ pick <- function(set, auto, setting) {
   NULL
 }
 none_found <- function(what, setting, auto, extra = "")
-  fail("No ", what, " column found in ", files_txt, " (looked for ", paste(auto, collapse = ", "),
+  fail("D2F-E2001: ", "No ", what, " column found in ", files_txt, " (looked for ", paste(auto, collapse = ", "),
        "). Set ", setting, " at the top of the script to its name.", extra, " The columns are: ",
        have_txt(), ".")
 AUTO_TERM <- c("Description", "term_name", "Term", "NAME", "pathway")
@@ -2284,7 +2284,7 @@ if (!is.null(X_COL)) {
   if (any(tolower(have) == tolower(X_COL)) || !grepl("/", X_COL)) x_col <- pick(X_COL, NULL, "X_COL")
   else {
     ab <- trimws(strsplit(X_COL, "/", fixed = TRUE)[[1]])
-    if (length(ab) != 2) fail("X_COL = \"", X_COL, "\": write one column, or two columns as \"A/B\".")
+    if (length(ab) != 2) fail("D2F-E1001: ", "X_COL = \"", X_COL, "\": write one column, or two columns as \"A/B\".")
     x_pair <- c(pick(ab[1], NULL, "X_COL"), pick(ab[2], NULL, "X_COL"))
   }
 } else {
@@ -2305,9 +2305,9 @@ bg_kn <- !is.null(bg_col) && tolower(bg_col) == "bgratio"
 x_form <- "pair"
 if (is.null(x_pair)) {
   xs <- col_stats(x_col)
-  if (xs$n_x == 0) fail("Column '", x_col, "' (x axis) is empty.")
+  if (xs$n_x == 0) fail("D2F-E2001: ", "Column '", x_col, "' (x axis) is empty.")
   x_form <- if (xs$n_kn == xs$n_x) "kn" else if (xs$n_kn == 0) "num" else
-    fail("Column '", x_col, "' mixes gene ratios written k/n (", xs$n_kn, " rows) with other values (",
+    fail("D2F-E2001: ", "Column '", x_col, "' mixes gene ratios written k/n (", xs$n_kn, " rows) with other values (",
          xs$n_x - xs$n_kn, " rows). X_COL must be one kind of value.")
 }
 count_k_col <- NULL                                       # a column whose k of "k/n" gives the gene count
@@ -2322,29 +2322,29 @@ invisible(build())
 cc <- counts(); cnt <- cc$cnt; sel <- cc$sel
 showv <- function(v) paste0("\"", unlist(v), "\"", collapse = ", ")
 if (cnt$bad_padj > 0)
-  fail("Column '", padj_col, "' (adjusted P) holds values that are not numbers in ", cnt$bad_padj, " rows, e.g. ",
+  fail("D2F-E2002: ", "Column '", padj_col, "' (adjusted P) holds values that are not numbers in ", cnt$bad_padj, " rows, e.g. ",
        showv(cnt$ex_padj), ". PADJ_COL must be the adjusted P value written as a number.")
 if (cnt$out_padj > 0)
-  fail("Column '", padj_col, "' has ", cnt$out_padj, " values outside 0 to 1 (largest ", signif(cnt$max_padj, 3),
+  fail("D2F-E2001: ", "Column '", padj_col, "' has ", cnt$out_padj, " values outside 0 to 1 (largest ", signif(cnt$max_padj, 3),
        "). PADJ_COL must be an adjusted P value between 0 and 1, not -log10(P), a score or a count.")
 if (cnt$bad_x > 0)
-  fail("Column ", x_name, " (x axis) has ", cnt$bad_x, " values that give no number, e.g. ", showv(cnt$ex_x),
+  fail("D2F-E2001: ", "Column ", x_name, " (x axis) has ", cnt$bad_x, " values that give no number, e.g. ", showv(cnt$ex_x),
        if (x_form == "pair") " (a zero or text in the denominator?)" else "", ". Set X_COL to the gene ratio or NES.")
 if (cnt$bad_count > 0)
-  fail(if (!is.null(count_k_col)) paste0("The k of '", count_k_col, "'") else paste0("Column '", count_col, "'"),
+  fail("D2F-E3001: ", if (!is.null(count_k_col)) paste0("The k of '", count_k_col, "'") else paste0("Column '", count_col, "'"),
        " (gene count) has ", cnt$bad_count, " values that are not whole numbers of 0 or more, e.g. ",
        showv(cnt$ex_count), ". Set COUNT_COL to the number of genes per term.")
-if (sel$n_complete == 0) fail("No row of ", files_txt, " has all of term, adjusted P, x and gene count.")
+if (sel$n_complete == 0) fail("D2F-E9001: ", "No row of ", files_txt, " has all of term, adjusted P, x and gene count.")
 if (!is.null(CATEGORY_KEEP)) {
-  if (is.null(cat_col)) fail("CATEGORY_KEEP is set but there is no category column: set CATEGORY_COL too.")
+  if (is.null(cat_col)) fail("D2F-E1001: ", "CATEGORY_KEEP is set but there is no category column: set CATEGORY_COL too.")
   gone <- setdiff(CATEGORY_KEEP, names(cc$cats))
-  if (length(gone)) fail("CATEGORY_KEEP: ", paste(gone, collapse = ", "), " not found in column '", cat_col,
+  if (length(gone)) fail("D2F-E2001: ", "CATEGORY_KEEP: ", paste(gone, collapse = ", "), " not found in column '", cat_col,
                          "'. Its categories: ", paste(names(cc$cats), collapse = ", "), ".")
 }
 x_kind <- if (!is.null(X_KIND)) X_KIND else if (x_form != "num") "ratio" else
   if (tolower(x_col) == "nes") "nes" else "other"
 if (x_kind == "ratio" && !is.na(sel$min_x) && sel$min_x < 0)
-  fail("X_KIND is \"ratio\" but column ", x_name, " has negative values. Set X_KIND <- \"nes\" or \"other\".")
+  fail("D2F-E1001: ", "X_KIND is \"ratio\" but column ", x_name, " has negative values. Set X_KIND <- \"nes\" or \"other\".")
 n_ex <- cnt$n_in - sel$n_complete
 na_v <- c("term" = cnt$na_term, "adjusted P" = cnt$na_padj, "x" = cnt$na_x, "gene count" = cnt$na_count)
 na_txt <- paste(names(na_v), na_v, collapse = ", ")
@@ -2371,7 +2371,7 @@ one_sign <- NULL
 if (length(DATA_FILE) == 2) {
   fs <- cc$fsign
   if (x_kind != "nes" || nrow(fs) != 2 || !((fs$hi[1] <= 0 && fs$lo[2] >= 0) || (fs$lo[1] >= 0 && fs$hi[2] <= 0)))
-    fail("DATA_FILE has two files. That is only for the two reports of one GSEA run: one with only positive NES, ",
+    fail("D2F-E1001: ", "DATA_FILE has two files. That is only for the two reports of one GSEA run: one with only positive NES, ",
          "the other with only negative NES (x = NES). To draw one table, give one file.")
 } else if (x_kind == "nes" && is_gsea && (sel$min_x >= 0 || sel$max_x <= 0)) {
   one_sign <- if (sel$min_x >= 0) "positive" else "negative"
@@ -2379,7 +2379,7 @@ if (length(DATA_FILE) == 2) {
     b0 <- basename(DATA_FILE)
     b1 <- if (grepl("_pos[_.]", b0)) sub("_pos([_.])", "_neg\\1", b0) else
       if (grepl("_neg[_.]", b0)) sub("_neg([_.])", "_pos\\1", b0) else ""
-    fail(b0, " looks like one GSEA report: every NES in it is ", one_sign, ". GSEA writes the gene sets with ",
+    fail("D2F-E2005: ", b0, " looks like one GSEA report: every NES in it is ", one_sign, ". GSEA writes the gene sets with ",
          if (one_sign == "positive") "negative" else "positive", " NES to a second report",
          if (nzchar(b1) && file.exists(file.path(dirname(DATA_FILE), b1))) paste0(" (", b1, ", in the same folder)") else
            paste0(" (gsea_report_for_<phenotype>_", if (one_sign == "positive") "neg" else "pos", "_<number>.tsv)"),
@@ -2390,7 +2390,7 @@ if (length(DATA_FILE) == 2) {
 dd <- cc$dups
 same <- dd[is.null(id_col) | dd$n_id < dd$n, ]
 if (nrow(same))
-  fail("The term '", substr(same$term[1], 1, 80), "' appears ", same$n[1], " times",
+  fail("D2F-E2001: ", "The term '", substr(same$term[1], 1, 80), "' appears ", same$n[1], " times",
        if (!is.null(cat_col)) paste0(" in ", cat_col, " '", substr(same$category[1], 1, 40), "'") else "",
        if (!is.null(id_col)) paste0(" with the same ", id_col) else "",
        if (nrow(same) > 1) paste0(", and ", nrow(same) - 1, " more terms appear more than once") else "",
@@ -2400,7 +2400,7 @@ if (nrow(same))
        "one analysis with CATEGORY_KEEP; if the rows are copies, remove them.")
 id_tag_keys <- paste(dd$category, dd$term)                  # same name, different IDs: the label shows the ID
 if (sel$n_sig == 0)
-  fail("No term has adjusted P below PADJ_MAX = ", format(PADJ_MAX), " (smallest: ", signif(sel$min_padj, 3),
+  fail("D2F-E2005: ", "No term has adjusted P below PADJ_MAX = ", format(PADJ_MAX), " (smallest: ", signif(sel$min_padj, 3),
        "), so there is nothing to draw. If a less strict threshold is justified for your analysis, set PADJ_MAX ",
        "and state it in the legend.")
 top <- as.data.frame(top_rows())
@@ -2414,14 +2414,14 @@ n_draw <- nrow(top)
 if (n_draw < TOP_N) message("Only ", n_draw, " terms have adjusted P < ", format(PADJ_MAX), ": all are drawn.")
 n_zero <- sum(top$padj == 0)
 if (n_zero > 0 && is.null(PADJ_FLOOR))
-  fail(n_zero, " of the terms to draw have adjusted P reported as exactly 0 (your tool writes 0 below its ",
+  fail("D2F-E2005: ", n_zero, " of the terms to draw have adjusted P reported as exactly 0 (your tool writes 0 below its ",
        "resolution, e.g. GSEA with 1,000 permutations). -log10(0) cannot be drawn. Set PADJ_FLOOR to the ",
        "resolution of your test (e.g. PADJ_FLOOR <- 0.001); those terms are then drawn at that value and the ",
        "legend says they are below it.")
 if (n_zero > 0 && !is.na(sel$min_pos) && PADJ_FLOOR > sel$min_pos)
-  fail("PADJ_FLOOR = ", PADJ_FLOOR, " is larger than the smallest non-zero adjusted P in the table (",
+  fail("D2F-E1001: ", "PADJ_FLOOR = ", PADJ_FLOOR, " is larger than the smallest non-zero adjusted P in the table (",
        signif(sel$min_pos, 3), "); set it to the resolution of your test, at most ", signif(sel$min_pos, 3), ".")
-if (all(top$n_genes == 0)) fail("Every term to draw has a gene count of 0: check COUNT_COL.")
+if (all(top$n_genes == 0)) fail("D2F-E1001: ", "Every term to draw has a gene count of 0: check COUNT_COL.")
 top$padj_drawn <- ifelse(top$padj == 0, if (is.null(PADJ_FLOOR)) NA else PADJ_FLOOR, top$padj)
 top$neg_log10_padj <- -log10(top$padj_drawn)
 
@@ -2498,19 +2498,19 @@ same_lab <- function(k) { i <- which(k %in% k[duplicated(k)]); i[k[i] == k[i[1]]
 k1 <- paste(grp, shown, sep = "\r"); k2 <- paste(grp, top$label, sep = "\r")
 if (anyDuplicated(k1)) {
   i <- same_lab(k1)
-  fail("Terms ", paste0("'", top$term[i], "'", collapse = " and "), " would both be drawn as '", shown[i[1]],
+  fail("D2F-E1001: ", "Terms ", paste0("'", top$term[i], "'", collapse = " and "), " would both be drawn as '", shown[i[1]],
        "'. Give them names that tell them apart with TERM_LABELS, e.g. TERM_LABELS <- c(\"", top$term[i[1]], "\" = \"...\").")
 }
 if (anyDuplicated(k2)) {
   i <- same_lab(k2)
-  fail("Terms ", paste0("'", shown[i], "'", collapse = " and "), " are shortened to the same label '",
+  fail("D2F-E1001: ", "Terms ", paste0("'", shown[i], "'", collapse = " and "), " are shortened to the same label '",
        gsub("\n", " ", top$label[i[1]]), "'. ", if (W == 89) "Set WIDTH_MM <- 183 for wider names, or g" else "G",
        "ive them shorter names with TERM_LABELS, e.g. TERM_LABELS <- c(\"", top$term[i[1]], "\" = \"...\").")
 }
 chars <- setdiff(unique(strsplit(paste(top$label, collapse = ""), "")[[1]]), "\n")
 no_glyph <- chars[!has_glyph(chars)]
 if (length(no_glyph))
-  fail("The font ", FONT, " cannot draw these characters in term names: ", paste(no_glyph, collapse = " "),
+  fail("D2F-E6001: ", "The font ", FONT, " cannot draw these characters in term names: ", paste(no_glyph, collapse = " "),
        ". Rename those terms with TERM_LABELS.")
 
 ## ---- 5e. Draw ---------------------------------------------------------------
@@ -2614,7 +2614,7 @@ fixed_mm <- H0 - sum(panel_size_mm(make_fig(ax), W, H0)$height_mm)
 H <- ceiling(fixed_mm + target_ph)
 if (H > NATURE$max_height_mm) {
   k_fit <- floor((NATURE$max_height_mm - fixed_mm) / row_mm - 0.2 * length(rows_per))
-  fail(n_draw, " terms need a figure ", H, " mm tall, more than Nature's ", NATURE$max_height_mm, " mm. Set TOP_N to at most ",
+  fail("D2F-E1001: ", n_draw, " terms need a figure ", H, " mm tall, more than Nature's ", NATURE$max_height_mm, " mm. Set TOP_N to at most ",
        k_fit, if (W == 89) " or WIDTH_MM <- 183 (wider names need fewer lines)" else "", ".")
 }
 # x axis wide enough that every dot, drawn at its true x, stays 0.5 mm clear of the axis lines

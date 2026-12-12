@@ -58,15 +58,15 @@ if (is.null(X_LABEL))        X_LABEL        <- "Wavelength (nm)"
 band_re <- paste0("^", BAND_PREFIX, "[0-9.]+$")
 check_cols <- function(have) {
   miss <- setdiff(c(SAMPLE_COL, RESPONSE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "),
                          ". Set SAMPLE_COL and RESPONSE_COL at the top of the script.")
   if (sum(grepl(band_re, have)) < 2)
-    stop("Fewer than two spectral columns named ", BAND_PREFIX, " followed by a wavelength (e.g. ",
+    stop("D2F-E3001: ", "Fewer than two spectral columns named ", BAND_PREFIX, " followed by a wavelength (e.g. ",
          BAND_PREFIX, "900). Set BAND_PREFIX at the top of the script.")
 }
 check_num <- function(ok_resp, ok_bands) {
-  if (!ok_resp) stop("RESPONSE_COL (", RESPONSE_COL, ") must hold numbers only.")
-  if (!all(ok_bands)) stop("Spectral columns must hold numbers only; text found in: ",
+  if (!ok_resp) stop("D2F-E2002: ", "RESPONSE_COL (", RESPONSE_COL, ") must hold numbers only.")
+  if (!all(ok_bands)) stop("D2F-E2002: ", "Spectral columns must hold numbers only; text found in: ",
                            paste(head(names(ok_bands)[!ok_bands], 5), collapse = ", "))
 }
 
@@ -89,7 +89,7 @@ if (MODE == "sql") {
     COUNT(%s) - COUNT(DISTINCT CAST(%s AS VARCHAR)) AS repeated FROM raw_data",
     qi(SAMPLE_COL), qi(SAMPLE_COL), qi(SAMPLE_COL)))
   if (ids$no_id > 0 || ids$repeated > 0)
-    stop(sprintf("Every row needs its own sample ID in %s (missing: %d, repeated: %d).", SAMPLE_COL,
+    stop("D2F-E2004: ", sprintf("Every row needs its own sample ID in %s (missing: %d, repeated: %d).", SAMPLE_COL,
                  ids$no_id, ids$repeated))
   # wide to long: one row per sample and wavelength, missing values kept so they can be counted
   DBI::dbExecute(con, sprintf("
@@ -105,7 +105,7 @@ if (MODE == "sql") {
     SELECT COUNT(*) FILTER (WHERE resp IS NULL) AS resp, COUNT(*) FILTER (WHERE n_na > 0) AS spectrum,
            COUNT(*) FILTER (WHERE resp IS NULL OR n_na > 0) AS any_field, SUM(n_na) AS n_values,
            (SELECT COUNT(DISTINCT wavelength) FROM long) AS n_wl FROM per")
-  if (n_in - miss$any_field < 2) stop("Fewer than two complete spectra: nothing to stack.")
+  if (n_in - miss$any_field < 2) stop("D2F-E3001: ", "Fewer than two complete spectra: nothing to stack.")
   DBI::dbExecute(con, sprintf("
     CREATE TEMP TABLE shown AS
     WITH ranked AS (
@@ -148,7 +148,7 @@ if (MODE == "sql") {
   ids <- as.character(raw[[SAMPLE_COL]])
   no_id <- sum(is.na(ids)); repeated <- sum(duplicated(ids[!is.na(ids)]))
   if (no_id > 0 || repeated > 0)
-    stop(sprintf("Every row needs its own sample ID in %s (missing: %d, repeated: %d).", SAMPLE_COL,
+    stop("D2F-E2004: ", sprintf("Every row needs its own sample ID in %s (missing: %d, repeated: %d).", SAMPLE_COL,
                  no_id, repeated))
   wl <- as.numeric(substring(bands, nchar(BAND_PREFIX) + 1))
   spec <- matrix(as.numeric(unlist(raw[bands], use.names = FALSE)), nrow = n_in)   # samples x wavelengths
@@ -157,7 +157,7 @@ if (MODE == "sql") {
   miss <- data.frame(resp = sum(is.na(resp)), spectrum = sum(n_na > 0),
                      any_field = sum(is.na(resp) | n_na > 0), n_values = sum(n_na),
                      n_wl = length(unique(wl)))
-  if (n_in - miss$any_field < 2) stop("Fewer than two complete spectra: nothing to stack.")
+  if (n_in - miss$any_field < 2) stop("D2F-E3001: ", "Fewer than two complete spectra: nothing to stack.")
   ok <- which(!is.na(resp) & n_na == 0)
   ok <- ok[order(resp[ok], suppressWarnings(as.numeric(ids[ok])), ids[ok], method = "radix")]  # rank 1 = lowest
   n <- length(ok); S <- min(N_SHOW, n)

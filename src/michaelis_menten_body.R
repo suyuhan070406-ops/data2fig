@@ -26,11 +26,11 @@ if (!nzchar(CONC_UNIT) || !nzchar(RATE_UNIT))
   message("CONC_UNIT or RATE_UNIT is not set at the top of the script: the axes will show no unit.")
 check_cols <- function(have) {
   miss <- setdiff(c(STATE_COL, CONC_COL, RATE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set STATE_COL, CONC_COL and RATE_COL at the top.")
 }
 check_num <- function(ok) if (!all(ok))
-  stop("CONC_COL (", CONC_COL, ") and RATE_COL (", RATE_COL, ") must hold numbers only; ",
+  stop("D2F-E2002: ", "CONC_COL (", CONC_COL, ") and RATE_COL (", RATE_COL, ") must hold numbers only; ",
        "non-numeric text was found in ", paste(c(CONC_COL, RATE_COL)[!ok], collapse = " and "), ".")
 
 ## ---- 5a. Read (the only part that differs by MODE) -------------------------
@@ -69,28 +69,28 @@ rownames(pts) <- NULL
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded: %d (missing %s %d, %s %d, %s %d)",
                 toupper(MODE), n_in, nrow(pts), n_in - nrow(pts), STATE_COL, n_na[["state"]], CONC_COL,
                 n_na[["conc"]], RATE_COL, n_na[["rate"]]))
-if (any(pts$conc < 0)) stop("CONC_COL (", CONC_COL, ") has negative concentrations: ",
+if (any(pts$conc < 0)) stop("D2F-E1001: ", "CONC_COL (", CONC_COL, ") has negative concentrations: ",
                             paste(head(unique(pts$conc[pts$conc < 0]), 5), collapse = ", "))
 
 ## ---- 5b. Fits and tests (identical in both modes) -----------------------------
 st <- sort(unique(pts$state), method = "radix")
 if (length(st) != 2)
-  stop("This figure compares exactly two states; found ", length(st), " in ", STATE_COL, ": ",
+  stop("D2F-E1001: ", "This figure compares exactly two states; found ", length(st), " in ", STATE_COL, ": ",
        paste(head(st, 10), collapse = ", "))
 n_conc <- vapply(st, function(s) length(unique(pts$conc[pts$state == s])), numeric(1))
 if (any(n_conc < 3))
-  stop("Each state needs rates at 3 or more different concentrations; ",
+  stop("D2F-E3001: ", "Each state needs rates at 3 or more different concentrations; ",
        paste(sprintf("%s has %d", st, n_conc), collapse = ", "), ".")
 lab <- setNames(paste0(toupper(substr(st, 1, 1)), substring(st, 2)), st)
 if (!is.null(STATE_NAMES)) {
   if (!all(st %in% names(STATE_NAMES)))
-    stop("STATE_NAMES must name every state: ", paste(st, collapse = ", "))
+    stop("D2F-E1001: ", "STATE_NAMES must name every state: ", paste(st, collapse = ", "))
   lab <- setNames(as.character(STATE_NAMES[st]), st)
 }
 noun <- setNames(sprintf(if (is.null(STATE_NOUN)) "the %s group" else STATE_NOUN, lab), st)
 if (demo && is.null(STATE_NOUN)) noun <- c(treated = "puromycin-treated cells", untreated = "untreated cells")[st]
 fit_or_stop <- function(expr, what) tryCatch(expr, error = function(e)
-  stop("The Michaelis-Menten fit ", what, " failed (", conditionMessage(e), "). Check that the rates ",
+  stop("D2F-E1001: ", "The Michaelis-Menten fit ", what, " failed (", conditionMessage(e), "). Check that the rates ",
        "rise with concentration and level off, and that STATE_COL, CONC_COL and RATE_COL are right.",
        call. = FALSE))
 # separate Michaelis-Menten fit per state: rate = Vm * conc / (K + conc)

@@ -20,9 +20,9 @@ if (demo) {
 } else message("Reading data from ", normalizePath(DATA_FILE))
 if (is.null(EVENT_NAME)) EVENT_NAME <- if (demo) "diabetes" else "event"
 if (is.null(MODEL_NAME)) MODEL_NAME <- if (demo) "a logistic regression model (seven predictors) fitted to 200 Pima women and checked on 332 others" else "the prediction model"
-if (!is.numeric(GROUPS) || length(GROUPS) != 1 || GROUPS < 5 || GROUPS > 20 || GROUPS != round(GROUPS)) stop("GROUPS must be a whole number from 5 to 20; nothing was saved.")
+if (!is.numeric(GROUPS) || length(GROUPS) != 1 || GROUPS < 5 || GROUPS > 20 || GROUPS != round(GROUPS)) stop("D2F-E1001: ", "GROUPS must be a whole number from 5 to 20; nothing was saved.")
 need_cols <- function(have) { miss <- setdiff(c(PRED_COL, OUTCOME_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), "; set PRED_COL and OUTCOME_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read, clean, risk groups (the only part that differs by MODE) -------------------------
@@ -56,10 +56,10 @@ if (MODE == "sql") {
 rownames(pts) <- NULL; grp$grp <- as.integer(grp$grp); grp$n <- as.integer(grp$n); grp$events <- as.numeric(grp$events)
 grp$mean_pred <- signif(grp$mean_pred, 10)
 message(sprintf("[%s mode] rows read: %d; %d complete rows", toupper(MODE), n_in, nrow(pts)))
-if (any(pts$p < 0 | pts$p > 1)) stop("Predicted risks must lie between 0 and 1 (", PRED_COL, "); give probabilities, not percentages; nothing was saved.")
-if (any(!pts$y %in% c(0, 1))) stop("The outcome (", OUTCOME_COL, ") must be 0 or 1 on every row; nothing was saved.")
+if (any(pts$p < 0 | pts$p > 1)) stop("D2F-E2005: ", "Predicted risks must lie between 0 and 1 (", PRED_COL, "); give probabilities, not percentages; nothing was saved.")
+if (any(!pts$y %in% c(0, 1))) stop("D2F-E1001: ", "The outcome (", OUTCOME_COL, ") must be 0 or 1 on every row; nothing was saved.")
 n <- nrow(pts); n1 <- sum(pts$y); n0 <- n - n1
-if (n < 5 * GROUPS || n1 < 2 || n0 < 2) stop("Too few patients or events for a calibration plot (need at least ", 5 * GROUPS, " patients and 2 with and 2 without the event); nothing was saved.")
+if (n < 5 * GROUPS || n1 < 2 || n0 < 2) stop("D2F-E3001: ", "Too few patients or events for a calibration plot (need at least ", 5 * GROUPS, " patients and 2 with and 2 without the event); nothing was saved.")
 
 ## ---- 5b. Calibration statistics (same in both modes) ------------------------------------------------
 z <- stats::qnorm(0.975)
@@ -67,7 +67,7 @@ grp$observed <- grp$events / grp$n
 grp$lo <- (grp$events + z^2 / 2) / (grp$n + z^2) - z * sqrt(grp$events * (grp$n - grp$events) / grp$n + z^2 / 4) / (grp$n + z^2)
 grp$hi <- (grp$events + z^2 / 2) / (grp$n + z^2) + z * sqrt(grp$events * (grp$n - grp$events) / grp$n + z^2 / 4) / (grp$n + z^2)
 inner <- pts$p > 0 & pts$p < 1; n_edge <- sum(!inner)              # a risk of exactly 0 or 1 has infinite log-odds
-if (sum(pts$y[inner]) < 2 || sum(1 - pts$y[inner]) < 2) stop("Too few patients with a predicted risk strictly between 0 and 1 to estimate the calibration slope; nothing was saved.")
+if (sum(pts$y[inner]) < 2 || sum(1 - pts$y[inner]) < 2) stop("D2F-E3001: ", "Too few patients with a predicted risk strictly between 0 and 1 to estimate the calibration slope; nothing was saved.")
 lp <- stats::qlogis(pts$p[inner]); yi <- pts$y[inner]
 f_slope <- stats::glm(yi ~ lp, family = binomial); f_int <- stats::glm(yi ~ 1 + offset(lp), family = binomial)
 slope <- unname(stats::coef(f_slope)[2]); slope_ci <- slope + c(-1, 1) * z * sqrt(diag(stats::vcov(f_slope)))[2]

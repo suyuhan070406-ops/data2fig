@@ -23,7 +23,7 @@ if (demo) {
 } else message("Reading data from ", normalizePath(DATA_FILE))
 if (is.null(SIGNAL_NAME)) SIGNAL_NAME <- if (demo) "a synthetic EEG-like test signal (not data; eyes closed from 30 s)" else "the signal"
 need_cols <- function(have) { miss <- setdiff(c(TIME_COL, VALUE_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
                          "; set TIME_COL and VALUE_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
@@ -44,17 +44,17 @@ if (MODE == "sql") {
 }
 rownames(sig) <- NULL
 message(sprintf("[%s mode] rows read: %d; %d complete samples", toupper(MODE), n_in, nrow(sig)))
-if (nrow(sig) < 64) stop("Too few samples (", nrow(sig), "); nothing was saved.")
-if (anyDuplicated(sig$t)) stop("Two samples share a time (", sig$t[duplicated(sig$t)][1], " s); nothing was saved.")
+if (nrow(sig) < 64) stop("D2F-E3001: ", "Too few samples (", nrow(sig), "); nothing was saved.")
+if (anyDuplicated(sig$t)) stop("D2F-E2005: ", "Two samples share a time (", sig$t[duplicated(sig$t)][1], " s); nothing was saved.")
 dts <- diff(sig$t); dt <- stats::median(dts); fs <- 1 / dt
-if (any(abs(dts - dt) > 0.01 * dt)) stop("The samples are not evenly spaced in time (a gap or a missing value near ", sig$t[which(abs(dts - dt) > 0.01 * dt)[1]],
+if (any(abs(dts - dt) > 0.01 * dt)) stop("D2F-E2005: ", "The samples are not evenly spaced in time (a gap or a missing value near ", sig$t[which(abs(dts - dt) > 0.01 * dt)[1]],
                                          " s); spectra need even sampling; nothing was saved.")
-if (!is.numeric(WINDOW_S) || WINDOW_S <= 0) stop("WINDOW_S must be a positive number of seconds; nothing was saved.")
+if (!is.numeric(WINDOW_S) || WINDOW_S <= 0) stop("D2F-E1001: ", "WINDOW_S must be a positive number of seconds; nothing was saved.")
 nw <- round(WINDOW_S * fs); n <- nrow(sig)
-if (nw < 16 || nw > n / 2) stop("WINDOW_S gives ", nw, " samples per window at a sampling rate of ", signif(fs, 4), " Hz: it must be at least 16 samples and at most half the recording",
+if (nw < 16 || nw > n / 2) stop("D2F-E3001: ", "WINDOW_S gives ", nw, " samples per window at a sampling rate of ", signif(fs, 4), " Hz: it must be at least 16 samples and at most half the recording",
                                  " (is TIME_COL in seconds?); nothing was saved.")
-if (stats::sd(sig$v) == 0) stop("The signal is constant; it has no spectrum; nothing was saved.")
-if (!is.numeric(F_MAX) || F_MAX <= 0 || F_MAX > fs / 2 + 1e-9) stop("F_MAX must be above 0 and at most half the sampling rate (", signif(fs / 2, 4), " Hz); nothing was saved.")
+if (stats::sd(sig$v) == 0) stop("D2F-E2005: ", "The signal is constant; it has no spectrum; nothing was saved.")
+if (!is.numeric(F_MAX) || F_MAX <= 0 || F_MAX > fs / 2 + 1e-9) stop("D2F-E1001: ", "F_MAX must be above 0 and at most half the sampling rate (", signif(fs / 2, 4), " Hz); nothing was saved.")
 
 ## ---- 5b. Welch spectrum and spectrogram (same in both modes) -----------------------------------------
 x <- sig$v - mean(sig$v); win <- 0.5 - 0.5 * cos(2 * pi * (0:(nw - 1)) / (nw - 1)); U <- sum(win^2)

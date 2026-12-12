@@ -42,10 +42,10 @@ if (demo) {
 } else message("Reading data from ", normalizePath(DATA_FILE))
 if (is.null(NODES_NOUN)) NODES_NOUN <- if (demo) "proteins" else "nodes"
 if (is.null(EDGES_NOUN)) EDGES_NOUN <- if (demo) "interactions" else "edges"
-if (!is.numeric(DRAW_MAX) || DRAW_MAX < 10 || DRAW_MAX > 1000) stop("DRAW_MAX must be a number from 10 to 1000; nothing was saved.")
-if (!is.numeric(TOP_HUBS) || TOP_HUBS < 3 || TOP_HUBS > 25) stop("TOP_HUBS must be a number from 3 to 25; nothing was saved.")
+if (!is.numeric(DRAW_MAX) || DRAW_MAX < 10 || DRAW_MAX > 1000) stop("D2F-E1001: ", "DRAW_MAX must be a number from 10 to 1000; nothing was saved.")
+if (!is.numeric(TOP_HUBS) || TOP_HUBS < 3 || TOP_HUBS > 25) stop("D2F-E1001: ", "TOP_HUBS must be a number from 3 to 25; nothing was saved.")
 need_cols <- function(have) { miss <- setdiff(c(FROM_COL, TO_COL), have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set FROM_COL and TO_COL at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean the edges (the only part that differs by MODE) --------------
@@ -83,7 +83,7 @@ rownames(ed) <- NULL; deg$degree <- as.integer(deg$degree)
 n_dup <- cnt$n_in - cnt$n_na - cnt$n_loop - nrow(ed)
 message(sprintf("[%s mode] rows read: %d; missing an end: %d; self-loops: %d; repeated edges: %d; %d edges among %d nodes used",
                 toupper(MODE), cnt$n_in, cnt$n_na, cnt$n_loop, n_dup, nrow(ed), nrow(deg)))
-if (nrow(ed) < 3) stop("Fewer than 3 edges remain after cleaning; nothing was saved.")
+if (nrow(ed) < 3) stop("D2F-E3001: ", "Fewer than 3 edges remain after cleaning; nothing was saved.")
 
 ## ---- 5b. Components, modules, hubs (igraph; identical input in both modes) --------------
 g <- igraph::graph_from_data_frame(ed, directed = FALSE, vertices = data.frame(name = deg$node))

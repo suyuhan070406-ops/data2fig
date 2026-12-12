@@ -9,7 +9,7 @@ stopifnot(MODE %in% c("sql", "r"), length(PAIR_LEVELS) == 2)
 demo <- is.null(DATA_FILE)
 if (demo) {
   if (!exists("penguins", where = asNamespace("datasets")))
-    stop("datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
+    stop("D2F-E6002: ", "datasets::penguins needs R 4.5 or later; set DATA_FILE to a CSV instead.")
   input <- as.data.frame(datasets::penguins)[, c("species", "sex", "bill_len", "bill_dep")]
   input$species <- as.character(input$species); input$sex <- as.character(input$sex)
   GROUP_COL <- "species"; PAIR_COL <- "sex"; X_COL <- "bill_len"; Y_COL <- "bill_dep"
@@ -28,11 +28,11 @@ LEV <- tolower(PAIR_LEVELS); LEV_SHOW <- cap1(PAIR_LEVELS)       # open, then fi
 FIELDS <- c(grp = GROUP_COL, pair = PAIR_COL, x = X_COL, y = Y_COL)
 check_cols <- function(have) {
   miss <- setdiff(FIELDS, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ",
                          paste(have, collapse = ", "), ". Set GROUP_COL, PAIR_COL, X_COL and Y_COL at the top.")
 }
 check_num <- function(ok) if (!all(ok))
-  stop("X_COL (", X_COL, ") and Y_COL (", Y_COL, ") must hold numbers only; text was found in ",
+  stop("D2F-E2002: ", "X_COL (", X_COL, ") and Y_COL (", Y_COL, ") must hold numbers only; text was found in ",
        paste(c(X_COL, Y_COL)[!ok], collapse = " and "), ".")
 
 ## ---- 5a. Read, clean and summarise (the only part that differs by MODE) ----
@@ -84,21 +84,21 @@ miss_txt <- paste(sprintf("%s %s %d", FIELDS[miss > 0], ifelse(seq_len(sum(miss 
 message(sprintf("[%s mode] rows read: %d, used: %d, excluded for missing values: %d%s",
                 toupper(MODE), n_in, nrow(pts), n_out, if (n_out > 0) paste0(" (", miss_txt, ")") else ""))
 if (!all(pts$pair %in% LEV))
-  stop("Column ", PAIR_COL, " must hold ", PAIR_LEVELS[1], " or ", PAIR_LEVELS[2], " (any letter case; set ",
+  stop("D2F-E2001: ", "Column ", PAIR_COL, " must hold ", PAIR_LEVELS[1], " or ", PAIR_LEVELS[2], " (any letter case; set ",
        "PAIR_LEVELS at the top); found: ", paste(head(setdiff(unique(pts$pair), LEV), 5), collapse = ", "))
 
 ## ---- 5b. Differences between the two levels (identical in both modes) ------
 sp <- sort(unique(pts$grp), method = "radix")
 if (!is.null(GROUP_ORDER)) {
   if (!all(sp %in% GROUP_ORDER))
-    stop("GROUP_ORDER must list every group; missing: ", paste(setdiff(sp, GROUP_ORDER), collapse = ", "))
+    stop("D2F-E1001: ", "GROUP_ORDER must list every group; missing: ", paste(setdiff(sp, GROUP_ORDER), collapse = ", "))
   sp <- as.character(GROUP_ORDER)[as.character(GROUP_ORDER) %in% sp]
 }
-if (length(sp) > 7) stop("At most 7 groups can be told apart by colour; found ", length(sp), " in ", GROUP_COL, ".")
+if (length(sp) > 7) stop("D2F-E4003: ", "At most 7 groups can be told apart by colour; found ", length(sp), " in ", GROUP_COL, ".")
 cell_n <- vapply(sp, function(s) vapply(LEV, function(l) sum(pts$grp == s & pts$pair == l), numeric(1)),
                  numeric(2))
 if (any(cell_n < 2))
-  stop("Every group needs at least 2 complete rows of each level to show a mean and s.d.; too few in: ",
+  stop("D2F-E3001: ", "Every group needs at least 2 complete rows of each level to show a mean and s.d.; too few in: ",
        paste(sprintf("%s %s (%d)", rep(sp, each = 2), LEV, as.integer(cell_n))[cell_n < 2], collapse = ", "))
 TRAIT <- c(x = low1(name_of(X_LABEL)), y = low1(name_of(Y_LABEL)))
 UNIT <- c(x = unit_of(X_LABEL), y = unit_of(Y_LABEL))

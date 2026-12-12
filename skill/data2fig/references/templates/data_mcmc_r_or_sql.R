@@ -37,18 +37,18 @@ if (demo) {
   for (p in "MASS") if (!requireNamespace(p, quietly = TRUE)) install.packages(p, repos = cran_repos())
   input <- MASS::birthwt; message("Using the built-in demo data: MASS::birthwt")
 } else message("Reading data from ", normalizePath(DATA_FILE))
-if (!MODEL %in% c("logistic", "linear")) stop("MODEL must be \"logistic\" or \"linear\"; nothing was saved.")
-if (!length(PREDICTORS) || length(PREDICTORS) > 3 || anyDuplicated(PREDICTORS)) stop("PREDICTORS must name 1 to 3 different columns; nothing was saved.")
-if (OUTCOME_COL %in% PREDICTORS) stop("OUTCOME_COL is also among PREDICTORS; nothing was saved.")
-if (!is.null(LABELS) && length(LABELS) != length(PREDICTORS)) stop("LABELS must give one name per predictor; nothing was saved.")
-if (!CHAINS %in% 2:6) stop("CHAINS must be a whole number from 2 to 6; nothing was saved.")
-if (!is.numeric(ITER) || !is.numeric(WARMUP) || WARMUP < 100 || ITER < WARMUP + 1000 || ITER > 50000) stop("Use WARMUP of at least 100 and ITER at least WARMUP + 1000 (at most 50000); nothing was saved.")
-if (!is.numeric(PRIOR_SD) || length(PRIOR_SD) != 1 || PRIOR_SD <= 0) stop("PRIOR_SD must be one positive number; nothing was saved.")
+if (!MODEL %in% c("logistic", "linear")) stop("D2F-E1001: ", "MODEL must be \"logistic\" or \"linear\"; nothing was saved.")
+if (!length(PREDICTORS) || length(PREDICTORS) > 3 || anyDuplicated(PREDICTORS)) stop("D2F-E1001: ", "PREDICTORS must name 1 to 3 different columns; nothing was saved.")
+if (OUTCOME_COL %in% PREDICTORS) stop("D2F-E1001: ", "OUTCOME_COL is also among PREDICTORS; nothing was saved.")
+if (!is.null(LABELS) && length(LABELS) != length(PREDICTORS)) stop("D2F-E1001: ", "LABELS must give one name per predictor; nothing was saved.")
+if (!CHAINS %in% 2:6) stop("D2F-E1001: ", "CHAINS must be a whole number from 2 to 6; nothing was saved.")
+if (!is.numeric(ITER) || !is.numeric(WARMUP) || WARMUP < 100 || ITER < WARMUP + 1000 || ITER > 50000) stop("D2F-E3001: ", "Use WARMUP of at least 100 and ITER at least WARMUP + 1000 (at most 50000); nothing was saved.")
+if (!is.numeric(PRIOR_SD) || length(PRIOR_SD) != 1 || PRIOR_SD <= 0) stop("D2F-E1001: ", "PRIOR_SD must be one positive number; nothing was saved.")
 if (is.null(LABELS)) LABELS <- if (demo && identical(PREDICTORS, c("smoke", "ht"))) c("Smoking", "Hypertension") else PREDICTORS
 if (is.null(OUTCOME_NAME)) OUTCOME_NAME <- if (demo && OUTCOME_COL == "low") "low birth weight (< 2.5 kg)" else OUTCOME_COL
 cols <- c(OUTCOME_COL, PREDICTORS)
 need_cols <- function(have) { miss <- setdiff(cols, have)
-  if (length(miss)) stop("Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
+  if (length(miss)) stop("D2F-E2001: ", "Column(s) not in the data: ", paste(miss, collapse = ", "), ". The data have: ", paste(have, collapse = ", "),
                          "; set OUTCOME_COL and PREDICTORS at the top; nothing was saved.") }
 
 ## ---- 5a. Read and clean (the only part that differs by MODE) -------------------------------------
@@ -80,26 +80,26 @@ if (MODE == "sql") {
 rownames(dat) <- NULL; names(dat) <- c("y", paste0("x", seq_along(PREDICTORS)))
 message(sprintf("[%s mode] rows read: %d; %d complete rows", toupper(MODE), n_in, nrow(dat)))
 n <- nrow(dat); k <- length(PREDICTORS)
-if (n < 10 * (k + 1)) stop("Too few complete rows (", n, ") for ", k, " predictor(s); nothing was saved.")
-if (MODEL == "logistic" && any(!dat$y %in% c(0, 1))) stop("For MODEL \"logistic\" the outcome must be 0 or 1; nothing was saved.")
-if (MODEL == "logistic" && (sum(dat$y) < 5 || sum(1 - dat$y) < 5)) stop("Fewer than 5 rows with each outcome; nothing was saved.")
-sds <- vapply(dat[-1], stats::sd, 0); if (any(sds == 0)) stop("A predictor has the same value on every row; nothing was saved.")
+if (n < 10 * (k + 1)) stop("D2F-E3001: ", "Too few complete rows (", n, ") for ", k, " predictor(s); nothing was saved.")
+if (MODEL == "logistic" && any(!dat$y %in% c(0, 1))) stop("D2F-E1001: ", "For MODEL \"logistic\" the outcome must be 0 or 1; nothing was saved.")
+if (MODEL == "logistic" && (sum(dat$y) < 5 || sum(1 - dat$y) < 5)) stop("D2F-E3001: ", "Fewer than 5 rows with each outcome; nothing was saved.")
+sds <- vapply(dat[-1], stats::sd, 0); if (any(sds == 0)) stop("D2F-E2005: ", "A predictor has the same value on every row; nothing was saved.")
 if (k > 1) { cm <- abs(stats::cor(dat[-1])); diag(cm) <- 0; if (max(cm) > 0.98) { ij <- which(cm == max(cm), arr.ind = TRUE)[1, ]
-  stop("Predictors ", PREDICTORS[ij[1]], " and ", PREDICTORS[ij[2]], " are almost perfectly correlated (r = ", signif(stats::cor(dat[[ij[1] + 1]], dat[[ij[2] + 1]]), 6),
+  stop("D2F-E1001: ", "Predictors ", PREDICTORS[ij[1]], " and ", PREDICTORS[ij[2]], " are almost perfectly correlated (r = ", signif(stats::cor(dat[[ij[1] + 1]], dat[[ij[2] + 1]]), 6),
        "); keep one of them; nothing was saved.") } }
 
 ## ---- 5b. Metropolis sampling on standardised predictors (same in both modes) ---------------------
 mns <- vapply(dat[-1], mean, 0); X <- cbind(1, scale(as.matrix(dat[-1]), center = mns, scale = sds)); y <- dat$y
 lin <- MODEL == "linear"; d <- k + 1 + lin
 my <- if (lin) mean(y) else 0; sy <- if (lin) stats::sd(y) else 1; y_raw <- y
-if (lin) { if (sy == 0) stop("The outcome has the same value on every row; nothing was saved."); y <- (y - my) / sy }   # the prior is on the standardised scale
+if (lin) { if (sy == 0) stop("D2F-E2005: ", "The outcome has the same value on every row; nothing was saved."); y <- (y - my) / sy }   # the prior is on the standardised scale
 logpost <- function(th) { b <- th[1:(k + 1)]; eta <- drop(X %*% b)
   ll <- if (lin) sum(stats::dnorm(y, eta, exp(th[d]), log = TRUE)) else sum(stats::plogis(ifelse(y == 1, eta, -eta), log.p = TRUE))
   ll + stats::dnorm(b[1], 0, 10, log = TRUE) + sum(stats::dnorm(b[-1], 0, PRIOR_SD, log = TRUE)) }   # flat prior on log sigma
 sep <- FALSE
 mle <- if (lin) stats::lm(y ~ X - 1) else withCallingHandlers(stats::glm(y ~ X - 1, family = binomial),
   warning = function(w) { if (grepl("fitted probabilities numerically 0 or 1|did not converge", conditionMessage(w))) sep <<- TRUE; invokeRestart("muffleWarning") })
-if (sep || (!lin && any(abs(stats::coef(mle)[-1]) > 8))) stop("A predictor separates the outcome almost perfectly (the odds ratio runs off towards 0 or infinity); ",
+if (sep || (!lin && any(abs(stats::coef(mle)[-1]) > 8))) stop("D2F-E2005: ", "A predictor separates the outcome almost perfectly (the odds ratio runs off towards 0 or infinity); ",
   "a logistic regression cannot estimate it from these data; drop or merge that predictor; nothing was saved.")
 th0 <- c(stats::coef(mle), if (lin) log(summary(mle)$sigma)); V <- stats::vcov(mle)
 if (lin) V <- rbind(cbind(V, 0), c(rep(0, k + 1), 1 / (2 * n)))
@@ -129,7 +129,7 @@ summ <- do.call(rbind, lapply(seq_len(k), function(j) { m <- beta[keep, , j + 1]
 ok_conv <- all(summ$rhat < 1.01) && all(summ$ess > 400)
 eff0 <- function(v) if (lin) v else exp(v); num0 <- function(v) as.character(signif(v, 3))
 tiny <- summ$label[num0(eff0(summ$lo)) == num0(eff0(summ$hi))]
-if (length(tiny)) stop("The effect per unit of ", paste(tiny, collapse = ", "), " is too small to show at three significant digits; rescale that predictor ",
+if (length(tiny)) stop("D2F-E2005: ", "The effect per unit of ", paste(tiny, collapse = ", "), " is too small to show at three significant digits; rescale that predictor ",
   "(e.g. income in units of 10,000 rather than 1); nothing was saved.")
 
 ## ---- 5c. Draw ----------------------------------------------------------------------------------------

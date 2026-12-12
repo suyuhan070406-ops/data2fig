@@ -18,30 +18,8 @@ kit="$skill/references/kit.R"
 
 # The checks live in the kit, so a script whose kit was edited, or whose settings or
 # Section 5 redefine a kit function or rule (say NATURE$min_pt), could pass while
-# breaking a rule. verify() refuses such a script.
-verify() {
-  f=$1; k=$(wc -l < "$kit" | tr -d ' ')
-  st=$(tr -d '\r' < "$f" | grep -n '^##  Nature figure kit for R' | head -1 | cut -d: -f1)
-  [ -n "$st" ] || { echo "KIT CHECK FAIL: $f has no data2fig kit."; return 1; }
-  st=$((st - 1))
-  if ! tr -d '\r' < "$f" | tail -n +"$st" | head -n "$k" | cmp -s - "$kit"; then
-    echo "KIT CHECK FAIL: the kit inside $f differs from references/kit.R. Rebuild the script"
-    echo "with assemble.sh and change only the settings header or Section 5."
-    return 1
-  fi
-  # every kit function and rule; fmt_p only formats P values, so a figure may define its own
-  names=$( { grep -o -E '^[A-Za-z_.][A-Za-z0-9_.]* *<- *function' "$kit" | sed 's/ *<-.*//'
-             grep -o -E '^(NATURE|DOC|NATURE_FONT_RE|FONT|nature_pal|nature_series|MINUS|cvd_matrix|UNITLESS|KIT_VERSION) *<-' "$kit" | sed 's/ *<-.*//'
-           } | grep -v -x -E 'fmt_p' | sort -u | sed 's/\./\\./g' | paste -sd'|' -)
-  pat='^[0-9]+: [[:space:]]*('"$names"')[[:space:]]*(<<?-|=[^=]|(\$|\[)[^#]*<<?-)'
-  bad=$(tr -d '\r' < "$f" | awk -v a="$st" -v b=$((st + k)) '(NR < a || NR >= b) { print "line " NR ": " $0 }' |
-        sed 's/^line //' | grep -E "$pat" | sed 's/^/line /' | head -5 || true)
-  if [ -n "$bad" ]; then
-    echo "KIT CHECK FAIL: these lines redefine a kit function or rule (the checks would no longer hold):"
-    echo "$bad"; return 1
-  fi
-  echo "Kit check: PASS (kit unchanged; no kit function or rule redefined)."
-}
+# breaking a rule. The check itself is in data2fig.R (verify), so it works on Windows too.
+verify() { Rscript "$skill/scripts/data2fig.R" verify "$1"; }
 
 if [ "${1:-}" = "--verify" ]; then
   [ $# -ge 2 ] || { sed -n '2,13p' "$0"; exit 2; }

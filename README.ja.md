@@ -114,6 +114,20 @@ data2fig は、あなたのデータ、またはダイアグラムの説明を *
 
 パネルは a、b、c … と付け直されます（すでにパネル a–c を持つ図は、パネルごとに 1 文字ずつ付きます）。結合した図もほかの図と同じようにチェックされ、凡例の下書きは各パネル自身の凡例から組み立てられます。割り当てられた場所が小さすぎるパネルは、押し込まれずに拒否されます。図の中に自分で文字を描くダイアグラム（感染症モデル、Gillespie、グラフ同型）は、その文字を保持します。そうした図を先頭に置くか、文字を編集してください。
 
+### コマンドライン、Docker、エラーコード
+
+[`skill/data2fig/scripts/data2fig.R`](skill/data2fig/scripts/data2fig.R) は macOS・Linux・Windows のターミナルで動きます（`Rscript skill/data2fig/scripts/data2fig.R <コマンド>`）。
+
+| コマンド | 内容 |
+|---|---|
+| `doctor` | このコンピューターを確認します：R のバージョン、パッケージ、Arial、フォントを埋め込める PDF デバイス |
+| `verify SCRIPT.R` | kit が変更されたスクリプトや、kit の関数・ルールを再定義するスクリプトを拒否します |
+| `audit FIGURE.pdf` | 完成した PDF を、それを作ったスクリプトの外から信頼できる kit で確認します（サイズ、フォント、文字サイズ、重なり、マイナス記号）。作成記録の後にファイルが変更されていないかも確認します |
+| `render SCRIPT.R [DATA]` | kit を確認し、空の一時フォルダーでスクリプトを実行して PDF を監査し、すべて通ったときだけファイルを `nature_figures/` にコピーします。統計は人が確認する別項目として報告します |
+| `reproduce SCRIPT.R PROVENANCE.json [DATA]` | スクリプトを再実行し、SVG とソースデータを保存済みのものとバイト単位で比較します |
+
+[`Dockerfile`](Dockerfile) は同じツールを隔離環境に入れます：ネットワークなし、データは読み取り専用、書き込めるフォルダーは一つ、root なし、CPU・メモリ・時間の上限つき（[docs/docker.md](docs/docker.md)）。停止メッセージはすべて `D2F-E2001`（列がない）のようなコードで始まり、[コード表](skill/data2fig/references/error-codes.md)に意味と対処法があります。
+
 ## 各スクリプトが自らをチェックする仕組み
 
 すべてのスクリプトは同じキット [`src/kit.R`](src/kit.R) を含み、3 段階でチェックします：
@@ -166,7 +180,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 スクリプトはあなたのコンピューター上で実行されます。指定したデータファイル（または組み込みのデモデータセット）だけを読み込んでそれ以外は読まず、出力は R の作業ディレクトリ内の `nature_figures/` に書き出し、あなたのデータをどこにも送信しません。初回実行時には不足している R パッケージを CRAN（R で設定したリポジトリ、設定がなければ `cloud.r-project.org`）からダウンロードします。CRAN に見えるのはこれらのダウンロードリクエストであり、あなたのデータではありません。SQL モードでは DuckDB が R プロセス内で動作します。Claude でスキルを使う場合、スキルに渡したもの（データ、列名、メッセージ）は、あなたの Claude アカウントの規約に基づいて Anthropic に送信されます。Anthropic が公開しているポリシーを超える保持の詳細については、本プロジェクトでは把握していません。
 
-**スクリプトはコードです。** 図のスクリプトは、あなたのユーザー権限で動く普通の R コードです。AI が書いたコードと同じく、実行する前に目を通してください。スクリプトの kit（ルールとチェック）が変更されておらず、ルールを再定義する行もないことは、`sh skill/data2fig/scripts/assemble.sh --verify your_script.R` で確認できます。作成記録にはデータファイルの名前だけを書き、フォルダーは書きません。
+**スクリプトはコードです。** 図のスクリプトは、あなたのユーザー権限で動く普通の R コードです。AI が書いたコードと同じく、実行する前に目を通してください。スクリプトの kit（ルールとチェック）が変更されておらず、ルールを再定義する行もないことは、`Rscript skill/data2fig/scripts/data2fig.R verify your_script.R` で確認できます。作成記録にはデータファイルの名前だけを書き、フォルダーは書きません。スクリプトをコンピューターから隔離して実行するには、Docker イメージを使ってください（[docs/docker.md](docs/docker.md)）。
 
 ## リポジトリ構成
 
@@ -179,6 +193,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 | [`gallery/`](gallery) | レンダリングされた図：PNG プレビューと PDF |
 | [`tests/`](tests)、[`tools/`](tools)、[`results/`](results) | テストケース、ランナー、最新の結果 |
 | [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 初回のパッケージセットアップ。Claude Code でコードを変更するためのメモ |
+| [`Dockerfile`](Dockerfile)、[`docs/docker.md`](docs/docker.md) | 隔離された実行環境（ネットワークなし、データは読み取り専用） |
 
 ## クレジット
 

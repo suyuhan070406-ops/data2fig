@@ -33,9 +33,9 @@ if (is.null(VALUE_LABEL)) VALUE_LABEL <- if (demo) "Eruption duration (min)" els
 if (is.null(UNIT)) UNIT <- if (grepl("\\(([^()]*)\\)$", VALUE_LABEL)) sub(".*\\(([^()]*)\\)$", "\\1", VALUE_LABEL) else ""
 if (is.null(ROW_NOUN)) ROW_NOUN <- if (demo) "eruptions" else "observations"
 check_col <- function(have) if (!VALUE_COL %in% have)
-  stop("Column '", VALUE_COL, "' is not in the data. The data have: ", paste(have, collapse = ", "),
+  stop("D2F-E2001: ", "Column '", VALUE_COL, "' is not in the data. The data have: ", paste(have, collapse = ", "),
        ". Set VALUE_COL at the top of the script.")
-not_numbers <- function() stop("Column '", VALUE_COL, "' must hold numbers; it holds text or nothing.")
+not_numbers <- function() stop("D2F-E2002: ", "Column '", VALUE_COL, "' must hold numbers; it holds text or nothing.")
 
 # Bin width and anchor, worked out from the values (identical in both modes). Width: BIN,
 # or the Freedman-Diaconis width rounded to 1, 2, 2.5 or 5 x 10^k (one step narrower when
@@ -73,7 +73,7 @@ if (MODE == "sql") {
   cnt <- DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n_in, COUNT(*) - COUNT(%s) AS na FROM raw_data", v))
   x <- DBI::dbGetQuery(con, sprintf("SELECT CAST(%1$s AS DOUBLE) AS x FROM raw_data
                                      WHERE %1$s IS NOT NULL ORDER BY x", v))$x
-  if (length(x) < 5) stop("At least 5 values are needed for a histogram; found ", length(x), ".")
+  if (length(x) < 5) stop("D2F-E3001: ", "At least 5 values are needed for a histogram; found ", length(x), ".")
   bn <- choose_bins(x, BIN)
   counts <- DBI::dbGetQuery(con, sprintf("
     SELECT CAST(FLOOR((CAST(%1$s AS DOUBLE) - %2$s) / %3$s) AS BIGINT) AS k, COUNT(*) AS n
@@ -86,7 +86,7 @@ if (MODE == "sql") {
   if (!is.numeric(raw[[VALUE_COL]])) not_numbers()
   n_in <- nrow(raw); na <- sum(is.na(raw[[VALUE_COL]]))
   x <- sort(as.numeric(raw[[VALUE_COL]][!is.na(raw[[VALUE_COL]])]))
-  if (length(x) < 5) stop("At least 5 values are needed for a histogram; found ", length(x), ".")
+  if (length(x) < 5) stop("D2F-E3001: ", "At least 5 values are needed for a histogram; found ", length(x), ".")
   bn <- choose_bins(x, BIN)
   k <- floor((x - bn$a) / bn$bin)
   counts <- data.frame(k = sort(unique(k)), n = as.vector(table(k)))

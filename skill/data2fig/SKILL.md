@@ -191,7 +191,8 @@ Assemble it in this order, exactly:
   header settings next to `DATA_FILE`, and keep sentences that describe the demo dataset
   inside `if (demo)`. Document in the header every column the CSV needs, with its coding
   (e.g. status 1 = censored, 2 = died) and units, and stop with a clear message when the
-  data do not match. Count missing values per field. Write source data with
+  data do not match. Start every `stop()` message you write with its code from
+  [references/error-codes.md](references/error-codes.md), e.g. `stop("D2F-E2001: ", ...)` for a missing column. Count missing values per field. Write source data with
   `write_source(df, file)` so both modes give byte-identical files.
 - **Never move data.** On a quantitative axis a point is drawn exactly at its value: no
   jitter or dodge along a continuous x or y. Coincident replicates on continuous axes are
@@ -364,7 +365,9 @@ Assemble it in this order, exactly:
 ## 4. Verify before you deliver (when you can run R)
 
 If you have a shell with `Rscript`, run the script in an empty temporary folder (with the
-data file) before replying: `assemble.sh` does this when you add `--run [data file]`. The kit prints a check table and a PDF audit; nothing is saved
+data file) before replying: `assemble.sh` does this when you add `--run [data file]`, and
+`Rscript <skill dir>/scripts/data2fig.R render my_figure.R [data file]` also re-audits the PDFs
+with the trusted kit outside the script and prints the statistics as a separate item to review. The kit prints a check table and a PDF audit; nothing is saved
 unless both pass. If it stops, read the reason, fix the script, and run again (at most
 three failing rounds; then report what still fails). Then look at the PNG preview and fix
 anything a person would notice that the checks cannot: a label grazing a line within
