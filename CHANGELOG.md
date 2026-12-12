@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0 (2026-12-12)
+
+- Data fidelity (kit section 11): the figure code is written freely, so the kit now checks its result against the
+  user's file on its own. Every source-data table whose columns are all columns of the file (one row per
+  observation) must hold only rows of the file, with the same values, and every complete row of the file, unless
+  the script states why rows are left out with `exclude_rows(n, "reason")`. Otherwise the script stops with
+  D2F-E4006 and the figure's files are removed. The result (passed, or why a table was not compared) goes into the
+  provenance record as `data_fidelity`. New tests: `broken_fidelity_dropped` (rows quietly left out),
+  `broken_fidelity_changed` (values rescaled), `edge_fidelity_declared` (rows left out with a stated reason);
+  the mutation test has a mutant for the check.
+- Published Docker image: `ghcr.io/suyuhan070406-ops/data2fig` (`latest`, and a version tag per release), built and
+  checked by the docker workflow. It holds no Arial (its licence allows installing, not redistributing): mount your
+  own font folder read-only at `/usr/share/fonts/host`; `doctor` says so inside a container. `docker build
+  --build-arg WITH_ARIAL=no` builds the same variant; a plain local build still installs Arial.
+- Kit version 2.4.0.
+
 ## v2.3.0 (2026-12-12)
 
 - The experimental-unit guard (`UNIT_COL`, D2F-E3003) now covers every template that tests groups of rows: also

@@ -128,11 +128,11 @@ The panels are re-lettered a, b, c … (a figure that already had panels a–c k
 
 [`Dockerfile`](Dockerfile) builds the same tools into an isolated environment: no network, read-only data, one writable folder, no root, CPU, memory and time limits ([docs/docker.md](docs/docker.md)). Every stop message starts with a code such as `D2F-E2001` (a column is missing); [the table of codes](skill/data2fig/references/error-codes.md) says what each means and what to do.
 
-Without Docker, [`renv.lock`](renv.lock) records the exact package versions the tests ran with (R 4.5.2): `renv::restore()` installs them in a project library.
+The published image `ghcr.io/suyuhan070406-ops/data2fig` needs no build; it holds no Arial (its licence forbids redistribution), so you mount your own font folder read-only ([docs/docker.md](docs/docker.md)). Without Docker, [`renv.lock`](renv.lock) records the exact package versions the tests ran with (R 4.5.2): `renv::restore()` installs them in a project library.
 
 ## How each script checks itself
 
-Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in three stages:
+Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in four stages:
 
 | Stage | What is checked | If it fails |
 |---|---|---|
@@ -140,6 +140,7 @@ Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in three
 | The plot, `nature_check()` | width and height; text 5–7 pt, super- and subscripts included; panel letters 8 pt bold lowercase; no gridlines; axis lines and ticks on continuous axes; no coloured text; red–green pairs a colour-blind reader cannot tell apart (simulated); rainbow scales; rows dropped from the plot; labels outside the figure | FAIL: nothing is saved |
 | | line weights 0.25–1 pt; sentence-case axis titles with units; Okabe–Ito palette; point size | WARN: reported, does not block |
 | The rendered PDF, `save_nature()` | fonts Arial or Helvetica, embedded as TrueType; every word 5–7 pt (panel letters 8 pt); no overlapping words; nothing cut off at the edge; no word crossed by a line, curve, point or border; true minus signs, not hyphens | nothing is saved |
+| The source data, `write_source()` | every table of single rows (one per observation) is compared with your file by the kit itself: no value changed or invented, and no complete row left out unless the script said why with `exclude_rows(n, "reason")`; the result goes into the provenance record | D2F-E4006: the figure's files are removed |
 
 Excerpt from `showcase_demo.R` after the bad edits (the other 12 rows pass):
 

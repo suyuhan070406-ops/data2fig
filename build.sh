@@ -70,7 +70,8 @@ done
 echo "built broken-figure suite: $(ls tests/broken/*.R | wc -l | tr -d ' ') scripts"
 for e in tests/edge/src/*_body.R; do
   n=$(basename "$e" _body.R)
-  cat src/kit.R "$e" > "tests/edge/$n.R"
+  pre=""; [ -f "tests/edge/src/${n}_prekit.R" ] && pre="tests/edge/src/${n}_prekit.R"
+  cat $pre src/kit.R "$e" > "tests/edge/$n.R"
 done
 echo "built edge-case suite (must pass): $(ls tests/edge/*.R | wc -l | tr -d ' ') scripts"
 # templates run on their synthetic test inputs (tests/byod/<name>/, labelled "not data")

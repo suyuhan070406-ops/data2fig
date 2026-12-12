@@ -34,3 +34,5 @@ doc_save_too_wide,Document size
 broken_grob_tiny_text,PDF text sizes
 broken_plotmath_operator,One typeface;Text floor
 edge_soft_warnings,Line weights;Axis labels;Palette;Light marks
+broken_fidelity_dropped,Data fidelity
+broken_fidelity_changed,Data fidelity

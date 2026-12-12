@@ -47,6 +47,8 @@ MUTANTS <- c(
             from = "  crossed <- marks$crossed\n", to = "  crossed <- character()\n"),
        list(id = "font gate (kit refuses to draw without Arial)", layer = "kit, before drawing",
             from = "  if (fu$ok) return(invisible())\n", to = "  return(invisible())\n"),
+       list(id = "data fidelity (source data against your file)", layer = "write_source (after saving)",
+            from = "  if (length(extra) || sum(gone) != said) {\n", to = "  if (FALSE) {\n"),
        list(id = "document size limit", layer = "save_nature (document mode)",
             from = "    too_big <- doc_size_problem(width_mm, height_mm, sp)\n    if (!is.null(too_big)) stop(",
             to = "    too_big <- NULL\n    if (!is.null(too_big)) stop(")))

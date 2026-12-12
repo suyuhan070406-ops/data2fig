@@ -24,6 +24,7 @@ The first digit after `E` is the kind of problem: 1 a setting, 2 the data, 3 the
 | D2F-E4003 | The figure does not fit, or cannot be laid out legibly at this size (too wide, too tall, labels collide). | Use the 183 mm width, shorten labels, or show fewer items, as the message suggests. |
 | D2F-E4004 | A file changed after its checks passed: its hash no longer matches `<name>_provenance.json`. | Re-run the script; do not edit the saved figure files by hand. |
 | D2F-E4005 | A rerun did not reproduce the saved figure, or the data file differs from the recorded one. | Compare the R and package versions printed with the recorded ones; use the same data file. |
+| D2F-E4006 | The figure's source data do not match your file: a value was changed or invented, or complete rows were left out without a stated reason. The figure's files were removed. | Draw every row of the file; if rows must be left out (outside a calibrated range, a failed sample), say so in the script with `exclude_rows(n, "reason")`, and the legend should say it too. |
 | D2F-E5001 | The kit inside the script differs from `references/kit.R`. | Rebuild the script with `scripts/assemble.sh`; change only the settings header or Section 5. |
 | D2F-E5002 | A line outside the kit redefines a kit function or rule, so the checks would no longer hold. | Remove that line and fix the figure instead. |
 | D2F-E6001 | Arial (or Helvetica) is missing, or no PDF device can embed it. | Install Arial (Linux: `ttf-mscorefonts-installer`); run `Rscript data2fig.R doctor`. |

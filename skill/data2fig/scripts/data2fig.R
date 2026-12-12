@@ -84,7 +84,9 @@ cmd_doctor <- function() {
     fam <- unique(systemfonts::system_fonts()$family)
     ok <- any(c("Arial", "Helvetica") %in% fam)
     if (ok) row("Arial or Helvetica", "PASS", paste(intersect(c("Arial", "Helvetica"), fam), collapse = ", "))
-    else { row("Arial or Helvetica", "FAIL", "D2F-E6001: not installed; on Linux install ttf-mscorefonts-installer"); bad <- bad + 1L }
+    else { row("Arial or Helvetica", "FAIL", if (file.exists("/.dockerenv") || dir.exists("/opt/data2fig"))
+                 "D2F-E6001: not in this container; mount your Arial read-only: -v <folder with arial.ttf>:/usr/share/fonts/host:ro"
+               else "D2F-E6001: not installed; on Linux install ttf-mscorefonts-installer"); bad <- bad + 1L }
   } else { row("Arial or Helvetica", "WARN", "cannot tell without systemfonts") }
   row("PDF device that embeds fonts", "PASS",
       if (isTRUE(capabilities("cairo"))) "cairo_pdf" else "the kit's fallback device (R's pdf with embedded fonts)")

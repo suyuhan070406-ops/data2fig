@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1947.
+## The figure itself (data step, drawing, legend) starts at line 2013.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -45,7 +45,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.3.0"   # written into each figure's provenance record
+KIT_VERSION <- "2.4.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -1522,6 +1522,7 @@ write_csv_utf8 <- function(df, file, row.names = FALSE) {
 # are rounded to 12 significant digits (DuckDB and R sum in different orders); UTF-8.
 write_source <- function(df, file) {
   df <- as.data.frame(df)
+  if (grepl("_source_data[A-Za-z0-9_]*\\.csv$", file)) fidelity_check(df, sub("_source_data[A-Za-z0-9_]*\\.csv$", "", file), basename(file))   # section 11
   num <- vapply(df, is.numeric, logical(1))
   df[num] <- lapply(df[num], function(v) signif(v, 12))
   write_csv_utf8(df, file)
@@ -1612,6 +1613,7 @@ write_provenance <- function(stem, files, width_mm, height_mm, target) {
     "  \"target\": ", json_str(target), ",\n",
     "  \"size_mm\": [", width_mm, ", ", height_mm, "],\n",
     "  \"checks\": \"nature_check() and the PDF audit passed\",\n",
+    "  \"data_fidelity\": ", json_str(.d2f_fidelity), ",\n",
     "  \"r_version\": ", json_str(R.version.string), ",\n",
     "  \"platform\": ", json_str(R.version$platform), ",\n",
     "  \"data\": ", block(data_lines), ",\n",
@@ -1941,6 +1943,70 @@ unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_CO
   message(sprintf("Experimental unit: UNIT_COL '%s': %d rows from %d units averaged to %d means, one per unit in each group (%s rows each); the statistics and n use the means.",
                   unit, nrow(d), length(unique(d[[unit]])), nrow(out), if (min(per) == max(per)) min(per) else paste0(min(per), "-", max(per))))
   path
+}
+
+# ---------------------------------------------------------------------------
+# 11. Data fidelity. The figure code is written freely, so the kit checks what it drew
+#    against your file on its own. When a figure's main source data (<name>_source_data.csv)
+#    holds only columns of your file (one row per observation, as the data templates write
+#    it), every row in it must be a row of your file with the same values, and every complete
+#    row of your file (no missing value in those columns) must be in it, unless the script
+#    said why it left rows out: exclude_rows(n, "reason"). Rows changed, invented or dropped
+#    without a stated reason stop the script (D2F-E4006) and the figure's files are removed.
+#    Summary tables (means, fits) carry computed columns and are not compared; the provenance
+#    record says whether the check ran and what it found. Demo data are not compared. The
+#    file compared is the one the figure read: after Excel, CSV dialect, WIDE_COLS and
+#    UNIT_COL (unit means) steps of this kit.
+# ---------------------------------------------------------------------------
+.d2f_excluded <- list()
+.d2f_fidelity <- "not checked (no source data of single rows from your file)"
+exclude_rows <- function(n, reason) {
+  if (n > 0) .d2f_excluded[[length(.d2f_excluded) + 1]] <<- list(n = n, reason = reason)
+  invisible(n)
+}
+fidelity_check <- function(src, stem, part = "") {
+  file <- if (exists("DATA_FILE")) DATA_FILE else NULL
+  if (is.null(.d2f_input) || !is.character(file) || length(file) != 1 || !file.exists(file) || !nrow(src))
+    return(invisible(NULL))
+  inp <- tryCatch(utils::read.csv(file, check.names = FALSE, na.strings = c("NA", ""), stringsAsFactors = FALSE),
+                  error = function(e) NULL)
+  cols <- names(src)   # compared only if every column is a column of your file (one row per observation)
+  if (is.null(inp) || !all(cols %in% names(inp)) || !any(vapply(inp[cols], is.numeric, TRUE))) {
+    message("Data fidelity: ", part, " not compared (it holds computed or renamed columns)")
+    return(invisible(NULL))
+  }
+  key <- function(d) do.call(paste, c(lapply(d[cols], function(v)
+    if (is.numeric(v)) sprintf("%.9g", v) else as.character(v)), sep = "\r"))
+  want <- inp[stats::complete.cases(inp[cols]), cols, drop = FALSE]
+  ks <- table(key(src)); kw <- table(key(want)); both <- intersect(names(ks), names(kw))
+  extra <- c(ks[setdiff(names(ks), names(kw))], pmax(ks[both] - kw[both], 0)); extra <- extra[extra > 0]
+  gone  <- c(kw[setdiff(names(kw), names(ks))], pmax(kw[both] - ks[both], 0)); gone <- gone[gone > 0]
+  said <- sum(vapply(.d2f_excluded, function(e) as.numeric(e$n), numeric(1)))
+  why <- if (length(.d2f_excluded)) paste(vapply(.d2f_excluded, function(e) sprintf("%d %s", as.integer(e$n), e$reason), ""),
+                                          collapse = "; ") else ""
+  show <- function(k) paste(utils::head(gsub("\r", ", ", names(k)), 3), collapse = " | ")
+  if (length(extra) || sum(gone) != said) {
+    rm_files <- list.files(dirname(stem), full.names = TRUE,
+                           pattern = paste0("^", gsub("([.()+^$])", "\\\\\\1", basename(stem)), "(\\.(pdf|svg|png|tiff|rds)|_provenance\\.json)$"))
+    unlink(rm_files)
+    stop("D2F-E4006: ", "The figure's source data do not match your file (", basename(.d2f_input), "), columns ",
+         paste(cols, collapse = ", "), ": ",
+         if (length(extra)) sprintf("%d row(s) are not rows of your file (values changed or invented), e.g. %s; ", sum(extra), show(extra)),
+         if (sum(gone) != said) sprintf("%d complete row(s) of your file are missing (e.g. %s) but %d were declared with exclude_rows()%s; ",
+                                        sum(gone), show(gone), as.integer(said), if (nzchar(why)) paste0(" (", why, ")") else ""),
+         "the figure's files were removed, so nothing was saved. Draw every row of the file, or state why rows are left out.")
+  }
+  .d2f_fidelity <<- sprintf("passed: the %d source-data rows are rows of the table read from %s, and all %d complete rows of it are drawn%s",
+                            nrow(src), basename(.d2f_input), nrow(want), if (said) sprintf(" except %d stated (%s)", as.integer(said), why) else "")
+  message("Data fidelity: ", .d2f_fidelity)
+  pj <- paste0(stem, "_provenance.json")
+  if (file.exists(pj)) {
+    txt <- readLines(pj, warn = FALSE, encoding = "UTF-8")
+    i <- grep("^  \"data_fidelity\": ", txt)
+    if (length(i)) txt[i] <- paste0("  \"data_fidelity\": ", json_str(.d2f_fidelity), ",")
+    writeLines(enc2utf8(txt), pj, useBytes = TRUE)
+  }
+  invisible(NULL)
 }
 
 

@@ -1,18 +1,42 @@
 # Running data2fig in Docker
 
-The image holds R 4.5.2, every package the scripts use (from a dated package snapshot, so a
-rebuild gets the same versions) and Arial. Use it when you want a figure script, which is code,
+The image holds R 4.5.2 and every package the scripts use (from a dated package snapshot, so a
+rebuild gets the same versions); a local build also installs Arial. Use it when you want a figure script, which is code,
 to run isolated from your computer, or when you want the same environment on every machine.
 
-## Build once
+## Use the published image (no build)
+
+```bash
+docker pull ghcr.io/suyuhan070406-ops/data2fig:latest
+```
+
+Arial's licence allows installing it but not redistributing it, so the published image holds no
+Arial: mount the folder with your own `arial.ttf`, read-only, at `/usr/share/fonts/host`.
+
+| Computer | Font folder to mount |
+|---|---|
+| macOS | `/System/Library/Fonts/Supplemental` |
+| Windows (Docker Desktop) | `C:/Windows/Fonts` |
+| Linux with `ttf-mscorefonts-installer` | `/usr/share/fonts/truetype/msttcorefonts` |
+
+```bash
+docker run --rm -v /System/Library/Fonts/Supplemental:/usr/share/fonts/host:ro \
+  ghcr.io/suyuhan070406-ops/data2fig:latest doctor
+```
+
+Release tags are published too (`ghcr.io/suyuhan070406-ops/data2fig:2.4.0`); use one in a paper's
+methods so that readers get the same environment. In the commands below, replace `data2fig` with
+the image name and add the font mount.
+
+## Or build it yourself
 
 ```bash
 docker build -t data2fig .
 docker run --rm data2fig doctor
 ```
 
-Arial is downloaded from Microsoft's core fonts while the image is built; its licence allows
-installing it but not redistributing it, so no prebuilt image is published.
+A local build downloads Arial from Microsoft's core fonts while it builds (installing is allowed),
+so it needs no font mount. `docker build --build-arg WITH_ARIAL=no` builds the published variant.
 
 ## Draw a figure, locked down
 

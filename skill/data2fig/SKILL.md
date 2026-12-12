@@ -278,6 +278,10 @@ Assemble it in this order, exactly:
   a digit at the start of a word ("-0.5", "(-3").
 - **Box plots:** in ggplot2 ≥ 4 the median is drawn at `median.linewidth` (default twice the
   box line); keep it ≤ 1 pt.
+- **Data fidelity:** write the per-observation source data with `write_source()` under the
+  column names of the user's file, one row per observation drawn. Never filter, recode or
+  rescale those rows silently: if rows must be left out, call `exclude_rows(n, "reason")` and
+  say it in the legend. The kit compares that table with the file on its own (D2F-E4006).
 - **Statistics:** show every data point where n is small; state centre and spread; name
   the test, its sidedness and any multiple-comparison correction. n is the number of
   independent units (mice, patients, cultures), not of rows: if several rows come from one

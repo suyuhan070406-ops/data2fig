@@ -131,11 +131,11 @@ Les panneaux sont relettrés a, b, c … (une figure qui avait déjà des pannea
 
 [`Dockerfile`](Dockerfile) installe les mêmes outils dans un environnement isolé : pas de réseau, données en lecture seule, un seul dossier accessible en écriture, pas de root, limites de CPU, de mémoire et de durée ([docs/docker.md](docs/docker.md)). Chaque message d'arrêt commence par un code comme `D2F-E2001` (une colonne manque) ; [le tableau des codes](skill/data2fig/references/error-codes.md) explique chacun et ce qu'il faut faire.
 
-Sans Docker, [`renv.lock`](renv.lock) enregistre les versions exactes des paquets utilisées pour les tests (R 4.5.2) : `renv::restore()` les installe dans une bibliothèque du projet.
+L'image publiée `ghcr.io/suyuhan070406-ops/data2fig` ne demande aucune construction ; elle ne contient pas Arial (sa licence en interdit la redistribution), vous montez donc votre propre dossier de polices en lecture seule ([docs/docker.md](docs/docker.md)). Sans Docker, [`renv.lock`](renv.lock) enregistre les versions exactes des paquets utilisées pour les tests (R 4.5.2) : `renv::restore()` les installe dans une bibliothèque du projet.
 
 ## Comment chaque script se vérifie lui-même
 
-Chaque script contient le même kit, [`src/kit.R`](src/kit.R), et vérifie en trois étapes :
+Chaque script contient le même kit, [`src/kit.R`](src/kit.R), et vérifie en quatre étapes :
 
 | Étape | Ce qui est vérifié | En cas d'échec |
 |---|---|---|
@@ -143,6 +143,7 @@ Chaque script contient le même kit, [`src/kit.R`](src/kit.R), et vérifie en tr
 | Le graphique, `nature_check()` | largeur et hauteur ; texte de 5–7 pt, exposants et indices compris ; lettres de panneau en minuscules grasses 8 pt ; pas de quadrillage ; lignes d'axe et graduations sur les axes continus ; pas de texte coloré ; paires rouge–vert qu'un lecteur daltonien ne distingue pas (simulation) ; échelles arc-en-ciel ; lignes retirées du graphique ; étiquettes hors de la figure | FAIL : rien n'est enregistré |
 | | épaisseurs de trait 0,25–1 pt ; titres d'axes avec majuscule initiale et unités ; palette Okabe–Ito ; taille des points | WARN : signalé, ne bloque pas |
 | Le PDF rendu, `save_nature()` | polices Arial ou Helvetica, incorporées en TrueType ; chaque mot entre 5 et 7 pt (lettres de panneau 8 pt) ; aucun mot superposé ; rien de coupé au bord ; aucun mot traversé par une ligne, une courbe, un point ou un cadre ; vrais signes moins, pas des traits d'union | rien n'est enregistré |
+| Les données sources, `write_source()` | chaque tableau de lignes individuelles (une par observation) est comparé à votre fichier par le kit lui-même : aucune valeur modifiée ou inventée, et aucune ligne complète omise sauf si le script dit pourquoi avec `exclude_rows(n, "raison")` ; le résultat va dans le registre de provenance | D2F-E4006 : les fichiers de la figure sont supprimés |
 
 Extrait de `showcase_demo.R` après les mauvaises modifications (les 12 autres lignes passent) :
 

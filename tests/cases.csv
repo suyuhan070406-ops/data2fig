@@ -261,3 +261,6 @@ byod_units_xy,tests/byod/units_xy.R,tests/byod/units/test_xy.csv,89,pass,sql;r
 byod_units_bars,tests/byod/units_bars.R,tests/byod/units/test_bars.csv,89,pass,sql;r
 byod_units_mm,tests/byod/units_mm.R,tests/byod/units/test_mm.csv,89,pass,sql;r
 byod_units_mm_stop,tests/byod/units_mm_stop.R,tests/byod/units/test_mm.csv,89,blocked,
+broken_fidelity_dropped,tests/broken/fidelity_dropped.R,tests/byod/units/test_cells.csv,89,blocked,
+broken_fidelity_changed,tests/broken/fidelity_changed.R,tests/byod/units/test_cells.csv,89,blocked,
+edge_fidelity_declared,tests/edge/fidelity_declared.R,tests/byod/units/test_cells.csv,89,pass,

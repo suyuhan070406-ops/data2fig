@@ -1,15 +1,22 @@
 # Builds the Docker image and checks it: the doctor passes, a figure is drawn and audited
 # with no network on a read-only system, a rerun reproduces it, and a tampered script is refused.
+# Then the image without Arial (Arial may be installed, not redistributed) is checked with the
+# runner's own Arial mounted read-only, and published to the GitHub Container Registry:
+# ghcr.io/suyuhan070406-ops/data2fig:latest from main, and :<version> for a release tag.
 name: docker
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths: [Dockerfile, .dockerignore, setup.R, 'skill/**', '.github/workflows/docker.yml']
   workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
 jobs:
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Build the image
@@ -37,3 +44,23 @@ jobs:
           if docker run --rm --network none -v "$PWD/bad:/input:ro" data2fig verify /input/figure.R; then
             echo "tampered script accepted: FAIL"; exit 1
           else echo "tampered script refused: PASS"; fi
+      - name: Build the image to publish (no Arial inside)
+        run: docker build --build-arg WITH_ARIAL=no -t data2fig-public .
+      - name: The published image draws with Arial mounted from the host
+        run: |
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo apt-get update -qq && sudo apt-get install -y -qq ttf-mscorefonts-installer
+          fonts="-v /usr/share/fonts/truetype/msttcorefonts:/usr/share/fonts/host:ro"
+          lock="--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 4g --pids-limit 256"
+          if docker run --rm --network none data2fig-public doctor; then echo "doctor passed without Arial: FAIL"; exit 1; fi
+          docker run --rm $lock $fonts data2fig-public doctor
+          mkdir -p output2 && chmod 777 output2
+          docker run --rm $lock $fonts -v "$PWD/input:/input:ro" -v "$PWD/output2:/work" data2fig-public render /input/figure.R
+          ls output2/nature_figures
+      - name: Publish to the GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          img=ghcr.io/suyuhan070406-ops/data2fig
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME#v}"; else tag=latest; fi
+          docker tag data2fig-public "$img:$tag" && docker push "$img:$tag"
+          echo "published $img:$tag"

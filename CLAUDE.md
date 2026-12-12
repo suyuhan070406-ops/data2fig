@@ -33,6 +33,9 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - `tools/mutation_test.R` — switches off each kit rule in turn (in a copy of the repository) and checks that a broken
   figure is then saved; every mutant must be killed. Add a mutant when you add a check (results/mutation.md).
 - `renv.lock` — exact package versions of the tested setup (R 4.5.2); refresh it when `setup.R` changes.
+- Kit section 11, data fidelity: `write_source()` compares every source-data table whose columns are all columns
+  of the user's file with that file (D2F-E4006); rows left out on purpose need `exclude_rows(n, "reason")`. Keep
+  per-observation source data under the file's own column names so the check can run.
 - `unit_guard()` (kit section 10) — the experimental-unit check (`UNIT_COL`, D2F-E3003); call it in any template
   that tests groups of rows.
 - `CHANGELOG.md` — what changed in each release; `gallery/` (built by `tools/make_gallery.sh`) — one PDF and PNG per
