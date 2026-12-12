@@ -15,3 +15,4 @@ STYLE       <- "raincloud"   # "raincloud" (half violin, box, points) or "violin
 VALUE_LABEL <- NULL       # axis title with unit, e.g. "Weight at 6 weeks (g)"
 GROUP_LABEL <- NULL       # axis title for the groups, e.g. "Feed"
 ROW_NOUN    <- NULL       # what one row is, plural, e.g. "chicks"
+UNIT_COL    <- NULL      # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent

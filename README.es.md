@@ -70,6 +70,7 @@ Cada script empieza con un bloque corto de ajustes. Cambia solo ese bloque y esc
 | `WIDE_COLS` | para una tabla con una columna por grupo o por tiempo: `WIDE_COLS <- c("Control", "Treated")` la apila en dos columnas, `group` y `value`, que luego nombras en los ajustes |
 | `COLOURS` | tus propios colores en el orden de las series, `c("#1B9E77", "#D95F02", "#7570B3")`, o por nombre, `c(blue = "#1B9E77")`; un par rojo–verde o una escala arcoíris se siguen rechazando |
 | `GROUP_COLOURS` | un color para un grupo con nombre, `c(Control = "grey50", Treated = "#D55E00")`, en su leyenda, sus curvas o puntos y las cajas del diagrama; las comprobaciones siguen activas; un nombre que no es un grupo detiene el script y enumera los grupos |
+| `UNIT_COL` | puntos con caja, raincloud, dosis–respuesta: la columna que nombra la unidad experimental cuando varias filas vienen de una (`"mouse_id"` para 100 células de cada ratón): se promedian las filas de cada unidad, así la prueba y n cuentan unidades, no filas; `"none"` confirma que cada fila es independiente. Si no se define y una columna con nombre de ID se repite dentro de un grupo, el script se detiene y pregunta (D2F-E3003) |
 | `TARGET <- "document"` | texto más grande para informes y tesis (Modo documento, abajo) |
 
 - **Deja todo lo que hay debajo de los ajustes como está.** Cuando Claude escribe un script, termina su respuesta con las líneas exactas que hay que cambiar.
@@ -129,6 +130,8 @@ Los paneles se vuelven a rotular a, b, c … (una figura que ya tenía paneles a
 | `reproduce SCRIPT.R PROCEDENCIA.json [DATOS]` | Vuelve a ejecutar el script y compara byte a byte el SVG y los datos fuente con los guardados |
 
 [`Dockerfile`](Dockerfile) instala las mismas herramientas en un entorno aislado: sin red, datos de solo lectura, una única carpeta con escritura, sin root y con límites de CPU, memoria y tiempo ([docs/docker.md](docs/docker.md)). Cada mensaje de parada empieza con un código como `D2F-E2001` (falta una columna); [la tabla de códigos](skill/data2fig/references/error-codes.md) explica qué significa cada uno y qué hacer.
+
+Sin Docker, [`renv.lock`](renv.lock) registra las versiones exactas de los paquetes con que se hicieron las pruebas (R 4.5.2): `renv::restore()` las instala en una biblioteca del proyecto.
 
 ## Cómo se comprueba cada script a sí mismo
 
@@ -205,6 +208,7 @@ de las políticas publicadas por Anthropic.
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Casos de prueba, el ejecutor y los últimos resultados |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Configuración de paquetes, una sola vez; notas para modificar el código con Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | El entorno aislado (sin red, datos de solo lectura) |
+| [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Versiones exactas de los paquetes; la prueba de mutación de las comprobaciones |
 
 ## Créditos
 

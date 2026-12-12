@@ -30,6 +30,11 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,
   tricky correct figures must pass. `tools/run_tests.R` runs it; `.github/workflows/tests.yml` runs it on macOS,
   Windows and Linux after every push to `main` (results as downloadable artifacts).
+- `tools/mutation_test.R` — switches off each kit rule in turn (in a copy of the repository) and checks that a broken
+  figure is then saved; every mutant must be killed. Add a mutant when you add a check (results/mutation.md).
+- `renv.lock` — exact package versions of the tested setup (R 4.5.2); refresh it when `setup.R` changes.
+- `unit_guard()` (kit section 10) — the experimental-unit check (`UNIT_COL`, D2F-E3003); call it in any template
+  that tests groups of rows.
 - `CHANGELOG.md` — what changed in each release; `gallery/` (built by `tools/make_gallery.sh`) — one PDF and PNG per
   example.
 

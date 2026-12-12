@@ -19,4 +19,5 @@ GROUP_NAMES <- NULL  # names for the key, in key order, e.g. c(A = "Drug A", B =
 DOSE_LABEL  <- NULL  # x-axis title with its unit, e.g. "Dose (mg per kg)"
 VALUE_LABEL <- NULL  # y-axis title with its unit, e.g. "Tumour diameter (mm)"
 ROW_NOUN    <- NULL  # what one row is, plural, e.g. "mice"
+UNIT_COL    <- NULL      # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent
 

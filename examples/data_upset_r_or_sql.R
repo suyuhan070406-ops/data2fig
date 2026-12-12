@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 1876.
+## The figure itself (data step, drawing, legend) starts at line 1941.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -45,7 +45,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.1.0"   # written into each figure's provenance record
+KIT_VERSION <- "2.2.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -1871,6 +1871,71 @@ apply_group_colours_list <- function(l) {
   miss <- setdiff(names(GROUP_COLOURS), all_lv)
   if (length(miss)) stop("D2F-E1001: ", "GROUP_COLOURS names group(s) not in the figure: ", paste(miss, collapse = ", "), ". Its groups: ", paste(unique(all_lv), collapse = ", "), "; nothing was saved.")
   out
+}
+
+# ---------------------------------------------------------------------------
+# 10. Experimental unit (pseudo-replication guard). A test that compares groups assumes
+#    each row is an independent unit. If several rows come from one animal, person,
+#    culture or plate (3 mice x 100 cells), n is the number of units, not of rows.
+#    unit_guard() reads your file before the figure is drawn:
+#      UNIT_COL <- NULL (default): if a column named like an ID (mouse_id, subject,
+#        patient, replicate, well, ...) repeats inside a group, the script stops and asks;
+#      UNIT_COL <- "mouse_id": the rows of each unit are averaged, so the statistics and
+#        n use one value per unit; a unit found in more than one group stops the script
+#        (a paired or repeated design: use the paired-slopes or time-course template);
+#      UNIT_COL <- "none": you confirm that every row is an independent unit.
+#    The demo data are used as they are.
+# ---------------------------------------------------------------------------
+UNIT_ID_RE <- paste0("(^|[^a-z])(id|ids|subject|subjects|animal|animals|mouse|mice|rat|rats|patient|patients|",
+                     "donor|donors|participant|participants|individual|individuals|replicate|replicates|rep|",
+                     "biorep|batch|plate|well|culture|litter|cage|specimen|embryo|organoid|pot|plot)([^a-z]|$)")
+unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_COL")) UNIT_COL else NULL) {
+  if (is.null(file) || !is.character(file) || !file.exists(file)) return(file)        # demo data
+  d <- utils::read.csv(file, check.names = FALSE, na.strings = c("NA", ""), stringsAsFactors = FALSE)
+  if (!all(c(keys, value) %in% names(d)) || !is.numeric(d[[value]])) return(file)      # the template reports it
+  if (identical(unit, "none")) {
+    message("Experimental unit: each row is an independent unit (UNIT_COL = \"none\"), n = rows.")
+    return(file)
+  }
+  cell <- interaction(d[keys], drop = TRUE, sep = " / ")
+  if (is.null(unit)) {
+    cand <- setdiff(names(d)[grepl(UNIT_ID_RE, tolower(names(d)))], c(keys, value))
+    reps <- Filter(function(cn) any(tapply(d[[cn]], cell, function(v) anyDuplicated(v[!is.na(v)]) > 0)), cand)
+    if (!length(reps)) {
+      message("Experimental unit: no ID column repeats inside a group, so each row counts as one independent unit ",
+              "(n = rows). If several rows come from one animal, person or culture, set UNIT_COL.")
+      return(file)
+    }
+    cn <- reps[1]; nu <- length(unique(paste(cell, d[[cn]])[!is.na(d[[cn]])]))
+    stop("D2F-E3003: ", sprintf(paste0(
+      "Column '%s' looks like an ID and repeats inside groups: the %d rows come from %d units, so they are ",
+      "not independent (pseudo-replication: a test would use n = %d rows instead of %d units). Set ",
+      "UNIT_COL <- \"%s\" to average the rows of each unit and test one value per unit, or UNIT_COL <- \"none\" ",
+      "if every row really is an independent unit; nothing was saved."), cn, nrow(d), nu, nrow(d), nu, cn))
+  }
+  if (!unit %in% names(d))
+    stop("D2F-E2001: ", "UNIT_COL names a column not in the data: '", unit, "'. The data have: ",
+         paste(names(d), collapse = ", "), "; nothing was saved.")
+  if (anyNA(d[[unit]]))
+    stop("D2F-E2005: ", sum(is.na(d[[unit]])), " row(s) have no value in UNIT_COL '", unit,
+         "': fill them in or remove those rows; nothing was saved.")
+  span <- tapply(as.character(cell), d[[unit]], function(g) length(unique(g)))
+  if (any(span > 1))
+    stop("D2F-E3003: ", sprintf(paste0(
+      "%d unit(s) of '%s' appear in more than one group (e.g. '%s'): this is a paired or repeated-measures design, ",
+      "and this template compares independent groups. Use the paired-slopes or time-course template; nothing was saved."),
+      sum(span > 1), unit, names(span)[span > 1][1]))
+  key <- interaction(cell, d[[unit]], drop = TRUE, lex.order = TRUE)
+  first <- !duplicated(key)
+  out <- d[first, c(keys, unit), drop = FALSE]
+  out[[value]] <- as.numeric(tapply(d[[value]], key, mean, na.rm = TRUE)[as.character(key[first])])
+  per <- table(key)
+  dir.create(file.path(tempdir(), "unit_means"), showWarnings = FALSE)
+  path <- plain_csv(out, file.path(tempdir(), "unit_means", basename(file)))   # same file name in the legend
+  if (exists("ROW_NOUN") && is.null(ROW_NOUN)) assign("ROW_NOUN", paste0(unit, " means"), envir = globalenv())
+  message(sprintf("Experimental unit: UNIT_COL '%s': %d rows averaged to %d unit means (%s rows each); the statistics and n use the unit means.",
+                  unit, nrow(d), nrow(out), if (min(per) == max(per)) min(per) else paste0(min(per), "-", max(per))))
+  path
 }
 
 ## =========================================================================

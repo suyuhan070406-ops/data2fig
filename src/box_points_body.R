@@ -14,6 +14,7 @@ if (demo) {
   VALUE_COL <- "count"; GROUP_COL <- "spray"
   message("Using the built-in demo data: datasets::InsectSprays")
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(GROUP_COL, VALUE_COL)   # several rows per mouse, person or culture: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- if (demo) "Insects per plot" else cap1(VALUE_COL)
 if (is.null(GROUP_LABEL)) GROUP_LABEL <- if (demo) "Spray" else cap1(GROUP_COL)

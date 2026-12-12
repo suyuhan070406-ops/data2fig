@@ -248,3 +248,6 @@ data_corr_matrix,examples/data_corr_matrix_r_or_sql.R,,89,pass,sql;r
 byod_corr_pearson,tests/byod/corr_pearson.R,,89,pass,sql;r
 doc_byod_corr,tests/byod/corr_doc.R,,133.5,pass,sql;r
 byod_corr_bad,tests/byod/corr_bad.R,,,blocked,
+byod_units_stop,tests/byod/units_stop.R,tests/byod/units/test_cells.csv,89,blocked,
+byod_units_means,tests/byod/units_means.R,tests/byod/units/test_cells.csv,89,pass,sql;r
+byod_units_paired,tests/byod/units_paired.R,tests/byod/units/test_cells_paired.csv,89,blocked,

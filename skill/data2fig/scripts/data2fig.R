@@ -35,7 +35,7 @@ row <- function(item, verdict, detail = "") say(sprintf("  %-34s %-6s %s", item,
 # Section 5 redefine a kit function or rule (say NATURE$min_pt), could pass while
 # breaking a rule. fmt_p only formats P values, so a figure may define its own.
 KIT_RULES <- c("NATURE", "DOC", "NATURE_FONT_RE", "FONT", "nature_pal", "nature_series",
-               "MINUS", "cvd_matrix", "UNITLESS", "KIT_VERSION")
+               "MINUS", "cvd_matrix", "UNITLESS", "KIT_VERSION", "UNIT_ID_RE")
 verify_problems <- function(script) {
   k <- readLines(kit_path, warn = FALSE)
   s <- sub("\r$", "", readLines(script, warn = FALSE))

@@ -70,6 +70,7 @@ Chaque script commence par un court bloc de réglages. Ne modifiez que celui-là
 | `WIDE_COLS` | pour un tableau à une colonne par groupe ou par temps : `WIDE_COLS <- c("Control", "Treated")` l'empile en deux colonnes, `group` et `value`, que vous nommez ensuite dans les réglages |
 | `COLOURS` | vos propres couleurs dans l'ordre des séries, `c("#1B9E77", "#D95F02", "#7570B3")`, ou par nom, `c(blue = "#1B9E77")` ; une paire rouge–vert ou une échelle arc-en-ciel reste refusée |
 | `GROUP_COLOURS` | une couleur pour un groupe nommé, `c(Control = "grey50", Treated = "#D55E00")`, dans sa légende, ses courbes ou points et les cases du diagramme ; les vérifications restent actives ; un nom qui n'est pas un groupe arrête le script et énumère les groupes |
+| `UNIT_COL` | points avec boîte, raincloud, dose–réponse : la colonne qui nomme l'unité expérimentale quand plusieurs lignes en viennent (`"mouse_id"` pour 100 cellules par souris) : les lignes sont moyennées par unité, le test et n comptent donc des unités, pas des lignes ; `"none"` confirme que chaque ligne est indépendante. Si elle n'est pas définie et qu'une colonne nommée comme un identifiant se répète dans un groupe, le script s'arrête et demande (D2F-E3003) |
 | `TARGET <- "document"` | texte plus grand pour les rapports et thèses (Mode document, ci-dessous) |
 
 - **Laissez tout ce qui est sous les réglages tel quel.** Quand Claude écrit un script, il termine sa réponse par les lignes exactes à modifier.
@@ -129,6 +130,8 @@ Les panneaux sont relettrés a, b, c … (une figure qui avait déjà des pannea
 | `reproduce SCRIPT.R PROVENANCE.json [DONNÉES]` | Relance le script et compare octet par octet le SVG et les données sources aux fichiers enregistrés |
 
 [`Dockerfile`](Dockerfile) installe les mêmes outils dans un environnement isolé : pas de réseau, données en lecture seule, un seul dossier accessible en écriture, pas de root, limites de CPU, de mémoire et de durée ([docs/docker.md](docs/docker.md)). Chaque message d'arrêt commence par un code comme `D2F-E2001` (une colonne manque) ; [le tableau des codes](skill/data2fig/references/error-codes.md) explique chacun et ce qu'il faut faire.
+
+Sans Docker, [`renv.lock`](renv.lock) enregistre les versions exactes des paquets utilisées pour les tests (R 4.5.2) : `renv::restore()` les installe dans une bibliothèque du projet.
 
 ## Comment chaque script se vérifie lui-même
 
@@ -205,6 +208,7 @@ détails de conservation que les politiques publiées par Anthropic.
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Cas de test, le programme qui les exécute et les derniers résultats |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Installation unique des paquets ; notes pour modifier le code avec Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | L'environnement isolé (pas de réseau, données en lecture seule) |
+| [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Versions exactes des paquets ; le test de mutation des vérifications |
 
 ## Crédits
 

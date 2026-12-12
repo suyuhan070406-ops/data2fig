@@ -279,7 +279,13 @@ Assemble it in this order, exactly:
 - **Box plots:** in ggplot2 ≥ 4 the median is drawn at `median.linewidth` (default twice the
   box line); keep it ≤ 1 pt.
 - **Statistics:** show every data point where n is small; state centre and spread; name
-  the test, its sidedness and any multiple-comparison correction. Nonlinear fits (`nls`,
+  the test, its sidedness and any multiple-comparison correction. n is the number of
+  independent units (mice, patients, cultures), not of rows: if several rows come from one
+  unit (3 mice x 100 cells), ask which column identifies the unit. The box-points,
+  raincloud and dose-response templates take `UNIT_COL` (rows averaged per unit; `"none"`
+  confirms rows are independent) and stop with D2F-E3003 when an ID column repeats inside a
+  group; in a hand-written figure call `DATA_FILE <- unit_guard(GROUP_COL, VALUE_COL)` before
+  reading the data, and use SuperPlot, paired-slopes or time-course for nested or repeated designs. Nonlinear fits (`nls`,
   `drc`): report parameters with 95 % CIs from `confint()` (profile-t intervals; call them
   that). To compare conditions use an extra-sum-of-squares F test of the joint model
   (all parameters shared vs separate); if you also test parameters one at a time, say

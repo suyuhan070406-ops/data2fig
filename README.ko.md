@@ -70,6 +70,7 @@ data2fig는 데이터나 다이어그램 설명을 **하나의 R 스크립트**�
 | `WIDE_COLS` | 집단이나 시점마다 열이 하나인 표용: `WIDE_COLS <- c("Control", "Treated")`는 `group`과 `value` 두 열로 쌓고, 그 열 이름을 설정에 적음 |
 | `COLOURS` | 계열 순서대로 직접 고른 색, `c("#1B9E77", "#D95F02", "#7570B3")`, 또는 이름으로, `c(blue = "#1B9E77")`; 빨강–초록 쌍이나 무지개 색 척도는 여전히 거부됨 |
 | `GROUP_COLOURS` | 이름을 붙인 집단에 색 하나, `c(Control = "grey50", Treated = "#D55E00")`; 그 집단의 범례, 곡선이나 점, 다이어그램 상자에 적용됨; 검사는 그대로 적용; 집단이 아닌 이름이면 스크립트가 멈추고 집단 목록을 알려 줌 |
+| `UNIT_COL` | 박스+점, 레인클라우드, 용량-반응: 여러 행이 한 실험 단위에서 나올 때(쥐 한 마리당 세포 100개) 단위를 나타내는 열(`"mouse_id"`). 단위별로 행을 평균하므로 검정과 n은 행이 아니라 단위를 셉니다. `"none"`은 모든 행이 독립임을 확인합니다. 설정하지 않았는데 ID처럼 보이는 열이 그룹 안에서 반복되면 스크립트가 멈추고 묻습니다(D2F-E3003) |
 | `TARGET <- "document"` | 보고서와 논문용 큰 글자(아래 문서 모드) |
 
 - **설정 아래는 그대로 두세요.** Claude가 스크립트를 쓰면 답변 끝에 바꿀 줄을 정확히 알려 줍니다.
@@ -128,6 +129,8 @@ data2fig는 데이터나 다이어그램 설명을 **하나의 R 스크립트**�
 | `reproduce SCRIPT.R PROVENANCE.json [DATA]` | 스크립트를 다시 실행해 SVG와 원본 데이터를 저장된 파일과 바이트 단위로 비교합니다 |
 
 [`Dockerfile`](Dockerfile)은 같은 도구를 격리된 환경에 설치합니다: 네트워크 없음, 데이터 읽기 전용, 쓰기 가능한 폴더 하나, root 없음, CPU·메모리·시간 제한([docs/docker.md](docs/docker.md)). 모든 중단 메시지는 `D2F-E2001`(열이 없음) 같은 코드로 시작하며, [코드 표](skill/data2fig/references/error-codes.md)에 각 코드의 뜻과 대처법이 있습니다.
+
+Docker 없이 쓸 때는 [`renv.lock`](renv.lock)에 테스트에 쓴 패키지의 정확한 버전(R 4.5.2)이 기록되어 있어, `renv::restore()`로 프로젝트 라이브러리에 설치할 수 있습니다.
 
 ## 각 스크립트가 스스로를 검사하는 방법
 
@@ -203,6 +206,7 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | 테스트 사례, 실행기, 최신 결과 |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | 1회성 패키지 설정; Claude Code로 코드를 변경할 때 참고할 메모 |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | 격리된 실행 환경(네트워크 없음, 데이터 읽기 전용) |
+| [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | 정확한 패키지 버전, 검사 규칙의 변이 테스트 |
 
 ## 크레딧
 

@@ -70,6 +70,7 @@ data2fig 是一个 Claude 技能，可以把你的数据或对示意图的描述
 | `WIDE_COLS` | 用于每列一组或一个时间点的表：`WIDE_COLS <- c("Control", "Treated")` 把它叠成 `group` 和 `value` 两列，再在设置里填这两个列名 |
 | `COLOURS` | 按顺序替换配色，`c("#1B9E77", "#D95F02", "#7570B3")`，或按名称，`c(blue = "#1B9E77")`；红绿搭配或彩虹色标照样会被拒绝 |
 | `GROUP_COLOURS` | 给指定名称的组单独配色，`c(Control = "grey50", Treated = "#D55E00")`，图例、曲线或点以及该组的示意图方框都会一起改；检查照样进行；名称不是图里的组时，脚本会停下并列出现有的组 |
+| `UNIT_COL` | 箱线点图、云雨图、剂量反应图：当多行来自同一个实验单位时（每只鼠测 100 个细胞），指定标识单位的列（`"mouse_id"`）：每个单位的行先取平均，检验和 n 按单位计，而不是按行计；`"none"` 表示确认每一行都是独立单位。如果没设置、又有像 ID 的列在组内重复，脚本会停下来询问（D2F-E3003） |
 | `TARGET <- "document"` | 报告和论文用的大字号（见下面的文档模式） |
 
 - **设置下面的内容都不用动。** Claude 写完脚本后，会在回复最后列出具体要改哪几行。
@@ -127,6 +128,8 @@ data2fig 是一个 Claude 技能，可以把你的数据或对示意图的描述
 | `reproduce 脚本.R 生成记录.json [数据]` | 重新运行脚本，把 SVG 和源数据与保存的文件逐字节比较 |
 
 [`Dockerfile`](Dockerfile) 把同样的工具装进一个隔离环境：断网、数据只读、只有一个可写文件夹、不用 root，并限制 CPU、内存和运行时间（[docs/docker.md](docs/docker.md)）。每条停止信息都以一个错误码开头，例如 `D2F-E2001`（缺少某一列）；[错误码表](skill/data2fig/references/error-codes.md)写明每个码的含义和处理办法。
+
+不用 Docker 时，[`renv.lock`](renv.lock) 记录了测试时用的每个包的确切版本（R 4.5.2）：`renv::restore()` 会把它们装进项目自己的库。
 
 ## 每个脚本如何自我检查
 
@@ -195,6 +198,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 | [`tests/`](tests)、[`tools/`](tools)、[`results/`](results) | 测试用例、运行器和最新结果 |
 | [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 一次性的包安装；用 Claude Code 修改代码时的说明 |
 | [`Dockerfile`](Dockerfile)、[`docs/docker.md`](docs/docker.md) | 隔离运行环境（断网、数据只读） |
+| [`renv.lock`](renv.lock)、[`tools/mutation_test.R`](tools/mutation_test.R) | 确切的包版本；检查规则的变异测试 |
 
 ## 致谢
 

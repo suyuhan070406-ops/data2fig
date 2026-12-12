@@ -68,6 +68,7 @@ Every script starts with a short settings block. Change only that, and add the c
 | `WIDE_COLS` | for a table with one column per group or time point: `WIDE_COLS <- c("Control", "Treated")` stacks it into two columns, `group` and `value`, which you then name in the settings |
 | `COLOURS` | your own colours in series order, `c("#1B9E77", "#D95F02", "#7570B3")`, or by name, `c(blue = "#1B9E77")`; a red–green pair or a rainbow scale is still refused |
 | `GROUP_COLOURS` | one colour for a named group, `c(Control = "grey50", Treated = "#D55E00")`, in its legend, curves or points and diagram boxes; the checks still apply; a name that is not a group stops the script and lists the groups |
+| `UNIT_COL` | box points, raincloud, dose–response: the column that names the experimental unit when several rows come from one (`"mouse_id"` for 100 cells from each mouse): rows are averaged per unit, so the test and n count units, not rows; `"none"` confirms that every row is independent. If it is not set and a column named like an ID repeats inside a group, the script stops and asks (D2F-E3003) |
 | `TARGET <- "document"` | larger text for reports and theses (Document mode, below) |
 
 - **Leave everything below the settings as it is.** When Claude writes a script, it ends its reply with the exact lines to change.
@@ -126,6 +127,8 @@ The panels are re-lettered a, b, c … (a figure that already had panels a–c k
 | `reproduce SCRIPT.R PROVENANCE.json [DATA]` | Runs the script again and compares the SVG and source data with the saved ones byte for byte |
 
 [`Dockerfile`](Dockerfile) builds the same tools into an isolated environment: no network, read-only data, one writable folder, no root, CPU, memory and time limits ([docs/docker.md](docs/docker.md)). Every stop message starts with a code such as `D2F-E2001` (a column is missing); [the table of codes](skill/data2fig/references/error-codes.md) says what each means and what to do.
+
+Without Docker, [`renv.lock`](renv.lock) records the exact package versions the tests ran with (R 4.5.2): `renv::restore()` installs them in a project library.
 
 ## How each script checks itself
 
@@ -201,6 +204,7 @@ published policies are not known to this project.
 | [`tests/`](tests), [`tools/`](tools), [`results/`](results) | Test cases, the runner and the latest results |
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | One-time package setup; notes for changing the code with Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | The isolated environment (no network, read-only data) |
+| [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Exact package versions; the mutation test of the checks |
 
 ## Credits
 

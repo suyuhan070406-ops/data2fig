@@ -10,6 +10,7 @@ stopifnot(MODE %in% c("sql", "r"))
 demo <- is.null(DATA_FILE)
 if (demo) { input <- datasets::chickwts; input$feed <- as.character(input$feed)
   message("Using the built-in demo data: datasets::chickwts") } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(GROUP_COL, VALUE_COL)   # several rows per mouse, person or culture: n = units
 if (!STYLE %in% c("raincloud", "violin")) stop("D2F-E1001: ", "STYLE must be \"raincloud\" or \"violin\"; nothing was saved.")
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- if (demo) "Weight at 6 weeks (g)" else VALUE_COL
 if (is.null(GROUP_LABEL)) GROUP_LABEL <- if (demo) "Feed" else GROUP_COL

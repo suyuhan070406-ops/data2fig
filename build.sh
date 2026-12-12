@@ -181,6 +181,10 @@ done
 for f in dialect_euro dialect_bom wide_box wide_bad; do
   cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
 done
+# experimental unit (tests/byod/units): 6 mice x 20 cells; without UNIT_COL it must stop, with it n = mice; mice in both groups must stop
+for f in units_stop units_means units_paired; do
+  cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
+done
 # own colours: three colours in series order; a red-green pair must be refused by the colour checks
 for f in colours_own colours_redgreen; do
   cat src/scatter_regression_header.R tests/byod/src/${f}_settings.R src/kit.R src/scatter_regression_body.R > tests/byod/${f}.R

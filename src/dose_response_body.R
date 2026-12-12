@@ -20,6 +20,7 @@ if (demo) {
 } else {
   message("Reading data from ", normalizePath(DATA_FILE))
 }
+DATA_FILE <- unit_guard(c(GROUP_COL, DOSE_COL), VALUE_COL)   # several rows per animal or culture: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 if (is.null(DOSE_LABEL))  DOSE_LABEL  <- if (demo) "Vitamin C dose (mg per day)" else cap1(DOSE_COL)
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- if (demo) "Odontoblast length (a.u.)" else cap1(VALUE_COL)

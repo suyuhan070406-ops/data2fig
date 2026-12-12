@@ -13,4 +13,5 @@ GROUP_ORDER <- NULL      # order on the x axis, e.g. c("Low", "Medium", "High");
 VALUE_LABEL <- NULL      # y-axis title with its unit, e.g. "Days absent (days)"
 GROUP_LABEL <- NULL      # x-axis title, e.g. "Age group"
 ROW_NOUN    <- NULL      # what one row is, plural, e.g. "children"
+UNIT_COL    <- NULL      # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent
 

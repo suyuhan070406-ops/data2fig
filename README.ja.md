@@ -70,6 +70,7 @@ data2fig は、あなたのデータ、またはダイアグラムの説明を *
 | `WIDE_COLS` | 群や時点ごとに 1 列ある表用：`WIDE_COLS <- c("Control", "Treated")` で `group` と `value` の 2 列に積み直し、その列名を設定に書く |
 | `COLOURS` | 系列の順に自分の配色を指定、`c("#1B9E77", "#D95F02", "#7570B3")`、または名前で指定、`c(blue = "#1B9E77")`。赤–緑の組み合わせやレインボーのスケールは引き続き拒否される |
 | `GROUP_COLOURS` | 名前を付けた群に 1 色、`c(Control = "grey50", Treated = "#D55E00")`。その群の凡例、曲線や点、ダイアグラムのボックスに反映される。チェックはそのまま働く。群にない名前を指定するとスクリプトは停止し、群の一覧を示す |
+| `UNIT_COL` | ボックス＋点、レインクラウド、用量反応：複数の行が 1 つの実験単位から来る場合（マウス 1 匹あたり 100 細胞）に単位を示す列（`"mouse_id"`）。単位ごとに行を平均するので、検定と n は行ではなく単位を数えます。`"none"` は各行が独立であることの確認です。未設定で、ID のような名前の列がグループ内で重複していると、スクリプトは停止して確認を求めます（D2F-E3003） |
 | `TARGET <- "document"` | レポートや論文向けの大きな文字（下のドキュメントモード） |
 
 - **設定より下はそのままにしてください。** Claude がスクリプトを書いたときは、返答の最後に変更すべき行を具体的に示します。
@@ -127,6 +128,8 @@ data2fig は、あなたのデータ、またはダイアグラムの説明を *
 | `reproduce SCRIPT.R PROVENANCE.json [DATA]` | スクリプトを再実行し、SVG とソースデータを保存済みのものとバイト単位で比較します |
 
 [`Dockerfile`](Dockerfile) は同じツールを隔離環境に入れます：ネットワークなし、データは読み取り専用、書き込めるフォルダーは一つ、root なし、CPU・メモリ・時間の上限つき（[docs/docker.md](docs/docker.md)）。停止メッセージはすべて `D2F-E2001`（列がない）のようなコードで始まり、[コード表](skill/data2fig/references/error-codes.md)に意味と対処法があります。
+
+Docker を使わない場合は、[`renv.lock`](renv.lock) にテストで使った各パッケージの正確なバージョン（R 4.5.2）が記録されており、`renv::restore()` でプロジェクト用ライブラリにインストールできます。
 
 ## 各スクリプトが自らをチェックする仕組み
 
@@ -195,6 +198,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 | [`tests/`](tests)、[`tools/`](tools)、[`results/`](results) | テストケース、ランナー、最新の結果 |
 | [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 初回のパッケージセットアップ。Claude Code でコードを変更するためのメモ |
 | [`Dockerfile`](Dockerfile)、[`docs/docker.md`](docs/docker.md) | 隔離された実行環境（ネットワークなし、データは読み取り専用） |
+| [`renv.lock`](renv.lock)、[`tools/mutation_test.R`](tools/mutation_test.R) | パッケージの正確なバージョン、チェックの変異テスト |
 
 ## クレジット
 
