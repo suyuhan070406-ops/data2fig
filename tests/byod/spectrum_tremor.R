@@ -45,6 +45,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
+KIT_VERSION <- "2.0.2"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -1581,6 +1582,44 @@ plot_globals <- function(plot, g = globalenv()) {
   }
   mget(keep, envir = g)
 }
+file_hash <- function(f) {                              # SHA-256 where R has it (4.5+), MD5 before
+  if (exists("sha256sum", envir = asNamespace("tools"), inherits = FALSE))
+    paste0("sha256:", unname(getExportedValue("tools", "sha256sum")(f)))
+  else paste0("md5:", unname(tools::md5sum(f)))
+}
+json_str <- function(x) {
+  x <- enc2utf8(as.character(x))
+  x <- gsub("\\", "\\\\", x, fixed = TRUE); x <- gsub("\"", "\\\"", x, fixed = TRUE)
+  x <- gsub("\n", "\\n", x, fixed = TRUE); x <- gsub("\t", "\\t", x, fixed = TRUE)
+  paste0("\"", gsub("[[:cntrl:]]", " ", x), "\"")
+}
+# <name>_provenance.json: how the saved files were made, so another person can check them
+# (the same data file, R and package versions should give the same figure). Written only
+# after every check has passed. It holds the data file's name, not its folder.
+write_provenance <- function(stem, files, width_mm, height_mm, target) {
+  pk <- sort(loadedNamespaces())
+  pk <- vapply(pk, function(p) tryCatch(as.character(utils::packageVersion(p)), error = function(e) "?"), "")
+  kv <- function(k, v) paste0("    ", json_str(k), ": ", v)
+  data_lines <- if (!is.null(.d2f_input) && file.exists(.d2f_input))
+    c(kv("file", json_str(basename(.d2f_input))), kv("hash", json_str(file_hash(.d2f_input))))
+  else kv("file", "null")
+  out_lines <- vapply(files[file.exists(files)], function(f) kv(basename(f), json_str(file_hash(f))), "")
+  pk_lines <- kv(names(pk), json_str(pk))
+  block <- function(lines) paste0("{\n", paste(lines, collapse = ",\n"), "\n  }")
+  txt <- paste0("{\n",
+    "  \"data2fig_kit\": ", json_str(KIT_VERSION), ",\n",
+    "  \"created_utc\": ", json_str(format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")), ",\n",
+    "  \"target\": ", json_str(target), ",\n",
+    "  \"size_mm\": [", width_mm, ", ", height_mm, "],\n",
+    "  \"checks\": \"nature_check() and the PDF audit passed\",\n",
+    "  \"r_version\": ", json_str(R.version.string), ",\n",
+    "  \"platform\": ", json_str(R.version$platform), ",\n",
+    "  \"data\": ", block(data_lines), ",\n",
+    "  \"outputs\": ", block(out_lines), ",\n",
+    "  \"packages\": ", block(pk_lines), "\n}\n")
+  writeLines(enc2utf8(txt), paste0(stem, "_provenance.json"), useBytes = TRUE)
+}
+
 save_nature <- function(plot, name, width_mm, height_mm,
                         dir = "nature_figures", dpi = NATURE$dpi) {
   if (inherits(plot, "ggplot")) plot <- apply_group_colours(plot)                          # GROUP_COLOURS
@@ -1632,7 +1671,8 @@ save_nature <- function(plot, name, width_mm, height_mm,
   do.call(ggsave, c(list(paste0(stem, ".svg"), g, device = svglite::svglite), sz))
   if (sp$target == "document") {
     do.call(ggsave, c(list(paste0(stem, ".png"), g, device = ragg::agg_png, dpi = dpi), sz))
-  saveRDS(keep, paste0(stem, ".rds"))                    # the figure object, to combine panels later
+    saveRDS(keep, paste0(stem, ".rds"))                  # the figure object, to combine panels later
+    write_provenance(stem, paste0(stem, c(".pdf", ".svg", ".png")), width_mm, height_mm, sp$target)
     message(sprintf("Saved %s.{pdf,svg,png}  (%g x %g mm, document size)",
                     file.path(normalizePath(dir), name), width_mm, height_mm))
     return(invisible(paste0(stem, c(".pdf", ".svg", ".png"))))
@@ -1642,6 +1682,7 @@ save_nature <- function(plot, name, width_mm, height_mm,
   do.call(ggsave, c(list(paste0(stem, ".png"), g, device = ragg::agg_png,
                          dpi = dpi), sz))
   saveRDS(keep, paste0(stem, ".rds"))                    # the figure object, to combine panels later
+  write_provenance(stem, paste0(stem, c(".pdf", ".svg", ".tiff", ".png")), width_mm, height_mm, sp$target)
   message(sprintf("Saved %s.{pdf,svg,tiff,png}  (%g x %g mm)",
                   file.path(normalizePath(dir), name), width_mm, height_mm))
   invisible(paste0(stem, c(".pdf", ".svg", ".tiff", ".png")))
@@ -1677,6 +1718,10 @@ excel_as_csv <- function(path, sheet = 1, skip = 0) {
   message("Read sheet '", sh, "' of ", basename(path), " (", nrow(d), " rows; columns: ", paste(nm, collapse = ", "), ")")
   out
 }
+# the user's own data file, before any cleaned copy replaces DATA_FILE: its SHA-256 goes into
+# the provenance record that save_nature() writes next to each figure
+.d2f_input <- if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 &&
+                  !is.na(DATA_FILE) && nzchar(DATA_FILE) && file.exists(DATA_FILE)) normalizePath(DATA_FILE) else NULL
 if (exists("DATA_FILE") && is.character(DATA_FILE) && length(DATA_FILE) == 1 && grepl("\\.(xlsx|xlsm|xls)$", DATA_FILE, ignore.case = TRUE))
   DATA_FILE <- excel_as_csv(DATA_FILE, if (exists("SHEET")) SHEET else 1, if (exists("SKIP")) SKIP else 0)
 

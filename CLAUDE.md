@@ -19,6 +19,9 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
   need no changes for them. `save_nature()` also saves `<name>.rds` (for `combine_panels.R`), and `write_text()` writes
   `<name>_alt_text.txt` next to every `<name>_legend.txt`.
 - `skill/data2fig/SKILL.md` — the skill itself.
+- `skill/data2fig/scripts/assemble.sh` — joins header + kit + Section 5; `--verify` refuses a script whose kit
+  differs from `references/kit.R` or that redefines a kit function or rule. `build.sh` runs it on every built
+  script. Never make a failing figure pass by changing the checks.
 - `tests/cases.csv`, `tests/broken/src/`, `tests/edge/src/` — the suite: figures broken on purpose must be blocked,
   tricky correct figures must pass. `tools/run_tests.R` runs it; `.github/workflows/tests.yml` runs it on macOS,
   Windows and Linux after every push to `main` (results as downloadable artifacts).

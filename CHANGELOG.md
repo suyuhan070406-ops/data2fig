@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.2 (2026-12-12)
+
+- Kit check: `scripts/assemble.sh --verify` refuses a script whose kit differs from `references/kit.R` or whose
+  settings or Section 5 redefine a kit function or rule (such as `NATURE$min_pt`), so a script cannot pass by
+  weakening its own checks. Assembling runs it; `build.sh` runs it on every built script.
+- Each saved figure gets `<name>_provenance.json`: the data file's name and SHA-256 hash, the hash of each figure
+  file, the R and package versions, the kit version and the time. It is written only after every check passes.
+- `CITATION.cff` (GitHub's "Cite this repository"); the READMEs note that a figure script is code to read before
+  running, and how to check its kit.
+
 ## v2.0.1 (2026-12-08)
 
 - Packages install from the repository already set in R (a local mirror, Posit Package Manager), else CRAN.

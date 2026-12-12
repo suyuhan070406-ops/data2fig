@@ -123,6 +123,10 @@ Assemble it in this order, exactly:
    `##  5. The figure` banner. (A `_body.R` template is Section 5 alone.) The script copies
    the kit exactly and checks the result is pure ASCII; retyping about 1,750 lines costs time
    and can drop or change a line. Only where you cannot run commands, type the kit out in full.
+   **Never weaken a check to make a figure pass:** do not edit the kit, and do not redefine a
+   kit function or rule (`nature_check`, `NATURE$min_pt`, ...) in the header or Section 5;
+   fix the figure instead. `assemble.sh` refuses such a script, and
+   `sh <skill dir>/scripts/assemble.sh --verify my_figure.R` checks a script you edited later.
 3. **Section 5, the figure**, written by you, following the rules below. The templates in
    `references/templates/` are complete, passing examples; start from the closest one:
    logic diagrams (recursion tree, state machine, DP table, graph algorithms, and for
@@ -411,7 +415,8 @@ when they run it (macOS and Windows include Arial). Never set
   the files appear (`nature_figures/` in the working directory: the PDF is the submission
   file, SVG an editable copy, PNG a preview, TIFF for Extended Data; in document mode PDF,
   SVG and PNG at the printed size, to insert at 100 % without rescaling; `<name>_legend.txt` is
-  the draft legend and `<name>_alt_text.txt` a short description for screen readers), what you found in
+  the draft legend, `<name>_alt_text.txt` a short description for screen readers and
+  `<name>_provenance.json` the record of the data file's hash and the R and package versions), what you found in
   the data, any assumption or exclusion, and that italics in the legend text (*n*, *P*,
   *t*) must be set when pasting it into the manuscript.
 - **Always add an "edit here" note**, in the user's language, as a short list of the exact lines

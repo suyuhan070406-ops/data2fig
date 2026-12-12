@@ -152,6 +152,7 @@ Tout est écrit dans `nature_figures/`, dans le répertoire de travail de R :
 - **`<nom>_alt_text.txt` :** une courte description de la figure pour les lecteurs d'écran et les systèmes de soumission des revues.
 - **`<nom>_source_data.csv` :** les nombres tracés (les modes R et SQL donnent des fichiers identiques octet pour octet).
 - **`<nom>.rds` :** l'objet figure, pour assembler des figures.
+- **`<nom>_provenance.json` :** comment les fichiers ont été produits : le nom du fichier de données et son empreinte SHA-256 (MD5 avec R antérieur à 4.5), l'empreinte de chaque fichier de la figure, les versions de R et des paquets, la version du kit et l'heure. Écrit seulement quand toutes les vérifications passent.
 
 La console affiche un tableau de vérifications : chaque règle avec PASS, WARN ou FAIL et la valeur mesurée. Un seul FAIL arrête le script avant l'enregistrement.
 
@@ -175,6 +176,8 @@ le processus R. Quand vous utilisez la skill dans Claude, tout ce que vous lui d
 messages) est envoyé à Anthropic selon les conditions de votre compte Claude ; ce projet ne connaît pas d'autres
 détails de conservation que les politiques publiées par Anthropic.
 
+**Les scripts sont du code.** Un script de figure est du code R ordinaire qui s'exécute avec les droits de votre utilisateur : lisez-le avant de l'exécuter, comme tout code écrit par une IA. Pour vérifier que le kit du script (les règles et les vérifications) n'a pas été modifié et qu'aucune ligne ne redéfinit une règle, lancez `sh skill/data2fig/scripts/assemble.sh --verify votre_script.R`. Le fichier de provenance note le nom du fichier de données, pas son dossier.
+
 ## Plan du dépôt
 
 | Chemin | Contenu |
@@ -193,6 +196,7 @@ détails de conservation que les politiques publiées par Anthropic.
   la vision des couleurs de Machado, Oliveira et Fernandes (2009). Jeux de données de démonstration : les paquets R
   que chaque exemple nomme dans son en-tête.
 - Conçu, spécifié et testé par Yuhan Su ; code écrit avec Claude Code.
+- Pour citer data2fig, utilisez **Cite this repository** sur la page GitHub (généré à partir de [CITATION.cff](CITATION.cff)).
 
 ## Licence
 

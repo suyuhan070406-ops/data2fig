@@ -148,6 +148,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **`<名前>_alt_text.txt`：** スクリーンリーダーやジャーナルの投稿システム向けの、図の短い説明。
 - **`<名前>_source_data.csv`：** 描画された数値（R モードと SQL モードでバイト単位で同一のファイルになります）。
 - **`<名前>.rds`：** 図のオブジェクト。複数の図をまとめるときに使います。
+- **`<名前>_provenance.json`：** ファイルの作成記録。データファイルの名前と SHA-256 ハッシュ（R 4.5 より前は MD5）、各図ファイルのハッシュ、R とパッケージのバージョン、kit のバージョン、作成時刻。すべてのチェックに通った後にだけ書き出されます。
 
 コンソールにはチェック表が表示されます。各ルールに PASS、WARN、FAIL と測定値が付きます。FAIL が 1 つでもあれば、スクリプトは保存する前に停止します。
 
@@ -165,6 +166,8 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 スクリプトはあなたのコンピューター上で実行されます。指定したデータファイル（または組み込みのデモデータセット）だけを読み込んでそれ以外は読まず、出力は R の作業ディレクトリ内の `nature_figures/` に書き出し、あなたのデータをどこにも送信しません。初回実行時には不足している R パッケージを CRAN（R で設定したリポジトリ、設定がなければ `cloud.r-project.org`）からダウンロードします。CRAN に見えるのはこれらのダウンロードリクエストであり、あなたのデータではありません。SQL モードでは DuckDB が R プロセス内で動作します。Claude でスキルを使う場合、スキルに渡したもの（データ、列名、メッセージ）は、あなたの Claude アカウントの規約に基づいて Anthropic に送信されます。Anthropic が公開しているポリシーを超える保持の詳細については、本プロジェクトでは把握していません。
 
+**スクリプトはコードです。** 図のスクリプトは、あなたのユーザー権限で動く普通の R コードです。AI が書いたコードと同じく、実行する前に目を通してください。スクリプトの kit（ルールとチェック）が変更されておらず、ルールを再定義する行もないことは、`sh skill/data2fig/scripts/assemble.sh --verify your_script.R` で確認できます。作成記録にはデータファイルの名前だけを書き、フォルダーは書きません。
+
 ## リポジトリ構成
 
 | パス | 内容 |
@@ -181,6 +184,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 - 図のルール：*Nature* の図ガイド。色：Okabe と Ito のパレット。色覚シミュレーションは Machado、Oliveira、Fernandes（2009）に基づく。デモデータセット：各例のヘッダーに記載された R パッケージ。
 - 設計・仕様策定・テスト：Yuhan Su。コードは Claude Code を使って書かれました。
+- data2fig を引用するときは、GitHub のページの **Cite this repository** を使ってください（[CITATION.cff](CITATION.cff) から生成）。
 
 ## ライセンス
 

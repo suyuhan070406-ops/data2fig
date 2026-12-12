@@ -152,6 +152,7 @@ Todo se escribe en `nature_figures/`, en el directorio de trabajo de R:
 - **`<nombre>_alt_text.txt`:** una descripción breve de la figura para lectores de pantalla y sistemas de envío de revistas.
 - **`<nombre>_source_data.csv`:** los números dibujados (los modos R y SQL dan archivos idénticos byte a byte).
 - **`<nombre>.rds`:** el objeto de la figura, para combinar figuras.
+- **`<nombre>_provenance.json`:** cómo se hicieron los archivos: el nombre del archivo de datos y su hash SHA-256 (MD5 en R anterior a 4.5), el hash de cada archivo de la figura, las versiones de R y de los paquetes, la versión del kit y la hora. Solo se escribe cuando pasan todas las comprobaciones.
 
 La consola muestra una tabla de comprobaciones: cada regla con PASS, WARN o FAIL y el valor medido. Cualquier FAIL detiene el script antes de guardar.
 
@@ -175,6 +176,8 @@ proceso de R. Cuando usas la skill en Claude, todo lo que le das (datos, nombres
 Anthropic según las condiciones de tu cuenta de Claude; este proyecto no conoce los detalles de conservación más allá
 de las políticas publicadas por Anthropic.
 
+**Los scripts son código.** Un script de figura es código R normal que se ejecuta con los permisos de tu usuario: léelo antes de ejecutarlo, como cualquier código escrito por una IA. Para confirmar que el kit del script (las reglas y las comprobaciones) no ha cambiado y que ninguna línea redefine una regla, ejecuta `sh skill/data2fig/scripts/assemble.sh --verify tu_script.R`. El registro de procedencia guarda el nombre del archivo de datos, no su carpeta.
+
 ## Mapa del repositorio
 
 | Ruta | Qué es |
@@ -193,6 +196,7 @@ de las políticas publicadas por Anthropic.
   del color según Machado, Oliveira y Fernandes (2009). Conjuntos de datos de demostración: los paquetes de R que cada
   ejemplo nombra en su encabezado.
 - Diseñado, especificado y probado por Yuhan Su; código escrito con Claude Code.
+- Para citar data2fig, usa **Cite this repository** en la página de GitHub (a partir de [CITATION.cff](CITATION.cff)).
 
 ## Licencia
 

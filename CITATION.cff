@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use data2fig in your work, please cite it as below."
+title: "data2fig: publication-ready figures in R that check themselves against Nature's figure standard"
+type: software
+authors:
+  - family-names: Su
+    given-names: Yuhan
+version: 2.0.2
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/suyuhan070406-ops/data2fig"
+keywords:
+  - R
+  - ggplot2
+  - scientific figures
+  - reproducibility
+  - Claude skill

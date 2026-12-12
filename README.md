@@ -149,6 +149,7 @@ Everything is written to `nature_figures/` in R's working directory:
 - **`<name>_alt_text.txt`:** a short description of the figure for screen readers and journal submission systems.
 - **`<name>_source_data.csv`:** the plotted numbers (R and SQL mode give byte-identical files).
 - **`<name>.rds`:** the figure object, for combining figures.
+- **`<name>_provenance.json`:** how the files were made: the data file's name and SHA-256 hash (MD5 on R before 4.5), the hash of each figure file, the R and package versions, the kit version and the time. Written only after every check passes.
 
 The console shows a check table: each rule with PASS, WARN or FAIL and the measured value. Any FAIL stops the script before it saves.
 
@@ -171,6 +172,8 @@ data. SQL mode runs DuckDB inside the R process. When you use the skill in Claud
 names, messages) is sent to Anthropic under your Claude account's terms; retention details beyond Anthropic's
 published policies are not known to this project.
 
+**Scripts are code.** A figure script is ordinary R code that runs with your user's permissions: read it before running it, as with any code an AI writes. To confirm that a script's kit (the rules and checks) is unchanged and that no line redefines a rule, run `sh skill/data2fig/scripts/assemble.sh --verify your_script.R`. The provenance file records the data file's name, not its folder.
+
 ## Repository map
 
 | Path | What it is |
@@ -188,6 +191,7 @@ published policies are not known to this project.
 - Figure rules: *Nature*'s figure guide. Colours: the Okabe and Ito palette, with colour-vision simulation after
   Machado, Oliveira and Fernandes (2009). Demo datasets: the R packages each example names in its header.
 - Designed, specified and tested by Yuhan Su; code written with Claude Code.
+- To cite data2fig, use **Cite this repository** on the GitHub page (from [CITATION.cff](CITATION.cff)).
 
 ## License
 

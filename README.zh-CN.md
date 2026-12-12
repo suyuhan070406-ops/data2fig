@@ -148,6 +148,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **`<名称>_alt_text.txt`**：对图的简短描述，供屏幕阅读器和期刊投稿系统使用。
 - **`<名称>_source_data.csv`**：所绘制的数值（R 模式和 SQL 模式得到逐字节相同的文件）。
 - **`<名称>.rds`**：图对象，用于把几张图合成一张。
+- **`<名称>_provenance.json`**：生成记录：数据文件名及其 SHA-256 哈希（R 4.5 之前用 MD5）、每个图文件的哈希、R 和各包的版本、kit 版本和生成时间。只有所有检查都通过后才会写出。
 
 控制台中会显示一张检查表：每条规则都标出 PASS、WARN 或 FAIL 以及测得的数值。任何一项 FAIL 都会让脚本在保存之前停止。
 
@@ -165,6 +166,8 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 脚本在你的电脑上运行。它们只读取你指定的数据文件（或内置的演示数据集），不读取其他文件；把输出写入 R 工作目录下的 `nature_figures/`；不会把你的数据发送到任何地方。首次运行时，它们会从 CRAN（R 里设置的软件源，没有设置则为 `cloud.r-project.org`）下载缺少的 R 包，CRAN 能看到这些下载请求，但看不到你的数据。SQL 模式在 R 进程内部运行 DuckDB。当你在 Claude 中使用该技能时，你提供给它的任何内容（数据、列名、消息）都会按照你的 Claude 账户条款发送给 Anthropic；超出 Anthropic 已公布政策的数据保留细节，本项目并不知晓。
 
+**脚本就是代码。** 作图脚本是普通的 R 代码，以你的用户权限运行；和任何 AI 写的代码一样，运行前请先看一遍。要确认脚本里的 kit（规则和检查）没有被改动、也没有哪一行重新定义规则，运行 `sh skill/data2fig/scripts/assemble.sh --verify 你的脚本.R`。生成记录里只写数据文件名，不写所在文件夹。
+
 ## 仓库结构
 
 | 路径 | 内容 |
@@ -181,6 +184,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 - 图表规则：*Nature* 的图表指南。颜色：Okabe 和 Ito 配色方案，色觉模拟参照 Machado、Oliveira 和 Fernandes（2009）。演示数据集：每个示例在其文件头中注明的 R 包。
 - 由 Yuhan Su 设计、制定规格并测试；代码借助 Claude Code 编写。
+- 引用 data2fig：在 GitHub 页面上点 **Cite this repository**（来自 [CITATION.cff](CITATION.cff)）。
 
 ## 许可证
 
