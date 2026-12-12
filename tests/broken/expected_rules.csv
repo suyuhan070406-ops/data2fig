@@ -1,0 +1,36 @@
+id,rules
+broken_tiny_text,Text floor
+broken_wrong_width,Width
+broken_overlap,PDF overlaps
+broken_cut_off_title,PDF cut off
+broken_off_page,Labels inside figure
+broken_superscript,Text floor
+broken_symbol_font,PDF fonts
+broken_big_title,Text ceiling
+broken_richtext_tiny,Text floor
+broken_clipped_label,PDF cut off
+broken_dropped_data,No data dropped
+broken_panel_letter_6pt,Panel letters
+broken_gridlines,Axes and grid
+broken_no_axis_line,Axes and grid
+broken_rainbow,No rainbow scale
+broken_red_green,Red-green pair
+broken_coloured_text,Text colour
+broken_redgreen_gradient,Red-green pair
+broken_rich_text_colour,Text colour
+broken_zero_ticks,Axes and grid
+broken_flip_no_value_axis,Axes and grid
+broken_orange_green,Red-green pair
+broken_title_letters,Panel letters
+broken_text_on_line,PDF text over marks
+broken_errorbar_through_text,PDF text over marks
+broken_hyphen_minus,PDF minus
+doc_tiny_text,Text floor
+doc_too_wide,Width
+broken_no_arial,Font
+broken_no_arial_check_only,Font;PDF fonts
+broken_too_tall,Height
+doc_save_too_wide,Document size
+broken_grob_tiny_text,PDF text sizes
+broken_plotmath_operator,One typeface;Text floor
+edge_soft_warnings,Line weights;Axis labels;Palette;Light marks

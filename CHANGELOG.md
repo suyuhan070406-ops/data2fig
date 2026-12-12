@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.0 (2026-12-12)
+
+- Experimental unit (pseudo-replication guard): the box-points, raincloud and dose-response templates take
+  `UNIT_COL`. When several rows come from one animal, person or culture (3 mice x 100 cells), the rows of each unit
+  are averaged, so the test and n count units, not rows; `UNIT_COL <- "none"` confirms that every row is
+  independent. If `UNIT_COL` is not set and a column named like an ID repeats inside a group, the script stops with
+  D2F-E3003 and says what to set; a unit found in more than one group (a paired or repeated design) stops too. The
+  kit function `unit_guard()` does this for hand-written figures; SKILL.md tells Claude to ask for the unit. New tests:
+  `byod_units_stop`, `byod_units_means` (R and SQL identical), `byod_units_paired`.
+- Mutation test `tools/mutation_test.R`: MUTATION_LINE
+- `renv.lock`: the exact versions of the 155 packages the tests ran with (R 4.5.2), for `renv::restore()` without
+  Docker.
+- Kit version 2.2.0.
+
 ## v2.1.0 (2026-12-12)
 
 - Command-line tool `skill/data2fig/scripts/data2fig.R` (macOS, Linux, Windows): `doctor` checks R, packages,

@@ -251,3 +251,8 @@ byod_corr_bad,tests/byod/corr_bad.R,,,blocked,
 byod_units_stop,tests/byod/units_stop.R,tests/byod/units/test_cells.csv,89,blocked,
 byod_units_means,tests/byod/units_means.R,tests/byod/units/test_cells.csv,89,pass,sql;r
 byod_units_paired,tests/byod/units_paired.R,tests/byod/units/test_cells_paired.csv,89,blocked,
+broken_too_tall,tests/broken/too_tall.R,,89,blocked,
+doc_save_too_wide,tests/broken/doc_save_too_wide.R,,274.5,blocked,
+broken_grob_tiny_text,tests/broken/grob_tiny_text.R,,89,blocked,
+broken_plotmath_operator,tests/broken/plotmath_operator.R,,89,blocked,
+edge_soft_warnings,tests/edge/soft_warnings.R,,89,pass,

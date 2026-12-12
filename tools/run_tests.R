@@ -32,6 +32,11 @@ run_cases <- normalizePath(cases_file, mustWork = FALSE); repo_dir <- normalizeP
 run_cases <- if (startsWith(run_cases, paste0(repo_dir, "/"))) substring(run_cases, nchar(repo_dir) + 2) else basename(cases_file)
 run_date <- format(Sys.time(), "%Y-%m-%d %H:%M %Z")
 source("tools/audit_pdf.R")
+source("tools/rule_signatures.R")
+# the rules each figure broken on purpose must be blocked BY (and the soft rules that must WARN):
+# a figure stopped by some other rule, or a rule that no longer reports, fails the case
+expected_rules <- if (file.exists("tests/broken/expected_rules.csv"))
+  read.csv("tests/broken/expected_rules.csv", stringsAsFactors = FALSE) else data.frame(id = character(), rules = character())
 cases <- read.csv(cases_file, stringsAsFactors = FALSE, na.strings = "")
 dir.create("results", showWarnings = FALSE)
 rows <- list(); runs <- list()
@@ -100,6 +105,11 @@ for (k in seq_len(nrow(cases))) {
         isTRUE(row$S2_size) && isTRUE(row$S3_family) && isTRUE(row$S4_embedded_truetype) &&
         isTRUE(row$S5_text_5_7pt) && isTRUE(row$S6_no_overlap) && isTRUE(row$S7_editable_text)
       if (ok) "PASS" else "FAIL"
+    }
+    want <- expected_rules$rules[expected_rules$id == case$id]
+    if (length(want) && startsWith(row$verdict, "PASS")) {
+      missing <- setdiff(strsplit(want, ";")[[1]], rules_fired(r$log))
+      if (length(missing)) row$verdict <- paste0("FAIL (rule did not report: ", paste(missing, collapse = ", "), ")")
     }
     if (!startsWith(row$verdict, "PASS"))
       writeLines(r$log, file.path("results", sprintf("%s_%s.log", case$id, ifelse(is.na(m), "run", m))))
