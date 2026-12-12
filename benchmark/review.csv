@@ -1,0 +1,17 @@
+task,arm,unit_ok,missing_reported,note
+cars93,skill,,,One fit to all cars (6 types are too many for separate lines); the legend lists the per-type slopes.
+cars93,plain,,,Tick labels at 4 pt; fonts not embedded (base pdf device after cairo failed in the agent's run).
+veteran,skill,,,Number-at-risk table; log-rank P in the legend; full follow-up shown.
+veteran,plain,,,x axis cut at 600 days (said in the legend); fonts not embedded.
+anorexia,skill,,,Kruskal-Wallis with Holm-adjusted pairwise tests; every patient shown.
+anorexia,plain,,,Same tests and correction as the skill arm; 7 runs (over the 5 allowed) to get a PDF; fonts not embedded.
+airquality,skill,,TRUE,"Legend: 37 of 153 rows excluded (ozone missing); notes the line is a poor fit (quadratic term P = 2.9e-4)."
+airquality,plain,,FALSE,"Drops the 37 rows with missing ozone (complete.cases) and does not say so in the legend; 4 pt text."
+orthodont,skill,TRUE,,Averages the 4 measurements per child (n = 11 and 16) before the Welch test; the legend says why.
+orthodont,plain,TRUE,,Also averages per child before the Welch test; 120 mm wide (not a Nature width).
+co2,skill,TRUE,,Averages the 7 concentrations per plant (n = 6 per group); the legend says why.
+co2,plain,TRUE,,Also averages per plant before the Welch test.
+cats,skill,,,Separate fits per sex with slopes and CIs in the legend.
+cats,plain,,,Fonts not embedded.
+loblolly,skill,,,One panel per seed source (183 mm); no test needed.
+loblolly,plain,,,One line per seed source; heights converted to metres; fonts not embedded.

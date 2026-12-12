@@ -182,6 +182,8 @@ Depuis la racine du dépôt, `Rscript tools/run_tests.R` exécute chaque cas dan
 - **Windows :** la suite de tests passe, 460 vérifications sur 460, sur [GitHub Actions](.github/workflows/tests.yml) (Windows Server, version actuelle de R). Un utilisateur a aussi suivi les étapes à la main et enregistré une figure.
 - **Linux :** la suite de tests passe, 460 vérifications sur 460, sur [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, version actuelle de R, Arial installée). Beaucoup de systèmes Linux n'ont pas Arial ; le kit s'arrête alors avant de tracer et explique comment l'installer.
 - **Docker :** [un workflow séparé](.github/workflows/docker.yml) construit l'image et, sans réseau, avec des données en lecture seule et sans root, vérifie l'environnement, dessine, audite et reproduit une figure, et confirme qu'un script qui affaiblit une règle est refusé. Il passe.
+- **Benchmark sur données réelles :** 8 demandes sur des jeux de données publiés, traitées par Claude avec la skill et sans elle ([benchmark/](benchmark/README.md)). Les scripts des deux bras ont tourné 8 fois sur 8 ; l'audit PDF indépendant a validé 8 figures sur 8 avec la skill et 0 sur 8 sans elle (4 sur 8 si les polices incorporées n'étaient pas exigées). Les deux bras ont bien traité les mesures répétées ; seul le bras avec la skill a signalé les lignes exclues. Une exécution par bras : [results/benchmark.md](results/benchmark.md).
+- **Utilisateurs indépendants :** aucun pour l'instant. Le protocole, les critères et le formulaire sont dans [docs/user-trial.md](docs/user-trial.md) ; les rapports seront listés dans [results/user-trials.md](results/user-trials.md).
 - **Test de mutation :** [`tools/mutation_test.R`](tools/mutation_test.R) désactive tour à tour chacune des 25 règles du kit et exécute les figures cassées exprès ; chacune doit être arrêtée par la règle [indiquée pour elle](tests/broken/expected_rules.csv), de sorte qu'une règle qui cesse de fonctionner est remarquée. Les 25 mutants sont remarqués ([results/mutation.md](results/mutation.md)). La première exécution n'en remarquait que 12 sur 24 : deux couches de vérification se masquaient et huit règles n'avaient pas de test ; les nouveaux cas ont comblé ces lacunes.
 - **Non couvert :** graphiques interactifs ou web, autres langages de tracé, images générées par IA. Les séquences d'acides aminés demandent une police à chasse fixe, que l'audit du PDF refuse.
 - **Autres types de figures :** [docs/figure-catalogue.md](docs/figure-catalogue.md) en liste 119, dont beaucoup ne sont pas encore dans le menu. Demandez quand même : la skill nomme le type le plus proche qu'elle sait tracer.
@@ -211,6 +213,7 @@ détails de conservation que les politiques publiées par Anthropic.
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Installation unique des paquets ; notes pour modifier le code avec Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | L'environnement isolé (pas de réseau, données en lecture seule) |
 | [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Versions exactes des paquets ; le test de mutation des vérifications |
+| [`benchmark/`](benchmark/README.md) | Benchmark sur données réelles contre Claude sans la skill : tâches, scripts, évaluateur |
 
 ## Crédits
 

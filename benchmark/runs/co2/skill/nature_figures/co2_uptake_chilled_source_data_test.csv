@@ -1,0 +1,3 @@
+"test","statistic","df","p","diff_nonchilled_minus_chilled","ci_low","ci_high"
+"Welch t",1.59704978791,8.2024636518,0.147990231084,6.85952380952,-3.00265186459,16.7216994836
+"Wilcoxon rank-sum (exact)",27,NA,0.179653679654,NA,NA,NA

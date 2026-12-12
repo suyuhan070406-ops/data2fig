@@ -179,6 +179,8 @@ From the repository root, `Rscript tools/run_tests.R` runs each case in an empty
 - **Windows:** the test suite passes, 460 of 460 checks, on [GitHub Actions](.github/workflows/tests.yml) (Windows Server, current R release). One user also followed the steps by hand and saved a figure.
 - **Linux:** the test suite passes, 460 of 460 checks, on [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, current R release, Arial installed). Many Linux systems lack Arial; the kit then stops before drawing and says how to install it.
 - **Docker:** [a separate workflow](.github/workflows/docker.yml) builds the image and, with no network, read-only data and no root, checks the environment, draws, audits and reproduces one figure, and confirms that a script which weakens a rule is refused. It passes.
+- **Benchmark on real data:** 8 requests on published datasets, each answered by Claude with the skill and without it ([benchmark/](benchmark/README.md)). Both arms' scripts ran 8 of 8 times; the independent PDF audit passed 8 of 8 skill figures and 0 of 8 plain ones (4 of 8 if embedded fonts were not required). Both arms handled repeated measurements correctly; only the skill arm reported excluded rows. One run per arm: [results/benchmark.md](results/benchmark.md).
+- **Independent users:** none yet. The protocol, standards and report form are in [docs/user-trial.md](docs/user-trial.md); reports will be listed in [results/user-trials.md](results/user-trials.md).
 - **Mutation test:** [`tools/mutation_test.R`](tools/mutation_test.R) switches off each of the kit's 25 rules in turn and runs the figures broken on purpose; each must be stopped by the rule [listed for it](tests/broken/expected_rules.csv), so a rule that stops working is noticed. All 25 mutants are noticed ([results/mutation.md](results/mutation.md)). The first run noticed only 12 of 24: two checking layers hid each other and eight rules had no test; the new test cases closed those gaps.
 - **Not covered:** interactive or web charts, other plotting languages, AI-generated images. Amino-acid sequences need a monospaced font, which the PDF audit rejects.
 - **Other figure types:** [docs/figure-catalogue.md](docs/figure-catalogue.md) lists 119, many not in the menu yet. Ask anyway: the skill names the nearest type it can draw.
@@ -207,6 +209,7 @@ published policies are not known to this project.
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | One-time package setup; notes for changing the code with Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | The isolated environment (no network, read-only data) |
 | [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Exact package versions; the mutation test of the checks |
+| [`benchmark/`](benchmark/README.md) | Real-data benchmark against Claude without the skill: tasks, scripts, grader |
 
 ## Credits
 

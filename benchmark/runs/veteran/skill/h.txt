@@ -1,0 +1,24 @@
+## =========================================================================
+##  Kaplan-Meier survival curves by treatment with the log-rank test
+##  (Nature standard, 89 mm wide). Open in RStudio and press Source, or run
+##  Rscript --vanilla figure.R from the folder holding veteran.csv.
+##  Windows paths: forward slashes, "C:/data/my_file.csv", or paste the
+##  path inside r"( )": r"(C:\data\my_file.csv)".
+##  CSV columns: days (follow-up time, days, >= 0), died (1 = died, 0 =
+##  censored), treatment (text group). Other columns are ignored.
+## =========================================================================
+MODE      <- "r"             # "sql" or "r"
+DATA_FILE <- "veteran.csv"   # NULL = built-in demo data
+TIME_COL   <- "days"
+STATUS_COL <- "died"
+GROUP_COL  <- "treatment"
+EVENT_VALUE  <- 1
+CENSOR_VALUE <- 0
+GROUP_NAMES <- c("standard" = "Standard", "test" = "Test")
+TIME_UNIT_IN  <- "days"
+TIME_UNIT_OUT <- "months"
+TIME_LABEL   <- "Follow-up time"
+SURV_LABEL   <- "Overall survival probability"
+SUBJECT_NOUN <- "patients"
+EVENT_NOUN   <- "deaths"
+

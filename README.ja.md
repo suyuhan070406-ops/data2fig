@@ -178,6 +178,8 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **Windows：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 460 件中 460 件のチェックに合格（Windows Server、現行の R）。さらに 1 人のユーザーが手順どおりに手作業で操作し、図を保存しました。
 - **Linux：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 460 件中 460 件のチェックに合格（Ubuntu、現行の R、Arial をインストール済み）。多くの Linux システムには Arial がありません。その場合、キットは描画前に停止し、インストール方法を示します。
 - **Docker：** [別のワークフロー](.github/workflows/docker.yml)がイメージをビルドし、ネットワークなし・データ読み取り専用・root なしの条件で環境チェック、作図、監査、1 枚の図の再現を行い、ルールを弱めるスクリプトが拒否されることを確認します。すべて合格です。
+- **実データでのベンチマーク：** 公開データセットに基づく 8 件の依頼を、skill ありとなしの Claude にそれぞれ処理させました（[benchmark/](benchmark/README.md)）。両群のスクリプトは 8 回中 8 回動作し、独立した PDF 監査では skill ありの図が 8 枚中 8 枚、なしの図が 8 枚中 0 枚合格しました（フォント埋め込みを求めなければ 4 枚）。反復測定はどちらの群も正しく扱い、除外した行を図の説明で報告したのは skill ありの群だけでした。各群 1 回の実行：[results/benchmark.md](results/benchmark.md)。
+- **独立したユーザー：** まだいません。手順、基準、報告フォームは [docs/user-trial.md](docs/user-trial.md) にあり、届いた報告は [results/user-trials.md](results/user-trials.md) に載せます。
 - **変異テスト：** [`tools/mutation_test.R`](tools/mutation_test.R) は kit の 25 個のルールを 1 つずつ無効にし、わざと壊した図を実行します。各図は[その図に指定したルール](tests/broken/expected_rules.csv)で止められなければならないので、働かなくなったルールは検出されます。25 個の変異はすべて検出されました（[results/mutation.md](results/mutation.md)）。最初の実行では 24 個中 12 個しか検出できませんでした。2 層のチェックが互いを隠し、8 個のルールにテストがなかったためで、新しいテストケースでその穴を埋めました。
 - **対象外：** インタラクティブなグラフや Web 用のグラフ、他のプロット言語、AI 生成画像。アミノ酸配列には等幅フォントが必要ですが、PDF 監査はこれを拒否します。
 - **その他の図の種類：** [docs/figure-catalogue.md](docs/figure-catalogue.md) には 119 種類が掲載されており、その多くはまだメニューにありません。それでも依頼してみてください。スキルは描ける最も近い種類を提示します。
@@ -201,6 +203,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 | [`setup.R`](setup.R)、[`CLAUDE.md`](CLAUDE.md) | 初回のパッケージセットアップ。Claude Code でコードを変更するためのメモ |
 | [`Dockerfile`](Dockerfile)、[`docs/docker.md`](docs/docker.md) | 隔離された実行環境（ネットワークなし、データは読み取り専用） |
 | [`renv.lock`](renv.lock)、[`tools/mutation_test.R`](tools/mutation_test.R) | パッケージの正確なバージョン、チェックの変異テスト |
+| [`benchmark/`](benchmark/README.md) | skill なしの Claude と比べる実データのベンチマーク：課題、スクリプト、採点プログラム |
 
 ## クレジット
 

@@ -1,0 +1,3 @@
+"test","statistic","df","p","difference_mm","ci_low","ci_high"
+"Welch t-test, two-sided",2.96729625699,19.5610343907,0.00774221044478,2.32102272727,0.687029092781,3.95501636176
+"Wilcoxon rank-sum, two-sided",31,NA,0.00517088776175,NA,NA,NA

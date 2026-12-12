@@ -14,6 +14,14 @@
   checked by the docker workflow. It holds no Arial (its licence allows installing, not redistributing): mount your
   own font folder read-only at `/usr/share/fonts/host`; `doctor` says so inside a container. `docker build
   --build-arg WITH_ARIAL=no` builds the same variant; a plain local build still installs Arial.
+- Benchmark on real data (`benchmark/`): 8 requests on published datasets (Cars93, veteran, anorexia, airquality,
+  Orthodont, CO2, cats, Loblolly), each answered by a fresh Claude agent with the skill and one without it, graded by
+  rerunning every script in an empty folder and auditing its PDF with the arm-neutral `tools/audit_pdf.R`, plus a
+  person's reading of each script. Scripts ran 8 of 8 in both arms; the audit passed 8 of 8 skill figures and 0 of 8
+  plain ones (4 of 8 without the embedded-font item); both arms handled repeated measurements correctly; only the
+  skill arm reported excluded rows. One run per arm; limits in `benchmark/README.md`; `results/benchmark.md`.
+- Independent user trial: protocol and standards (`docs/user-trial.md`), a GitHub issue form (Trial report), and
+  `results/user-trials.md`, empty until reports arrive.
 - Kit version 2.4.0.
 
 ## v2.3.0 (2026-12-12)

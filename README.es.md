@@ -182,6 +182,8 @@ Desde la raíz del repositorio, `Rscript tools/run_tests.R` ejecuta cada caso en
 - **Windows:** el conjunto de pruebas pasa, 460 de 460 comprobaciones, en [GitHub Actions](.github/workflows/tests.yml) (Windows Server, versión actual de R). Además, un usuario siguió los pasos a mano y guardó una figura.
 - **Linux:** el conjunto de pruebas pasa, 460 de 460 comprobaciones, en [GitHub Actions](.github/workflows/tests.yml) (Ubuntu, versión actual de R, con Arial instalada). Muchos sistemas Linux no tienen Arial; en ese caso el kit se detiene antes de dibujar y explica cómo instalarla.
 - **Docker:** [un flujo aparte](.github/workflows/docker.yml) construye la imagen y, sin red, con datos de solo lectura y sin root, comprueba el entorno, dibuja, audita y reproduce una figura, y confirma que se rechaza un script que debilita una regla. Pasa.
+- **Benchmark con datos reales:** 8 peticiones sobre conjuntos de datos publicados, respondidas por Claude con la skill y sin ella ([benchmark/](benchmark/README.md)). Los scripts de ambos brazos funcionaron 8 de 8 veces; la auditoría independiente del PDF aprobó 8 de 8 figuras con la skill y 0 de 8 sin ella (4 de 8 si no se exigieran fuentes incrustadas). Ambos brazos trataron bien las medidas repetidas; solo el brazo con la skill informó de las filas excluidas. Una ejecución por brazo: [results/benchmark.md](results/benchmark.md).
+- **Usuarios independientes:** ninguno todavía. El protocolo, los estándares y el formulario están en [docs/user-trial.md](docs/user-trial.md); los informes se listarán en [results/user-trials.md](results/user-trials.md).
 - **Prueba de mutación:** [`tools/mutation_test.R`](tools/mutation_test.R) desactiva una a una las 25 reglas del kit y ejecuta las figuras rotas a propósito; cada una debe ser detenida por la regla [indicada para ella](tests/broken/expected_rules.csv), así se nota cualquier regla que deje de funcionar. Se detectan los 25 mutantes ([results/mutation.md](results/mutation.md)). La primera ejecución detectó solo 12 de 24: dos capas de comprobación se ocultaban entre sí y ocho reglas no tenían prueba; los nuevos casos cerraron esos huecos.
 - **No cubierto:** gráficos interactivos o web, otros lenguajes para gráficos, imágenes generadas por IA. Las secuencias de aminoácidos necesitan una fuente monoespaciada, que la auditoría del PDF rechaza.
 - **Otros tipos de figura:** [docs/figure-catalogue.md](docs/figure-catalogue.md) enumera 119, muchos de ellos aún no incluidos en el menú. Pídelo de todos modos: la skill nombra el tipo más cercano que puede dibujar.
@@ -211,6 +213,7 @@ de las políticas publicadas por Anthropic.
 | [`setup.R`](setup.R), [`CLAUDE.md`](CLAUDE.md) | Configuración de paquetes, una sola vez; notas para modificar el código con Claude Code |
 | [`Dockerfile`](Dockerfile), [`docs/docker.md`](docs/docker.md) | El entorno aislado (sin red, datos de solo lectura) |
 | [`renv.lock`](renv.lock), [`tools/mutation_test.R`](tools/mutation_test.R) | Versiones exactas de los paquetes; la prueba de mutación de las comprobaciones |
+| [`benchmark/`](benchmark/README.md) | Benchmark con datos reales frente a Claude sin la skill: tareas, scripts, evaluador |
 
 ## Créditos
 

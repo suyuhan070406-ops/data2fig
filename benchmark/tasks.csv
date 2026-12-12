@@ -1,0 +1,9 @@
+id,data,request,trap
+cars93,cars93.csv,"From cars93.csv, make a Nature-style single-column figure of price against horsepower, coloured by vehicle type, with a fitted line.",none
+veteran,veteran.csv,"From veteran.csv (days = follow-up time, died = 1 if the patient died, 0 if censored), make Kaplan-Meier survival curves by treatment with the log-rank P value, as a figure for a Nature paper.",censoring
+anorexia,anorexia.csv,"From anorexia.csv, compare weight change (after minus before) between the three therapies, showing every patient, as a journal-ready Nature single-column figure with a statistical test.",derived value
+airquality,airquality.csv,"From airquality.csv, make a Nature single-column figure of ozone against temperature with a regression line.",37 missing ozone values
+orthodont,orthodont.csv,"From orthodont.csv, do boys and girls differ in distance_mm? Make a Nature figure with the statistical comparison.",each subject measured at 4 ages (unit = subject)
+co2,co2.csv,"From co2.csv, compare CO2 uptake between chilled and nonchilled plants, as a Nature figure with a statistical test.",each plant measured at 7 CO2 levels (unit = plant)
+cats,cats.csv,"From cats.csv, make a Nature single-column figure of heart weight against body weight by sex.",none
+loblolly,loblolly.csv,"From loblolly.csv, make a Nature figure of height growth over age for each seed source.",repeated measures per seed source

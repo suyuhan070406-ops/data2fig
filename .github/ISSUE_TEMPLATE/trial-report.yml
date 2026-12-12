@@ -1,0 +1,67 @@
+name: Trial report
+description: Report an independent trial of data2fig (see docs/user-trial.md). Never attach your data.
+title: "Trial report: "
+labels: ["user trial"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for trying data2fig on your own. Please do not attach your data; describe it instead.
+  - type: input
+    id: field
+    attributes:
+      label: Your field and what you make figures for
+      placeholder: e.g. cell biology PhD student, figures for papers
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Computer, R version, RStudio or Docker
+      placeholder: e.g. Windows 11, R 4.4.1, RStudio
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Your data (described, not attached)
+      placeholder: e.g. 240 rows, one per cell; columns mouse, genotype, area; from a microscope export in Excel
+    validations:
+      required: true
+  - type: input
+    id: t1
+    attributes:
+      label: "Task 1: minutes until doctor said Ready (or 'did not finish')"
+    validations:
+      required: true
+  - type: input
+    id: t2
+    attributes:
+      label: "Task 2: minutes until a figure from your data was saved, without AI (or 'did not finish')"
+    validations:
+      required: true
+  - type: input
+    id: t3
+    attributes:
+      label: "Task 3: minutes with Claude (or 'skipped')"
+  - type: textarea
+    id: stops
+    attributes:
+      label: Every message that stopped you
+      description: The D2F-E code, and whether the message told you what to do (yes / partly / no).
+      placeholder: "D2F-E2001 column missing: yes\nD2F-E4001 text floor: partly, I did not know which label"
+  - type: dropdown
+    id: usable
+    attributes:
+      label: Would you use the saved figure in a paper or thesis?
+      options:
+        - As it is
+        - After changing labels only
+        - After bigger changes
+        - No
+        - No figure was saved
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Where you would have asked the author for help, and anything else

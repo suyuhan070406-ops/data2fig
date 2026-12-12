@@ -53,8 +53,8 @@ jobs:
           fonts="-v /usr/share/fonts/truetype/msttcorefonts:/usr/share/fonts/host:ro"
           lock="--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 4g --pids-limit 256"
           if docker run --rm --network none data2fig-public doctor; then echo "doctor passed without Arial: FAIL"; exit 1; fi
-          docker run --rm $lock $fonts data2fig-public doctor
           mkdir -p output2 && chmod 777 output2
+          docker run --rm $lock $fonts -v "$PWD/output2:/work" data2fig-public doctor
           docker run --rm $lock $fonts -v "$PWD/input:/input:ro" -v "$PWD/output2:/work" data2fig-public render /input/figure.R
           ls output2/nature_figures
       - name: Publish to the GitHub Container Registry
