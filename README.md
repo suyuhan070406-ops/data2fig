@@ -132,7 +132,7 @@ The published image `ghcr.io/suyuhan070406-ops/data2fig` needs no build; it hold
 
 ## How each script checks itself
 
-Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in four stages:
+Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in five stages:
 
 | Stage | What is checked | If it fails |
 |---|---|---|
@@ -141,6 +141,7 @@ Every script carries the same kit, [`src/kit.R`](src/kit.R), and checks in four 
 | | line weights 0.25–1 pt; sentence-case axis titles with units; Okabe–Ito palette; point size | WARN: reported, does not block |
 | The rendered PDF, `save_nature()` | fonts Arial or Helvetica, embedded as TrueType; every word 5–7 pt (panel letters 8 pt); no overlapping words; nothing cut off at the edge; no word crossed by a line, curve, point or border; true minus signs, not hyphens | nothing is saved |
 | The source data, `write_source()` | every table of single rows (one per observation) is compared with your file by the kit itself: no value changed or invented, and no complete row left out unless the script said why with `exclude_rows(n, "reason")`; the result goes into the provenance record | D2F-E4006: the figure's files are removed |
+| The statistics, `check_assumptions()`, `p_family()` | after a t test, ANOVA or regression: normality of the residuals (Shapiro–Wilk) and equal variances (Brown–Forsythe); several P values for one question adjusted (Holm by default) | reported in the legend and the provenance record; never blocks, a person decides |
 
 Excerpt from `showcase_demo.R` after the bad edits (the other 12 rows pass):
 

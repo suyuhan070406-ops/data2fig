@@ -4,7 +4,7 @@
 ## Optional lines under DATA_FILE: SHEET <- "Sheet1" and SKIP <- 1 (Excel); WIDE_COLS <- c("A", "B") (one column per group, stacked into group/value).
 ## Your own colours: add COLOURS <- c("#1B9E77", "#D95F02"), or GROUP_COLOURS <- c(Control = "grey50") for one group (the checks still apply).
 ## The kit (Nature rules and checks) follows the settings: leave it as it is.
-## The figure itself (data step, drawing, legend) starts at line 2021.
+## The figure itself (data step, drawing, legend) starts at line 2081.
 ## =========================================================================
 ##  Nature-standard figure from your data, in R mode or SQL mode
 ##  Paste the WHOLE script into RStudio and press Source.
@@ -54,7 +54,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.4.0"   # written into each figure's provenance record
+KIT_VERSION <- "2.5.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -1513,6 +1513,10 @@ write_text <- function(text, file) {
     if (grepl("\\b(blue|orange|green|vermillion|purple|sky blue|yellow|grey|black)\\b", text, ignore.case = TRUE)) {
       text <- paste0(text, " [The colours were changed: check the colour names in this legend.]")
       message("Colours were changed: the legend names colours; check them.") }
+  if (grepl("_legend\\.txt$", file) && length(.d2f_stats)) {     # section 12: assumption checks, said in the legend
+    text <- paste0(text, " Checks of the test assumptions (data2fig): ", paste(unique(.d2f_stats), collapse = "; "), ".")
+    stats_to_provenance(sub("_legend\\.txt$", "", file))
+  }
   writeLines(utf8_bytes(text), file, useBytes = TRUE)
   if (grepl("_legend\\.txt$", file)) writeLines(utf8_bytes(alt_text(text)), sub("_legend\\.txt$", "_alt_text.txt", file), useBytes = TRUE)
   invisible(file)
@@ -1623,6 +1627,7 @@ write_provenance <- function(stem, files, width_mm, height_mm, target) {
     "  \"size_mm\": [", width_mm, ", ", height_mm, "],\n",
     "  \"checks\": \"nature_check() and the PDF audit passed\",\n",
     "  \"data_fidelity\": ", json_str(.d2f_fidelity), ",\n",
+    "  \"statistics_checks\": ", json_str(if (length(.d2f_stats)) paste(unique(.d2f_stats), collapse = "; ") else "none recorded"), ",\n",
     "  \"r_version\": ", json_str(R.version.string), ",\n",
     "  \"platform\": ", json_str(R.version$platform), ",\n",
     "  \"data\": ", block(data_lines), ",\n",
@@ -2015,6 +2020,61 @@ fidelity_check <- function(src, stem, part = "") {
     if (length(i)) txt[i] <- paste0("  \"data_fidelity\": ", json_str(.d2f_fidelity), ",")
     writeLines(enc2utf8(txt), pj, useBytes = TRUE)
   }
+  invisible(NULL)
+}
+
+# ---------------------------------------------------------------------------
+# 12. Test assumptions and multiple comparisons. The checks above cannot judge whether a
+#    test suits the data, but two common problems can be measured and reported:
+#    check_assumptions(fit) after a t test, ANOVA or regression: Shapiro-Wilk on the
+#      residuals (3 to 5000 of them) and, with groups and values, a Brown-Forsythe test of
+#      equal variances (skipped when the test is Welch's, which does not assume them);
+#    p_family(p, "holm") for several P values that answer one question: adjusts them and
+#      records the family and the method.
+#    What they find is appended to the figure legend ("Checks of the test assumptions") and
+#    written to the provenance record as statistics_checks. They report; they never block,
+#    because whether a departure matters depends on the study: a person decides.
+# ---------------------------------------------------------------------------
+.d2f_stats <- character()
+p_text <- function(p) if (is.na(p)) "NA" else if (p < 0.001) "< 0.001" else sprintf("= %.2g", p)
+check_assumptions <- function(fit = NULL, resid = NULL, groups = NULL, values = NULL,
+                              what = "the model", welch = FALSE) {
+  r <- if (!is.null(fit)) stats::residuals(fit) else resid
+  r <- r[is.finite(r)]
+  notes <- if (length(r) >= 3 && length(r) <= 5000 && stats::sd(r) > 0) {
+    sw <- stats::shapiro.test(r)$p.value
+    sprintf("normality of the residuals of %s, Shapiro-Wilk P %s (n = %d)%s", what, p_text(sw), length(r),
+            if (sw < 0.05) ", a departure: compare a rank-based test or a transformation" else "")
+  } else sprintf("normality of %s not testable (n = %d)", what, length(r))
+  if (!welch && !is.null(groups) && !is.null(values)) {
+    g <- factor(groups); keep <- g %in% names(which(table(g) >= 2)) & is.finite(values)
+    if (length(unique(g[keep])) >= 2) {
+      gk <- droplevels(g[keep]); v <- values[keep]
+      dev <- abs(v - stats::ave(v, gk, FUN = stats::median))
+      bf <- stats::anova(stats::lm(dev ~ gk))[1, "Pr(>F)"]
+      notes <- c(notes, sprintf("equal variances across groups, Brown-Forsythe P %s%s", p_text(bf),
+                                if (!is.na(bf) && bf < 0.05) ", unequal: compare a test that does not assume them (Welch's test, robust standard errors)" else ""))
+    }
+  }
+  .d2f_stats <<- c(.d2f_stats, notes)
+  message("Assumption check: ", paste(notes, collapse = "; "))
+  invisible(notes)
+}
+p_family <- function(p, method = "holm", what = "comparisons") {
+  adj <- stats::p.adjust(p, method = method)
+  nm <- c(holm = "Holm", BH = "Benjamini-Hochberg", bonferroni = "Bonferroni", hochberg = "Hochberg")
+  if (sum(!is.na(p)) > 1)
+    .d2f_stats <<- c(.d2f_stats, sprintf("%d %s, P values adjusted by the %s method", sum(!is.na(p)), what,
+                                         if (method %in% names(nm)) nm[[method]] else method))
+  adj
+}
+stats_to_provenance <- function(stem) {
+  pj <- paste0(stem, "_provenance.json")
+  if (!file.exists(pj)) return(invisible(NULL))
+  txt <- readLines(pj, warn = FALSE, encoding = "UTF-8")
+  i <- grep("^  \"statistics_checks\": ", txt)
+  if (length(i)) txt[i] <- paste0("  \"statistics_checks\": ", json_str(paste(unique(.d2f_stats), collapse = "; ")), ",")
+  writeLines(enc2utf8(txt), pj, useBytes = TRUE)
   invisible(NULL)
 }
 

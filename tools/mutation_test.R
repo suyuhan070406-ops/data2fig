@@ -49,6 +49,8 @@ MUTANTS <- c(
             from = "  if (fu$ok) return(invisible())\n", to = "  return(invisible())\n"),
        list(id = "data fidelity (source data against your file)", layer = "write_source (after saving)",
             from = "  if (length(extra) || sum(gone) != said) {\n", to = "  if (FALSE) {\n"),
+       list(id = "assumption checks (normality, equal variances)", layer = "kit section 12 (reported)",
+            from = "  r <- if (!is.null(fit)) stats::residuals(fit) else resid\n", to = "  return(invisible(character()))\n"),
        list(id = "document size limit", layer = "save_nature (document mode)",
             from = "    too_big <- doc_size_problem(width_mm, height_mm, sp)\n    if (!is.null(too_big)) stop(",
             to = "    too_big <- NULL\n    if (!is.null(too_big)) stop(")))

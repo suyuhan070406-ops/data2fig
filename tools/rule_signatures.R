@@ -15,7 +15,8 @@ RULE_SIGNATURES <- c(
   "PDF text over marks" = "^Text over lines or marks: FAIL",
   "Document size"      = "D2F-E4003",
   "Font gate"          = "^Font check \\(before drawing\\):",
-  "Data fidelity"      = "D2F-E4006")   # the source data do not match the file (kit section 11)   # the kit refuses to draw without Arial
+  "Data fidelity"      = "D2F-E4006",
+  "Assumption check"   = "^Assumption check: normality")   # kit section 12 reports (never blocks)   # the source data do not match the file (kit section 11)   # the kit refuses to draw without Arial
 # rows of the check table count only after its header ("Nature check:" or "Document check:"),
 # so the kit's own font gate, printed earlier in the same format, is not mistaken for the Font row
 rules_fired <- function(log) {

@@ -278,6 +278,11 @@ Assemble it in this order, exactly:
   a digit at the start of a word ("-0.5", "(-3").
 - **Box plots:** in ggplot2 ≥ 4 the median is drawn at `median.linewidth` (default twice the
   box line); keep it ≤ 1 pt.
+- **Test assumptions and multiple comparisons:** after a t test, ANOVA or regression in a
+  hand-written figure, call `check_assumptions(fit)` (with `groups =`, `values =` for equal
+  variances; `welch = TRUE` for Welch's test); pass several P values that answer one question
+  through `p_family(p, "holm")`. The kit appends what it finds to the legend; read it, and if
+  it reports a departure, say so to the user and offer the rank-based or Welch alternative.
 - **Data fidelity:** write the per-observation source data with `write_source()` under the
   column names of the user's file, one row per observation drawn. Never filter, recode or
   rescale those rows silently: if rows must be left out, call `exclude_rows(n, "reason")` and

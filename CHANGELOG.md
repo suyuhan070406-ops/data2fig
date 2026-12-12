@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5.0 (2026-12-12)
+
+- Test assumptions and multiple comparisons (kit section 12): `check_assumptions()` tests the residuals for
+  normality (Shapiro-Wilk) and, with groups, the variances for equality (Brown-Forsythe, skipped for Welch's test);
+  `p_family()` adjusts several P values that answer one question (Holm by default) and records it. What they find
+  is appended to the legend ("Checks of the test assumptions") and written to the provenance record as
+  `statistics_checks`. They report and never block: whether a departure matters is a person's call. Used in the
+  paired-slopes, xy-errorbars (with its Holm-adjusted Welch tests), SuperPlot, time-course, qPCR, grouped-bars and
+  dose-response templates. On the demo data they flag the paired differences of the sleep data (Shapiro-Wilk
+  P = 0.033) and unequal variances in the warpbreaks bars (Brown-Forsythe P = 0.023).
+- The test suite checks that the paired-slopes example reports its assumption check, and the mutation test has a
+  mutant that switches the checks off.
+- Kit version 2.5.0.
+
 ## v2.4.0 (2026-12-12)
 
 - Data fidelity (kit section 11): the figure code is written freely, so the kit now checks its result against the

@@ -94,6 +94,7 @@ if (n < 3) stop("D2F-E3001: ", "At least three complete pairs are needed for the
 if (is.null(COND_LABELS)) COND_LABELS <- if (demo) c("Drug 1", "Drug 2") else conds
 if (length(COND_LABELS) != 2) stop("D2F-E1001: ", "COND_LABELS must give two names, one per condition.")
 tt <- t.test(w$v2, w$v1, paired = TRUE)
+check_assumptions(resid = (w$v2 - w$v1) - mean(w$v2 - w$v1), what = "the paired differences")   # kit section 12
 dif <- w$v2 - w$v1
 summ <- data.frame(condition = conds, label = COND_LABELS, n = n, mean = c(mean(w$v1), mean(w$v2)),
                    sd = c(sd(w$v1), sd(w$v2)))

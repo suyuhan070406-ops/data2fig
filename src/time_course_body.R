@@ -118,6 +118,8 @@ if (max(n_ok) >= 2) {
   g_ok <- summ$grp[summ$t == t_test & summ$n >= 2]
   d <- pts[pts$t == t_test & pts$grp %in% g_ok, ]
   a <- stats::anova(stats::lm(y ~ factor(grp), data = d))
+  check_assumptions(stats::lm(y ~ factor(grp), data = d), groups = d$grp, values = d$y,
+                    what = sprintf("the one-way ANOVA at the last time point (%g)", t_test))   # kit section 12
   if (is.finite(a[1, "Pr(>F)"]))
     test <- data.frame(test = "one-way ANOVA", time = t_test, groups = length(g_ok), n = nrow(d),
                        F = a[1, "F value"], df1 = a[1, "Df"], df2 = a[2, "Df"], P = a[1, "Pr(>F)"])

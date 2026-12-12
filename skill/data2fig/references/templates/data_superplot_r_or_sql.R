@@ -125,6 +125,7 @@ Wc <- W[full, , drop = FALSE]
 blk <- data.frame(worker = factor(rep(full, ncol(Wc)), levels = full),
                   machine = factor(rep(machines, each = nrow(Wc)), levels = machines), mean = c(Wc))
 av <- anova(lm(mean ~ worker + machine, data = blk))          # repeated-measures ANOVA on subject means
+check_assumptions(lm(mean ~ worker + machine, data = blk), what = "the ANOVA on subject means")   # kit section 12
 F_m <- av["machine", "F value"]; df1 <- av["machine", "Df"]; df2 <- av["Residuals", "Df"]
 p_m <- av["machine", "Pr(>F)"]
 C <- stats::contr.poly(ncol(Wc)); S <- t(C) %*% stats::cov(Wc) %*% C   # Greenhouse-Geisser epsilon

@@ -135,7 +135,7 @@ La imagen publicada `ghcr.io/suyuhan070406-ops/data2fig` no necesita compilarse;
 
 ## Cómo se comprueba cada script a sí mismo
 
-Cada script lleva el mismo kit, [`src/kit.R`](src/kit.R), y se comprueba en cuatro etapas:
+Cada script lleva el mismo kit, [`src/kit.R`](src/kit.R), y se comprueba en cinco etapas:
 
 | Etapa | Qué se comprueba | Si falla |
 |---|---|---|
@@ -144,6 +144,7 @@ Cada script lleva el mismo kit, [`src/kit.R`](src/kit.R), y se comprueba en cuat
 | | grosores de línea de 0.25–1 pt; títulos de eje con mayúscula solo en la primera palabra y con unidades; paleta Okabe–Ito; tamaño de punto | WARN: se informa, no bloquea |
 | El PDF renderizado, `save_nature()` | fuentes Arial o Helvetica, incrustadas como TrueType; cada palabra de 5–7 pt (letras de panel de 8 pt); sin palabras superpuestas; nada cortado en el borde; ninguna palabra atravesada por una línea, curva, punto o marco; verdaderos signos menos, no guiones | no se guarda nada |
 | Los datos de origen, `write_source()` | el propio kit compara con tu archivo cada tabla de filas individuales (una por observación): ningún valor cambiado o inventado, y ninguna fila completa omitida salvo que el script diga por qué con `exclude_rows(n, "motivo")`; el resultado va al registro de procedencia | D2F-E4006: se borran los archivos de la figura |
+| La estadística, `check_assumptions()`, `p_family()` | tras una prueba t, un ANOVA o una regresión: normalidad de los residuos (Shapiro–Wilk) e igualdad de varianzas (Brown–Forsythe); varios valores P de una misma pregunta, ajustados (Holm por defecto) | se informa en la leyenda y en el registro de procedencia; nunca bloquea, decide una persona |
 
 Extracto de `showcase_demo.R` tras las modificaciones incorrectas (las otras 12 filas pasan):
 

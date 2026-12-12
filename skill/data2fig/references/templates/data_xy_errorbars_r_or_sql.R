@@ -135,7 +135,9 @@ tests <- do.call(rbind, lapply(sp, function(s) do.call(rbind, lapply(c("x", "y")
   data.frame(group = s, variable = v, diff = mean(b) - mean(a), ci_lo = tt$conf.int[1], ci_hi = tt$conf.int[2],
              t = unname(tt$statistic), df = unname(tt$parameter), p = tt$p.value)
 }))))
-tests$p_holm <- p.adjust(tests$p, method = "holm")
+tests$p_holm <- p_family(tests$p, "holm", "Welch t tests (one per group and variable)")   # kit section 12
+for (v in c("x", "y")) check_assumptions(resid = pts[[v]] - stats::ave(pts[[v]], pts$grp, pts$pair), welch = TRUE,
+                                         what = paste0(TRAIT[[v]], " within each group and level"))
 
 ## ---- 5c. Draw ---------------------------------------------------------------
 ink <- nature_pal[["ink"]]

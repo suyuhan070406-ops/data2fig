@@ -165,10 +165,13 @@ anova_tab <- function(y, label) {
     fit <- nlme::lme(y ~ point_f * line_f, random = ~ 1 | unit, data = d, method = "REML",
                      contrasts = list(point_f = "contr.sum", line_f = "contr.sum"))
     av <- as.data.frame(stats::anova(fit, type = "marginal"))
+    check_assumptions(resid = stats::residuals(fit, type = "normalized"), what = paste("the mixed model of", label))   # kit section 12
     data.frame(response = label, model = model_name, term = names(terms), df1 = av[terms, "numDF"],
                df2 = av[terms, "denDF"], F = av[terms, "F-value"], p = av[terms, "p-value"], row.names = NULL)
   } else {
     av <- stats::anova(stats::lm(y ~ point_f * line_f, data = d))    # two-way ANOVA with interaction
+    check_assumptions(stats::lm(y ~ point_f * line_f, data = d), groups = interaction(d$point_f, d$line_f), values = d$y,
+                      what = paste("the two-way ANOVA of", label))   # kit section 12
     data.frame(response = label, model = model_name, term = names(terms), df1 = av[terms, "Df"],
                df2 = av["Residuals", "Df"], F = av[terms, "F value"], p = av[terms, "Pr(>F)"], row.names = NULL)
   }

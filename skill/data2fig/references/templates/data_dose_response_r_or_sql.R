@@ -131,6 +131,7 @@ summ$lwr <- summ$mean - summ$half; summ$upr <- summ$mean + summ$half
 pts$g <- factor(pts$grp, levels = groups); pts$d <- factor(pts$dose)
 full <- if (K > 1) lm(val ~ g * d, data = pts) else lm(val ~ d, data = pts)
 df_res <- df.residual(full)
+check_assumptions(full, groups = interaction(pts$g, pts$d), values = pts$val, what = "the two-way ANOVA")   # kit section 12
 term_F <- function(term, small, big) {
   df <- df.residual(small) - df.residual(big)
   f <- ((deviance(small) - deviance(big)) / df) / (deviance(full) / df_res)

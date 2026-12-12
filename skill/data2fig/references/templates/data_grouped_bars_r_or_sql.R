@@ -157,6 +157,7 @@ summ$ci_low <- summ$mean - summ$half; summ$ci_high <- summ$mean + summ$half
 pts$x_f <- factor(pts$xg, xl); pts$f_f <- factor(pts$fg, fl)
 m_x <- lm(val ~ x_f, pts); m_f <- lm(val ~ f_f, pts); m_add <- lm(val ~ f_f + x_f, pts)
 m_int <- lm(val ~ f_f * x_f, pts)
+check_assumptions(m_int, groups = interaction(pts$f_f, pts$x_f), values = pts$val, what = "the two-way model")   # kit section 12
 rss <- deviance(m_int); dfr <- df.residual(m_int)
 if (dfr < 1 || !(rss > 0)) stop("D2F-E3001: ", "The values do not vary within groups, so the ANOVA cannot be computed.")
 a_row <- function(term, ss, df) {

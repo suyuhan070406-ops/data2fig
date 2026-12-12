@@ -36,6 +36,8 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - Kit section 11, data fidelity: `write_source()` compares every source-data table whose columns are all columns
   of the user's file with that file (D2F-E4006); rows left out on purpose need `exclude_rows(n, "reason")`. Keep
   per-observation source data under the file's own column names so the check can run.
+- Kit section 12: `check_assumptions()` (Shapiro-Wilk, Brown-Forsythe) and `p_family()` record findings that the
+  kit appends to the legend and the provenance record (`statistics_checks`); call them after any parametric test.
 - `unit_guard()` (kit section 10) — the experimental-unit check (`UNIT_COL`, D2F-E3003); call it in any template
   that tests groups of rows.
 - `CHANGELOG.md` — what changed in each release; `gallery/` (built by `tools/make_gallery.sh`) — one PDF and PNG per
