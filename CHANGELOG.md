@@ -9,7 +9,13 @@
   D2F-E3003 and says what to set; a unit found in more than one group (a paired or repeated design) stops too. The
   kit function `unit_guard()` does this for hand-written figures; SKILL.md tells Claude to ask for the unit. New tests:
   `byod_units_stop`, `byod_units_means` (R and SQL identical), `byod_units_paired`.
-- Mutation test `tools/mutation_test.R`: MUTATION_LINE
+- Mutation test `tools/mutation_test.R`: switches off each of the kit's 25 rules in turn (in a copy of the
+  repository) and runs the figures broken on purpose. The first run noticed only 12 of 24 mutants: a broken figure
+  was still stopped by the other checking layer, and eight rules had no test at all. Now each broken figure must be
+  stopped by the rule listed for it in `tests/broken/expected_rules.csv` (checked by `tools/run_tests.R` on every
+  run), and new cases cover the missing rules: `too_tall` (Height), `doc_save_too_wide` (document size limit without
+  the check table), `grob_tiny_text` (the PDF audit's text sizes), `plotmath_operator` (One typeface) and
+  `edge_soft_warnings` (the four other soft rules must warn). All 25 mutants are noticed (`results/mutation.md`).
 - `renv.lock`: the exact versions of the 155 packages the tests ran with (R 4.5.2), for `renv::restore()` without
   Docker.
 - Kit version 2.2.0.

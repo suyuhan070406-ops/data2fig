@@ -180,6 +180,7 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 - **Windows:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 437개 검사 중 437개 통과(Windows Server, 현재 R 정식 버전). 또한 사용자 한 명이 단계를 직접 따라 그림을 저장했습니다.
 - **Linux:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 437개 검사 중 437개 통과(Ubuntu, 현재 R 정식 버전, Arial 설치). 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
 - **Docker:** [별도 워크플로](.github/workflows/docker.yml)가 이미지를 빌드하고, 네트워크 없음·데이터 읽기 전용·root 없음 조건에서 환경 점검, 그림 생성, 감사, 그림 1개 재현을 수행하며, 규칙을 약화하는 스크립트가 거부되는지 확인합니다. 모두 통과합니다.
+- **변이 테스트:** [`tools/mutation_test.R`](tools/mutation_test.R)는 kit의 규칙 25개를 하나씩 끄고 일부러 망가뜨린 그림을 실행합니다. 각 그림은 [그 그림에 지정한 규칙](tests/broken/expected_rules.csv)으로 막혀야 하므로, 작동을 멈춘 규칙은 드러납니다. 변이 25개가 모두 드러났습니다([results/mutation.md](results/mutation.md)). 첫 실행에서는 24개 중 12개만 드러났습니다. 두 검사 층이 서로를 가리고 규칙 8개에 테스트가 없었기 때문이며, 새 테스트 케이스로 그 빈틈을 메웠습니다.
 - **지원하지 않는 것:** 대화형 또는 웹 차트, 다른 플로팅 언어, AI 생성 이미지. 아미노산 서열에는 고정폭 글꼴이 필요한데, PDF 검사가 이를 거부합니다.
 - **기타 그림 유형:** [docs/figure-catalogue.md](docs/figure-catalogue.md)에 119가지가 나열되어 있으며, 그중 상당수는 아직 메뉴에 없습니다. 그래도 요청해 보세요. 스킬이 그릴 수 있는 가장 가까운 유형을 알려 줍니다.
 

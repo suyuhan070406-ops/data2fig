@@ -42,7 +42,8 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 
 1. Edit `src/` or `skill/data2fig/SKILL.md`, then `./build.sh`.
 2. Run `Rscript tools/run_tests.R` from the repository root. All rows must pass; a new check needs a new broken
-   figure in `tests/broken/src/` that proves it can fail. After pushing, the GitHub Actions run must pass on all three
+   figure in `tests/broken/src/` that proves it can fail, a line in `tests/broken/expected_rules.csv` naming the rule
+   that must stop it (its printed line is in `tools/rule_signatures.R`), and a mutant in `tools/mutation_test.R`. After pushing, the GitHub Actions run must pass on all three
    systems (Linux writes PDFs with cairo, which places text slightly differently).
 3. Update all six READMEs (English first), `docs/figure-menu.md`, `CHANGELOG.md` and the gallery when what users see
    changes.

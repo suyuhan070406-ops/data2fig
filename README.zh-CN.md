@@ -177,6 +177,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **Windows**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，437 项检查中 437 项通过（Windows Server，当前 R 正式版）。另有一位用户按步骤手动操作并保存了一张图。
 - **Linux**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，437 项检查中 437 项通过（Ubuntu，当前 R 正式版，已安装 Arial）。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
 - **Docker**：[另一个工作流](.github/workflows/docker.yml)构建镜像，在断网、数据只读、非 root 的条件下检查环境、出图、审查并复现一张图，并确认放宽规则的脚本会被拒绝。全部通过。
+- **变异测试**：[`tools/mutation_test.R`](tools/mutation_test.R) 依次关掉 kit 的 25 条规则，再跑故意做坏的图；每张图必须被[为它指定的规则](tests/broken/expected_rules.csv)拦下，所以任何一条规则失效都会被发现。25 个变异全部被发现（[results/mutation.md](results/mutation.md)）。第一次只发现了 24 个中的 12 个：两层检查互相掩盖，另有 8 条规则没有测试；新增的测试用例补上了这些缺口。
 - **不支持**：交互式或网页图表、其他绘图语言、AI 生成的图像。氨基酸序列需要等宽字体，而 PDF 审核会拒绝这种字体。
 - **其他图表类型**：[docs/figure-catalogue.md](docs/figure-catalogue.md) 列出了 119 种，其中许多尚未加入菜单。照样可以提出请求：技能会说出它能画的最接近的类型。
 

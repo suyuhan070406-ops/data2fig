@@ -1,8 +1,8 @@
 # Mutation test of the kit's checks
 
-Solution commit: `d279670`. Cases: the 35 in `tests/broken/expected_rules.csv`. R 4.5.2. 2026-12-12 14:19 CST, 7.2 min.
+Solution commit: `dac601e`. Cases: the 35 in `tests/broken/expected_rules.csv`. R 4.5.2. 2026-12-12 14:27 CST, 7.2 min.
 
-23 of 24 mutants killed, 1 survived. Baseline: baseline: every case passes.
+25 of 25 mutants killed, 0 survived. Baseline: baseline: every case passes.
 
 A mutant is one rule switched off. KILLED: a case now fails (a broken figure is saved or stopped only by
 another rule, or a warning is missing), so a test needs that rule. SURVIVED: every case still passes.
@@ -12,7 +12,7 @@ another rule, or a warning is missing), so a test needs that rule. SURVIVED: eve
 | none (unchanged kit) | - | baseline: every case passes | - |
 | nature_check: Width | nature_check (before drawing) | KILLED | wrong_width, doc_too_wide |
 | nature_check: Height | nature_check (before drawing) | KILLED | too_tall |
-| nature_check: Font | nature_check (before drawing) | SURVIVED | - |
+| nature_check: Font | nature_check (before drawing) | KILLED | no_arial_check_only |
 | nature_check: Text floor | nature_check (before drawing) | KILLED | tiny_text, superscript, richtext_tiny, doc_tiny_text, plotmath_operator |
 | nature_check: Text ceiling | nature_check (before drawing) | KILLED | big_title |
 | nature_check: Panel letters | nature_check (before drawing) | KILLED | panel_letter_6pt, title_letters |
@@ -33,4 +33,5 @@ another rule, or a warning is missing), so a test needs that rule. SURVIVED: eve
 | PDF audit: text cut off at the edge | save_nature (rendered PDF) | KILLED | cut_off_title, clipped_label |
 | PDF audit: hyphen as minus | save_nature (rendered PDF) | KILLED | hyphen_minus |
 | PDF audit: text over lines or marks | save_nature (rendered PDF) | KILLED | text_on_line, errorbar_through_text |
+| font gate (kit refuses to draw without Arial) | kit, before drawing | KILLED | no_arial, no_arial_check_only |
 | document size limit | save_nature (document mode) | KILLED | doc_save_too_wide |

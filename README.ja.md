@@ -177,6 +177,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **Windows：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 437 件中 437 件のチェックに合格（Windows Server、現行の R）。さらに 1 人のユーザーが手順どおりに手作業で操作し、図を保存しました。
 - **Linux：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 437 件中 437 件のチェックに合格（Ubuntu、現行の R、Arial をインストール済み）。多くの Linux システムには Arial がありません。その場合、キットは描画前に停止し、インストール方法を示します。
 - **Docker：** [別のワークフロー](.github/workflows/docker.yml)がイメージをビルドし、ネットワークなし・データ読み取り専用・root なしの条件で環境チェック、作図、監査、1 枚の図の再現を行い、ルールを弱めるスクリプトが拒否されることを確認します。すべて合格です。
+- **変異テスト：** [`tools/mutation_test.R`](tools/mutation_test.R) は kit の 25 個のルールを 1 つずつ無効にし、わざと壊した図を実行します。各図は[その図に指定したルール](tests/broken/expected_rules.csv)で止められなければならないので、働かなくなったルールは検出されます。25 個の変異はすべて検出されました（[results/mutation.md](results/mutation.md)）。最初の実行では 24 個中 12 個しか検出できませんでした。2 層のチェックが互いを隠し、8 個のルールにテストがなかったためで、新しいテストケースでその穴を埋めました。
 - **対象外：** インタラクティブなグラフや Web 用のグラフ、他のプロット言語、AI 生成画像。アミノ酸配列には等幅フォントが必要ですが、PDF 監査はこれを拒否します。
 - **その他の図の種類：** [docs/figure-catalogue.md](docs/figure-catalogue.md) には 119 種類が掲載されており、その多くはまだメニューにありません。それでも依頼してみてください。スキルは描ける最も近い種類を提示します。
 
