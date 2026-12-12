@@ -173,6 +173,7 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 - **macOS：** テストスイートは 437 件中 437 件のチェックに合格（R 4.6.2、Apple silicon）。作者も 2026-12-07（米国中部時間）に RStudio で手作業でテストしました：新しいサンプルの R モードと SQL モード、文書モード、拒否されるべき図、Claude でのスキルの利用。
 - **Windows：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 437 件中 437 件のチェックに合格（Windows Server、現行の R）。さらに 1 人のユーザーが手順どおりに手作業で操作し、図を保存しました。
 - **Linux：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 437 件中 437 件のチェックに合格（Ubuntu、現行の R、Arial をインストール済み）。多くの Linux システムには Arial がありません。その場合、キットは描画前に停止し、インストール方法を示します。
+- **Docker：** [別のワークフロー](.github/workflows/docker.yml)がイメージをビルドし、ネットワークなし・データ読み取り専用・root なしの条件で環境チェック、作図、監査、1 枚の図の再現を行い、ルールを弱めるスクリプトが拒否されることを確認します。すべて合格です。
 - **対象外：** インタラクティブなグラフや Web 用のグラフ、他のプロット言語、AI 生成画像。アミノ酸配列には等幅フォントが必要ですが、PDF 監査はこれを拒否します。
 - **その他の図の種類：** [docs/figure-catalogue.md](docs/figure-catalogue.md) には 119 種類が掲載されており、その多くはまだメニューにありません。それでも依頼してみてください。スキルは描ける最も近い種類を提示します。
 
