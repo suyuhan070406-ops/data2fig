@@ -13,5 +13,13 @@ RULE_SIGNATURES <- c(
   "PDF cut off"        = "text inside page: FAIL",
   "PDF minus"          = "^Minus signs: FAIL",
   "PDF text over marks" = "^Text over lines or marks: FAIL",
-  "Document size"      = "D2F-E4003")
-rules_fired <- function(log) names(RULE_SIGNATURES)[vapply(RULE_SIGNATURES, function(re) any(grepl(re, log)), TRUE)]
+  "Document size"      = "D2F-E4003",
+  "Font gate"          = "^Font check \\(before drawing\\):")   # the kit refuses to draw without Arial
+# rows of the check table count only after its header ("Nature check:" or "Document check:"),
+# so the kit's own font gate, printed earlier in the same format, is not mistaken for the Font row
+rules_fired <- function(log) {
+  start <- grep("^(Nature|Document) check:", log)[1]
+  table <- if (is.na(start)) character() else log[start:length(log)]
+  names(RULE_SIGNATURES)[vapply(names(RULE_SIGNATURES), function(r)
+    any(grepl(RULE_SIGNATURES[[r]], if (r %in% CHECK_RULES) table else log)), TRUE)]
+}

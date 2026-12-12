@@ -27,8 +27,8 @@ broken_errorbar_through_text,PDF text over marks
 broken_hyphen_minus,PDF minus
 doc_tiny_text,Text floor
 doc_too_wide,Width
-broken_no_arial,Font
-broken_no_arial_check_only,Font;PDF fonts
+broken_no_arial,Font gate
+broken_no_arial_check_only,Font gate;Font;PDF fonts
 broken_too_tall,Height
 doc_save_too_wide,Document size
 broken_grob_tiny_text,PDF text sizes

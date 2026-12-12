@@ -45,6 +45,8 @@ MUTANTS <- c(
        audit("outside", "text cut off at the edge", OUT), audit("hyphen_minus", "hyphen as minus"),
        list(id = "PDF audit: text over lines or marks", layer = "save_nature (rendered PDF)",
             from = "  crossed <- marks$crossed\n", to = "  crossed <- character()\n"),
+       list(id = "font gate (kit refuses to draw without Arial)", layer = "kit, before drawing",
+            from = "  if (fu$ok) return(invisible())\n", to = "  return(invisible())\n"),
        list(id = "document size limit", layer = "save_nature (document mode)",
             from = "    too_big <- doc_size_problem(width_mm, height_mm, sp)\n    if (!is.null(too_big)) stop(",
             to = "    too_big <- NULL\n    if (!is.null(too_big)) stop(")))
