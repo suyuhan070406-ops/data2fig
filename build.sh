@@ -185,6 +185,11 @@ done
 for f in units_stop units_means units_paired; do
   cat src/box_points_header.R tests/byod/src/${f}_settings.R src/kit.R src/box_points_body.R > tests/byod/${f}.R
 done
+# the same guard in the other templates that test groups of rows
+for t in "units_scatter scatter_regression" "units_xy xy_errorbars" "units_bars grouped_bars" "units_mm michaelis_menten" "units_mm_stop michaelis_menten"; do
+  set -- $t
+  cat src/$2_header.R tests/byod/src/$1_settings.R src/kit.R src/$2_body.R > tests/byod/$1.R
+done
 # own colours: three colours in series order; a red-green pair must be refused by the colour checks
 for f in colours_own colours_redgreen; do
   cat src/scatter_regression_header.R tests/byod/src/${f}_settings.R src/kit.R src/scatter_regression_body.R > tests/byod/${f}.R

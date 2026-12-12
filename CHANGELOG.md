@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.3.0 (2026-12-12)
+
+- The experimental-unit guard (`UNIT_COL`, D2F-E3003) now covers every template that tests groups of rows: also
+  scatter with regression (x and y averaged per unit), x-y error bars (a unit in both levels of the pair stops:
+  a paired design), grouped bars, and Michaelis-Menten (technical replicates of one preparation at one
+  concentration are averaged; a preparation may span concentrations but not states). qPCR, time course, paired
+  slopes and SuperPlot already name their unit (biological replicate, individual, subject).
+- `unit_guard()` takes several value columns and a `between` argument; its messages count distinct units.
+- New tests: `byod_units_scatter`, `byod_units_xy`, `byod_units_bars`, `byod_units_mm` (each R and SQL identical)
+  and `byod_units_mm_stop`.
+- Kit version 2.3.0.
+
 ## v2.2.0 (2026-12-12)
 
 - Experimental unit (pseudo-replication guard): the box-points, raincloud and dose-response templates take

@@ -31,3 +31,4 @@ X_LABEL    <- NULL   # x-axis title, unit in parentheses, e.g. "Engine displacem
 Y_LABEL    <- NULL   # y-axis title, unit in parentheses, e.g. "Highway fuel economy (mpg)"
 GROUP_NOUN <- NULL   # what one group is, singular, e.g. "drive train"
 ROW_NOUN   <- NULL   # what one row is, plural, e.g. "cars"
+UNIT_COL   <- NULL   # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent

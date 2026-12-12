@@ -29,6 +29,7 @@ if (demo) {
   X_COL <- "flipper_len"; Y_COL <- "body_mass"; GROUP_COL <- "species"
   message("Using the built-in demo data: ", pen_src)
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(GROUP_COL, c(X_COL, Y_COL))   # several rows per mouse, person or culture: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 low1 <- function(s) if (grepl("^[A-Z][a-z]", s)) paste0(tolower(substring(s, 1, 1)), substring(s, 2)) else s
 unit_of <- function(s) if (grepl("\\(([^()]*)\\)\\s*$", s)) sub("^.*\\(([^()]*)\\)\\s*$", "\\1", s) else ""

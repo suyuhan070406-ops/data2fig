@@ -21,4 +21,5 @@ VALUE_LABEL <- NULL      # y-axis title with its unit, e.g. "Highway fuel econom
 X_LABEL     <- NULL      # x-axis title, e.g. "Drive train"
 FILL_LABEL  <- NULL      # key title, what the fill groups are, e.g. "Model year"
 ROW_NOUN    <- NULL      # what one row is, plural, e.g. "cars"
+UNIT_COL    <- NULL      # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent
 

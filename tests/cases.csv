@@ -256,3 +256,8 @@ doc_save_too_wide,tests/broken/doc_save_too_wide.R,,274.5,blocked,
 broken_grob_tiny_text,tests/broken/grob_tiny_text.R,,89,blocked,
 broken_plotmath_operator,tests/broken/plotmath_operator.R,,89,blocked,
 edge_soft_warnings,tests/edge/soft_warnings.R,,89,pass,
+byod_units_scatter,tests/byod/units_scatter.R,tests/byod/units/test_scatter.csv,89,pass,sql;r
+byod_units_xy,tests/byod/units_xy.R,tests/byod/units/test_xy.csv,89,pass,sql;r
+byod_units_bars,tests/byod/units_bars.R,tests/byod/units/test_bars.csv,89,pass,sql;r
+byod_units_mm,tests/byod/units_mm.R,tests/byod/units/test_mm.csv,89,pass,sql;r
+byod_units_mm_stop,tests/byod/units_mm_stop.R,tests/byod/units/test_mm.csv,89,blocked,

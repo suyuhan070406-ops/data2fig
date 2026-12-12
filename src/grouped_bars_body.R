@@ -21,6 +21,7 @@ if (demo) {
   if (is.null(ROW_NOUN))    ROW_NOUN    <- "looms"
   message("Using the built-in demo data: datasets::warpbreaks")
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(c(X_COL, FILL_COL), VALUE_COL)   # several rows per unit: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 lc1  <- function(s) if (grepl("^[A-Z][a-z]", s)) paste0(tolower(substring(s, 1, 1)), substring(s, 2)) else s
 if (is.null(VALUE_LABEL)) VALUE_LABEL <- cap1(VALUE_COL)

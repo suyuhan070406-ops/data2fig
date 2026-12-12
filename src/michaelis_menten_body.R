@@ -18,6 +18,7 @@ if (demo) {
   STATE_COL <- "state"; CONC_COL <- "conc"; RATE_COL <- "rate"
   message("Using the built-in demo data: datasets::Puromycin")
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(c(STATE_COL, CONC_COL), RATE_COL, between = STATE_COL)   # replicates of one unit: n = units
 if (is.null(CONC_NAME)) CONC_NAME <- "Substrate concentration"
 if (is.null(RATE_NAME)) RATE_NAME <- "Reaction rate"
 if (is.null(CONC_UNIT)) CONC_UNIT <- if (demo) "ppm" else ""
@@ -315,7 +316,7 @@ par_txt <- paste(sprintf("%s, Vmax = %s%s (%s%s%s), Km = %s%s (%s%s%s)",
 ft <- function(i) sprintf("F(%d, %d) = %.2f", tests$df1[i], tests$df2[i], tests$F[i])
 low1 <- function(s) if (grepl("^[A-Z][a-z]", s)) paste0(tolower(substring(s, 1, 1)), substring(s, 2)) else s
 legend_txt <- paste0("Fig. | ", title, " a, ", RATE_NAME, " against ", low1(CONC_NAME), "; points are ",
-  "single measurements (", paste(sprintf("%s, %s, n = %d", c("circles", "triangles"), lab[st], est$n), collapse = "; "),
+  if (is.character(UNIT_COL) && !identical(UNIT_COL, "none")) paste0("means of the replicates of each ", UNIT_COL, " at each concentration (") else "single measurements (", paste(sprintf("%s, %s, n = %d", c("circles", "triangles"), lab[st], est$n), collapse = "; "),
   "), with semi-transparent fills so that coincident measurements stay visible; lines are Michaelis", nd,
   "Menten fits, rate = Vmax \u00d7 c/(Km + c), by nonlinear least squares for each state separately. ",
   "b, c, Maximum rate Vmax (b) and Michaelis constant Km (c); points, estimates; bars, 95% ", ci_type,

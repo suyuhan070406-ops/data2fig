@@ -15,6 +15,7 @@ STATE_COL <- "state" # condition of each row: text or whole numbers, exactly 2 d
                      # each measured at 3 or more different concentrations
 CONC_COL  <- "conc"  # substrate concentration: numbers >= 0, in the unit named in CONC_UNIT
 RATE_COL  <- "rate"  # reaction rate: numbers, in the unit named in RATE_UNIT
+UNIT_COL  <- NULL    # experimental unit (preparation, culture), e.g. "prep": replicate rows of one unit at one concentration are averaged; "none" = every row is independent
 STATE_NAMES <- NULL  # names written beside the curves, e.g. c(ctrl = "Control", ko = "Knockout");
                      # NULL = the values of STATE_COL with a capital first letter
 ## Wording on the axes and in the legend (NULL = the demo wording; set the units for your CSV)

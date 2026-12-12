@@ -16,6 +16,7 @@ if (demo) {
   PAIR_LEVELS <- c("female", "male")
   message("Using the built-in demo data: datasets::penguins")
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(c(GROUP_COL, PAIR_COL), c(X_COL, Y_COL))   # several rows per unit: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 low1 <- function(s) ifelse(grepl("^[A-Z][a-z]", s), paste0(tolower(substring(s, 1, 1)), substring(s, 2)), s)
 unit_of <- function(s) if (grepl("\\(([^()]*)\\)\\s*$", s)) sub("^.*\\(([^()]*)\\)\\s*$", "\\1", s) else ""

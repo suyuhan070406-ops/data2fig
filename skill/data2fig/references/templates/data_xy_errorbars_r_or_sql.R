@@ -23,6 +23,7 @@ X_LABEL    <- NULL   # x-axis title, unit in parentheses, e.g. "Height (cm)"; NU
 Y_LABEL    <- NULL   # y-axis title, unit in parentheses, e.g. "Hand span (cm)"; NULL = column name
 GROUP_NOUN <- NULL   # what one group is, singular, e.g. "exercise level"; NULL = "group"
 ROW_NOUN   <- NULL   # what one row is, plural, e.g. "students"; NULL = "individuals"
+UNIT_COL   <- NULL   # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent
 ## =========================================================================
 ##  5. The figure: y against x, mean +/- s.d. on both axes for every group
 ##     (colour) and each of two levels (open and filled symbols), with the
@@ -41,6 +42,7 @@ if (demo) {
   PAIR_LEVELS <- c("female", "male")
   message("Using the built-in demo data: datasets::penguins")
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(c(GROUP_COL, PAIR_COL), c(X_COL, Y_COL))   # several rows per unit: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 low1 <- function(s) ifelse(grepl("^[A-Z][a-z]", s), paste0(tolower(substring(s, 1, 1)), substring(s, 2)), s)
 unit_of <- function(s) if (grepl("\\(([^()]*)\\)\\s*$", s)) sub("^.*\\(([^()]*)\\)\\s*$", "\\1", s) else ""

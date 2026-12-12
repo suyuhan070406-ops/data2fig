@@ -31,6 +31,7 @@ X_LABEL    <- NULL   # x-axis title, unit in parentheses, e.g. "Engine displacem
 Y_LABEL    <- NULL   # y-axis title, unit in parentheses, e.g. "Highway fuel economy (mpg)"
 GROUP_NOUN <- NULL   # what one group is, singular, e.g. "drive train"
 ROW_NOUN   <- NULL   # what one row is, plural, e.g. "cars"
+UNIT_COL   <- NULL   # experimental unit, e.g. "mouse_id" when several rows come from one mouse: rows are averaged per unit; "none" = every row is independent
 ## ---- test settings: a misspelt group name must stop and list the groups ----
 GROUP_COLOURS <- c(Gentu = "grey40")
 ## =========================================================================
@@ -56,7 +57,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.2.0"   # written into each figure's provenance record
+KIT_VERSION <- "2.3.0"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -1895,20 +1896,25 @@ apply_group_colours_list <- function(l) {
 #        n use one value per unit; a unit found in more than one group stops the script
 #        (a paired or repeated design: use the paired-slopes or time-course template);
 #      UNIT_COL <- "none": you confirm that every row is an independent unit.
+#    value may name several columns (x and y of a scatter plot): each is averaged per unit.
+#    between: the columns a unit may not cross (default: all of keys); a Michaelis-Menten
+#    series measures one preparation at every concentration, so there it is the state only.
 #    The demo data are used as they are.
 # ---------------------------------------------------------------------------
 UNIT_ID_RE <- paste0("(^|[^a-z])(id|ids|subject|subjects|animal|animals|mouse|mice|rat|rats|patient|patients|",
                      "donor|donors|participant|participants|individual|individuals|replicate|replicates|rep|",
                      "biorep|batch|plate|well|culture|litter|cage|specimen|embryo|organoid|pot|plot)([^a-z]|$)")
-unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_COL")) UNIT_COL else NULL) {
+unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_COL")) UNIT_COL else NULL,
+                       between = keys) {
   if (is.null(file) || !is.character(file) || !file.exists(file)) return(file)        # demo data
   d <- utils::read.csv(file, check.names = FALSE, na.strings = c("NA", ""), stringsAsFactors = FALSE)
-  if (!all(c(keys, value) %in% names(d)) || !is.numeric(d[[value]])) return(file)      # the template reports it
+  if (!all(c(keys, value) %in% names(d)) || !all(vapply(d[value], is.numeric, TRUE))) return(file)   # the template reports it
   if (identical(unit, "none")) {
     message("Experimental unit: each row is an independent unit (UNIT_COL = \"none\"), n = rows.")
     return(file)
   }
-  cell <- interaction(d[keys], drop = TRUE, sep = " / ")
+  groups_of <- function(cols) if (length(cols)) interaction(d[cols], drop = TRUE, sep = " / ") else factor(rep("all", nrow(d)))
+  cell <- groups_of(keys)
   if (is.null(unit)) {
     cand <- setdiff(names(d)[grepl(UNIT_ID_RE, tolower(names(d)))], c(keys, value))
     reps <- Filter(function(cn) any(tapply(d[[cn]], cell, function(v) anyDuplicated(v[!is.na(v)]) > 0)), cand)
@@ -1917,12 +1923,12 @@ unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_CO
               "(n = rows). If several rows come from one animal, person or culture, set UNIT_COL.")
       return(file)
     }
-    cn <- reps[1]; nu <- length(unique(paste(cell, d[[cn]])[!is.na(d[[cn]])]))
+    cn <- reps[1]; nu <- length(unique(d[[cn]][!is.na(d[[cn]])]))
     stop("D2F-E3003: ", sprintf(paste0(
-      "Column '%s' looks like an ID and repeats inside groups: the %d rows come from %d units, so they are ",
-      "not independent (pseudo-replication: a test would use n = %d rows instead of %d units). Set ",
-      "UNIT_COL <- \"%s\" to average the rows of each unit and test one value per unit, or UNIT_COL <- \"none\" ",
-      "if every row really is an independent unit; nothing was saved."), cn, nrow(d), nu, nrow(d), nu, cn))
+      "Column '%s' looks like an ID and repeats inside groups: the %d rows come from %d units, and one unit ",
+      "has several rows in the same group, so those rows are not independent replicates (pseudo-replication: ",
+      "n would count rows, not units). Set UNIT_COL <- \"%s\" to average the rows of each unit in each group, ",
+      "or UNIT_COL <- \"none\" if every row really is an independent unit; nothing was saved."), cn, nrow(d), nu, cn))
   }
   if (!unit %in% names(d))
     stop("D2F-E2001: ", "UNIT_COL names a column not in the data: '", unit, "'. The data have: ",
@@ -1930,7 +1936,7 @@ unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_CO
   if (anyNA(d[[unit]]))
     stop("D2F-E2005: ", sum(is.na(d[[unit]])), " row(s) have no value in UNIT_COL '", unit,
          "': fill them in or remove those rows; nothing was saved.")
-  span <- tapply(as.character(cell), d[[unit]], function(g) length(unique(g)))
+  span <- tapply(as.character(groups_of(between)), d[[unit]], function(g) length(unique(g)))
   if (any(span > 1))
     stop("D2F-E3003: ", sprintf(paste0(
       "%d unit(s) of '%s' appear in more than one group (e.g. '%s'): this is a paired or repeated-measures design, ",
@@ -1939,13 +1945,13 @@ unit_guard <- function(keys, value, file = DATA_FILE, unit = if (exists("UNIT_CO
   key <- interaction(cell, d[[unit]], drop = TRUE, lex.order = TRUE)
   first <- !duplicated(key)
   out <- d[first, c(keys, unit), drop = FALSE]
-  out[[value]] <- as.numeric(tapply(d[[value]], key, mean, na.rm = TRUE)[as.character(key[first])])
+  for (v in value) out[[v]] <- as.numeric(tapply(d[[v]], key, mean, na.rm = TRUE)[as.character(key[first])])
   per <- table(key)
   dir.create(file.path(tempdir(), "unit_means"), showWarnings = FALSE)
   path <- plain_csv(out, file.path(tempdir(), "unit_means", basename(file)))   # same file name in the legend
   if (exists("ROW_NOUN") && is.null(ROW_NOUN)) assign("ROW_NOUN", paste0(unit, " means"), envir = globalenv())
-  message(sprintf("Experimental unit: UNIT_COL '%s': %d rows averaged to %d unit means (%s rows each); the statistics and n use the unit means.",
-                  unit, nrow(d), nrow(out), if (min(per) == max(per)) min(per) else paste0(min(per), "-", max(per))))
+  message(sprintf("Experimental unit: UNIT_COL '%s': %d rows from %d units averaged to %d means, one per unit in each group (%s rows each); the statistics and n use the means.",
+                  unit, nrow(d), length(unique(d[[unit]])), nrow(out), if (min(per) == max(per)) min(per) else paste0(min(per), "-", max(per))))
   path
 }
 
@@ -1979,6 +1985,7 @@ if (demo) {
   X_COL <- "flipper_len"; Y_COL <- "body_mass"; GROUP_COL <- "species"
   message("Using the built-in demo data: ", pen_src)
 } else message("Reading data from ", normalizePath(DATA_FILE))
+DATA_FILE <- unit_guard(GROUP_COL, c(X_COL, Y_COL))   # several rows per mouse, person or culture: n = units
 cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
 low1 <- function(s) if (grepl("^[A-Z][a-z]", s)) paste0(tolower(substring(s, 1, 1)), substring(s, 2)) else s
 unit_of <- function(s) if (grepl("\\(([^()]*)\\)\\s*$", s)) sub("^.*\\(([^()]*)\\)\\s*$", "\\1", s) else ""
