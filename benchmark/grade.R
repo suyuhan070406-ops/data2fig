@@ -30,7 +30,7 @@ for (k in seq_len(nrow(tasks))) for (arm in c("skill", "plain")) {
     rd <- file.path("benchmark/runs", t$id, arm, rp); src <- file.path(rd, "figure.R")
     row <- data.frame(task = t$id, arm = arm, rep = as.integer(sub("^r", "", rp)), script = file.exists(src),
                       lines = NA, runs = FALSE, n_pdf = 0, width_mm = NA, height_mm = NA, sizes_pt = NA,
-                      fonts = NA, nature = FALSE, failed = "", agent_minutes = NA,
+                      fonts = NA, nature = FALSE, failed = "", stop_reason = "", agent_minutes = NA,
                       tokens = NA, stringsAsFactors = FALSE)
     u <- usage[usage$task == t$id & usage$arm == arm & usage$rep == row$rep, ]
     if (nrow(u) == 1) { row$tokens <- u$tokens; row$agent_minutes <- round(u$duration_ms / 60000, 2) }
@@ -45,6 +45,10 @@ for (k in seq_len(nrow(tasks))) for (arm in c("skill", "plain")) {
       pdfs <- list.files(d, pattern = "\\.pdf$", recursive = TRUE, full.names = TRUE)
       pdfs <- pdfs[!grepl("Rplots\\.pdf$|_text_only\\.pdf$", pdfs)]
       row$n_pdf <- length(pdfs); row$runs <- st == 0 && length(pdfs) > 0
+      if (st != 0) {   # why the script stopped: the error lines (data2fig error codes) or the last line it printed
+        why <- grep("D2F-E[0-9]+|Error|FAIL", out, value = TRUE)
+        row$stop_reason <- substr(paste(utils::tail(if (length(why)) why else out, 3), collapse = " / "), 1, 400)
+      }
       if (length(pdfs)) {
         a <- audit_pdf(pdfs[which.max(file.size(pdfs))])   # the main figure: the largest PDF
         row$width_mm <- a$width_mm; row$height_mm <- a$height_mm; row$sizes_pt <- a$sizes_pt; row$fonts <- a$fonts
@@ -98,6 +102,10 @@ md <- c("# Benchmark: Claude with and without the data2fig skill", "",
                 res$nature, res$failed, res$width_mm, res$height_mm, res$sizes_pt, res$lines, res$tokens, res$agent_minutes))
 if ("note" %in% names(res)) {
   keep <- !is.na(res$note) & nzchar(res$note)
+  stopped <- nzchar(res$stop_reason)
+  if (any(stopped)) md <- c(md, "", "Why a script stopped (from its own output):", "",
+                            sprintf("- **%s, %s, run %d:** `%s`", res$task[stopped], res$arm[stopped], res$rep[stopped],
+                                    gsub("`", "'", res$stop_reason[stopped])))
   md <- c(md, "", "Review notes (from reading each script):", "",
           sprintf("- **%s, %s, run %d:** %s", res$task[keep], res$arm[keep], res$rep[keep], res$note[keep]))
 }
