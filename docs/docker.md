@@ -24,7 +24,7 @@ docker run --rm -v /System/Library/Fonts/Supplemental:/usr/share/fonts/host:ro \
   ghcr.io/suyuhan070406-ops/data2fig:latest doctor
 ```
 
-Release tags are published too (`ghcr.io/suyuhan070406-ops/data2fig:2.5.0`); use one in a paper's
+Release tags are published too (`ghcr.io/suyuhan070406-ops/data2fig:2.5.1`); use one in a paper's
 methods so that readers get the same environment. In the commands below, replace `data2fig` with
 the image name and add the font mount.
 

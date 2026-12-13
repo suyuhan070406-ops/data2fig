@@ -173,11 +173,11 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 ## 测试与现状
 
-在仓库根目录下，`Rscript tools/run_tests.R` 会用 `Rscript --vanilla` 在一个空文件夹中运行每个用例：每个示例（凡有两种模式的都在两种模式下运行，要求 R 和 SQL 的源数据完全相同，并且必须生成 SVG）；故意做坏的图（必须全部被拦下）以及棘手但正确的图（必须全部通过）；模板（在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过）；以及文档模式的图（按文档模式的尺寸上限检查）。最近一次运行：[results/results.md](results/results.md)，463 项检查中 463 项通过。
+在仓库根目录下，`Rscript tools/run_tests.R` 会用 `Rscript --vanilla` 在一个空文件夹中运行每个用例：每个示例（凡有两种模式的都在两种模式下运行，要求 R 和 SQL 的源数据完全相同，并且必须生成 SVG）；故意做坏的图（必须全部被拦下）以及棘手但正确的图（必须全部通过）；模板（在没有输入时必须干净地停止，并在标注为“not data”的合成输入上通过）；以及文档模式的图（按文档模式的尺寸上限检查）。最近一次运行：[results/results.md](results/results.md)，464 项检查中 464 项通过。
 
-- **macOS**：测试套件通过，463 项检查中 463 项通过（R 4.6.2，Apple silicon）。作者也于 2026-12-07（美国中部时间）在 RStudio 中亲手测试过：新示例的 R 模式和 SQL 模式、文档模式、一张必须被拒绝的图，以及在 Claude 中使用本技能。
-- **Windows**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，463 项检查中 463 项通过（Windows Server，当前 R 正式版）。另有一位用户按步骤手动操作并保存了一张图。
-- **Linux**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，463 项检查中 463 项通过（Ubuntu，当前 R 正式版，已安装 Arial）。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
+- **macOS**：测试套件通过，464 项检查中 464 项通过（R 4.6.2，Apple silicon）。作者也于 2026-12-07（美国中部时间）在 RStudio 中亲手测试过：新示例的 R 模式和 SQL 模式、文档模式、一张必须被拒绝的图，以及在 Claude 中使用本技能。
+- **Windows**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，464 项检查中 464 项通过（Windows Server，当前 R 正式版）。另有一位用户按步骤手动操作并保存了一张图。
+- **Linux**：测试套件在 [GitHub Actions](.github/workflows/tests.yml) 上通过，464 项检查中 464 项通过（Ubuntu，当前 R 正式版，已安装 Arial）。许多 Linux 系统没有 Arial；此时工具包会在绘图前停止，并说明如何安装。
 - **Docker**：[另一个工作流](.github/workflows/docker.yml)构建镜像，在断网、数据只读、非 root 的条件下检查环境、出图、审查并复现一张图，并确认放宽规则的脚本会被拒绝。全部通过。
 - **真实数据基准测试**：8 个基于公开数据集的需求，分别让带 skill 和不带 skill 的 Claude 各做三次（[benchmark/](benchmark/README.md)）。在 macOS 上 48 个脚本全部跑通；独立的 PDF 审查中，带 skill 的图 24 张全过，不带的 0 张通过（如果不要求嵌入字体则为 19 张）。在 Linux 上有一个带 skill 的脚本停了下来，因为 AI 自己手写的一个标签没有用 Arial；kit 2.5.1 已修复。两组每次都正确处理了重复测量；只有带 skill 的一组在图注里报告了排除的行。带 skill 每张图大约多花 50 % 的 token。结果：[macOS](results/benchmark.md)、[Linux](results/benchmark_linux.md)。
 - **独立用户**：还没有。测试流程、标准和反馈表在 [docs/user-trial.md](docs/user-trial.md)；收到的报告会列在 [results/user-trials.md](results/user-trials.md)。

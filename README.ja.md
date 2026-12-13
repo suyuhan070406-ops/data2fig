@@ -173,11 +173,11 @@ BLOCKED: Figure fails the Nature spec: fix the FAIL rows above before saving.
 
 ## テストと現状
 
-リポジトリのルートで `Rscript tools/run_tests.R` を実行すると、各ケースを空のフォルダーで `Rscript --vanilla` により実行します。対象は、すべてのサンプル（2 つのモードがあるものは両方で実行し、R と SQL のソースデータが同一で、SVG が生成されることを要求）、わざと壊した図（すべてブロックされなければならない）と、紛らわしいが正しい図（すべて合格しなければならない）、テンプレート（入力がなければきれいに停止し、「not data」と表示された合成入力では合格しなければならない）、ドキュメントモードの図（ドキュメントモードのサイズ上限に照らして確認）です。最新の実行結果：[results/results.md](results/results.md)、463 件中 463 件のチェックに合格。
+リポジトリのルートで `Rscript tools/run_tests.R` を実行すると、各ケースを空のフォルダーで `Rscript --vanilla` により実行します。対象は、すべてのサンプル（2 つのモードがあるものは両方で実行し、R と SQL のソースデータが同一で、SVG が生成されることを要求）、わざと壊した図（すべてブロックされなければならない）と、紛らわしいが正しい図（すべて合格しなければならない）、テンプレート（入力がなければきれいに停止し、「not data」と表示された合成入力では合格しなければならない）、ドキュメントモードの図（ドキュメントモードのサイズ上限に照らして確認）です。最新の実行結果：[results/results.md](results/results.md)、464 件中 464 件のチェックに合格。
 
-- **macOS：** テストスイートは 463 件中 463 件のチェックに合格（R 4.6.2、Apple silicon）。作者も 2026-12-07（米国中部時間）に RStudio で手作業でテストしました：新しいサンプルの R モードと SQL モード、文書モード、拒否されるべき図、Claude でのスキルの利用。
-- **Windows：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 463 件中 463 件のチェックに合格（Windows Server、現行の R）。さらに 1 人のユーザーが手順どおりに手作業で操作し、図を保存しました。
-- **Linux：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 463 件中 463 件のチェックに合格（Ubuntu、現行の R、Arial をインストール済み）。多くの Linux システムには Arial がありません。その場合、キットは描画前に停止し、インストール方法を示します。
+- **macOS：** テストスイートは 464 件中 464 件のチェックに合格（R 4.6.2、Apple silicon）。作者も 2026-12-07（米国中部時間）に RStudio で手作業でテストしました：新しいサンプルの R モードと SQL モード、文書モード、拒否されるべき図、Claude でのスキルの利用。
+- **Windows：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 464 件中 464 件のチェックに合格（Windows Server、現行の R）。さらに 1 人のユーザーが手順どおりに手作業で操作し、図を保存しました。
+- **Linux：** [GitHub Actions](.github/workflows/tests.yml) 上でテストスイートは 464 件中 464 件のチェックに合格（Ubuntu、現行の R、Arial をインストール済み）。多くの Linux システムには Arial がありません。その場合、キットは描画前に停止し、インストール方法を示します。
 - **Docker：** [別のワークフロー](.github/workflows/docker.yml)がイメージをビルドし、ネットワークなし・データ読み取り専用・root なしの条件で環境チェック、作図、監査、1 枚の図の再現を行い、ルールを弱めるスクリプトが拒否されることを確認します。すべて合格です。
 - **実データでのベンチマーク：** 公開データセットに基づく 8 件の依頼を、skill ありとなしの Claude にそれぞれ 3 回ずつ処理させました（[benchmark/](benchmark/README.md)）。macOS では 48 本のスクリプトがすべて動作し、独立した PDF 監査では skill ありの図が 24 枚中 24 枚、なしの図が 24 枚中 0 枚合格しました（フォント埋め込みを求めなければ 19 枚）。Linux では、エージェントが手で加えたラベルが Arial でなくなったため skill ありのスクリプトが 1 本止まり、kit 2.5.1 で修正しました。反復測定はどちらの群も毎回正しく扱い、除外した行を報告したのは skill ありの群だけでした。skill を使うと図 1 枚あたりのトークンが約 50 % 増えます。結果：[macOS](results/benchmark.md)、[Linux](results/benchmark_linux.md)。
 - **独立したユーザー：** まだいません。手順、基準、報告フォームは [docs/user-trial.md](docs/user-trial.md) にあり、届いた報告は [results/user-trials.md](results/user-trials.md) に載せます。
