@@ -176,15 +176,15 @@ PNG 미리보기를 직접 확인하세요. 규칙과 출처:
 
 ## 테스트와 상태
 
-저장소 루트에서 `Rscript tools/run_tests.R`를 실행하면 각 사례를 빈 폴더에서 `Rscript --vanilla`로 실행합니다. 대상은 모든 예제(두 모드가 있는 것은 두 모드 모두에서 실행하며, R과 SQL의 소스 데이터가 동일하고 SVG가 생성되어야 함), 일부러 망가뜨린 그림(모두 차단되어야 함)과 까다롭지만 올바른 그림(모두 통과해야 함), 템플릿(입력이 없으면 깔끔하게 멈추고, "not data"라고 표시된 합성 입력에서는 통과해야 함), 문서 모드 그림(문서 모드 크기 한계에 맞춰 확인)입니다. 최근 실행 결과: [results/results.md](results/results.md), 460개 검사 중 460개 통과.
+저장소 루트에서 `Rscript tools/run_tests.R`를 실행하면 각 사례를 빈 폴더에서 `Rscript --vanilla`로 실행합니다. 대상은 모든 예제(두 모드가 있는 것은 두 모드 모두에서 실행하며, R과 SQL의 소스 데이터가 동일하고 SVG가 생성되어야 함), 일부러 망가뜨린 그림(모두 차단되어야 함)과 까다롭지만 올바른 그림(모두 통과해야 함), 템플릿(입력이 없으면 깔끔하게 멈추고, "not data"라고 표시된 합성 입력에서는 통과해야 함), 문서 모드 그림(문서 모드 크기 한계에 맞춰 확인)입니다. 최근 실행 결과: [results/results.md](results/results.md), 463개 검사 중 463개 통과.
 
-- **macOS:** 테스트 스위트 통과, 460개 검사 중 460개 통과(R 4.6.2, Apple silicon). 저자도 2026-12-07(미국 중부 시간)에 RStudio에서 직접 테스트함: 새 예제의 R 모드와 SQL 모드, 문서 모드, 거부되어야 하는 그림, Claude에서의 스킬 사용.
-- **Windows:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 460개 검사 중 460개 통과(Windows Server, 현재 R 정식 버전). 또한 사용자 한 명이 단계를 직접 따라 그림을 저장했습니다.
-- **Linux:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 460개 검사 중 460개 통과(Ubuntu, 현재 R 정식 버전, Arial 설치). 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
+- **macOS:** 테스트 스위트 통과, 463개 검사 중 463개 통과(R 4.6.2, Apple silicon). 저자도 2026-12-07(미국 중부 시간)에 RStudio에서 직접 테스트함: 새 예제의 R 모드와 SQL 모드, 문서 모드, 거부되어야 하는 그림, Claude에서의 스킬 사용.
+- **Windows:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 463개 검사 중 463개 통과(Windows Server, 현재 R 정식 버전). 또한 사용자 한 명이 단계를 직접 따라 그림을 저장했습니다.
+- **Linux:** [GitHub Actions](.github/workflows/tests.yml)에서 테스트 스위트 통과, 463개 검사 중 463개 통과(Ubuntu, 현재 R 정식 버전, Arial 설치). 많은 Linux 시스템에는 Arial이 없으며, 이 경우 키트는 그리기 전에 멈추고 설치 방법을 알려 줍니다.
 - **Docker:** [별도 워크플로](.github/workflows/docker.yml)가 이미지를 빌드하고, 네트워크 없음·데이터 읽기 전용·root 없음 조건에서 환경 점검, 그림 생성, 감사, 그림 1개 재현을 수행하며, 규칙을 약화하는 스크립트가 거부되는지 확인합니다. 모두 통과합니다.
 - **실데이터 벤치마크:** 공개 데이터셋에 기반한 요청 8개를 skill이 있는 Claude와 없는 Claude가 각각 처리했습니다([benchmark/](benchmark/README.md)). 두 그룹의 스크립트는 8번 중 8번 실행되었고, 독립 PDF 감사에서 skill 그룹의 그림은 8개 중 8개, 없는 그룹은 8개 중 0개가 통과했습니다(글꼴 포함을 요구하지 않으면 4개). 두 그룹 모두 반복 측정을 올바르게 다뤘고, 제외한 행을 범례에 보고한 것은 skill 그룹뿐이었습니다. 그룹별 1회 실행: [results/benchmark.md](results/benchmark.md).
 - **독립 사용자:** 아직 없습니다. 절차, 기준, 보고 양식은 [docs/user-trial.md](docs/user-trial.md)에 있고, 받은 보고는 [results/user-trials.md](results/user-trials.md)에 올립니다.
-- **변이 테스트:** [`tools/mutation_test.R`](tools/mutation_test.R)는 kit의 규칙 25개를 하나씩 끄고 일부러 망가뜨린 그림을 실행합니다. 각 그림은 [그 그림에 지정한 규칙](tests/broken/expected_rules.csv)으로 막혀야 하므로, 작동을 멈춘 규칙은 드러납니다. 변이 25개가 모두 드러났습니다([results/mutation.md](results/mutation.md)). 첫 실행에서는 24개 중 12개만 드러났습니다. 두 검사 층이 서로를 가리고 규칙 8개에 테스트가 없었기 때문이며, 새 테스트 케이스로 그 빈틈을 메웠습니다.
+- **변이 테스트:** [`tools/mutation_test.R`](tools/mutation_test.R)는 kit의 규칙 27개를 하나씩 끄고 일부러 망가뜨린 그림을 실행합니다. 각 그림은 [그 그림에 지정한 규칙](tests/broken/expected_rules.csv)으로 막혀야 하므로, 작동을 멈춘 규칙은 드러납니다. 변이 27개가 모두 드러났습니다([results/mutation.md](results/mutation.md)). 첫 실행에서는 24개 중 12개만 드러났습니다. 두 검사 층이 서로를 가리고 규칙 8개에 테스트가 없었기 때문이며, 새 테스트 케이스로 그 빈틈을 메웠습니다.
 - **지원하지 않는 것:** 대화형 또는 웹 차트, 다른 플로팅 언어, AI 생성 이미지. 아미노산 서열에는 고정폭 글꼴이 필요한데, PDF 검사가 이를 거부합니다.
 - **기타 그림 유형:** [docs/figure-catalogue.md](docs/figure-catalogue.md)에 119가지가 나열되어 있으며, 그중 상당수는 아직 메뉴에 없습니다. 그래도 요청해 보세요. 스킬이 그릴 수 있는 가장 가까운 유형을 알려 줍니다.
 

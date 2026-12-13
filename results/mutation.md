@@ -1,8 +1,8 @@
 # Mutation test of the kit's checks
 
-Solution commit: `dac601e`. Cases: the 35 in `tests/broken/expected_rules.csv`. R 4.5.2. 2026-12-12 14:27 CST, 7.2 min.
+Solution commit: `50babc0`. Cases: the 38 in `tests/broken/expected_rules.csv`. R 4.5.2. 2026-12-12 17:09 CST, 8.4 min.
 
-25 of 25 mutants killed, 0 survived. Baseline: baseline: every case passes.
+27 of 27 mutants killed, 0 survived. Baseline: baseline: every case passes.
 
 A mutant is one rule switched off. KILLED: a case now fails (a broken figure is saved or stopped only by
 another rule, or a warning is missing), so a test needs that rule. SURVIVED: every case still passes.
@@ -34,4 +34,6 @@ another rule, or a warning is missing), so a test needs that rule. SURVIVED: eve
 | PDF audit: hyphen as minus | save_nature (rendered PDF) | KILLED | hyphen_minus |
 | PDF audit: text over lines or marks | save_nature (rendered PDF) | KILLED | text_on_line, errorbar_through_text |
 | font gate (kit refuses to draw without Arial) | kit, before drawing | KILLED | no_arial, no_arial_check_only |
+| data fidelity (source data against your file) | write_source (after saving) | KILLED | fidelity_dropped, fidelity_changed |
+| assumption checks (normality, equal variances) | kit section 12 (reported) | KILLED | data_paired_slopes, data_paired_slopes |
 | document size limit | save_nature (document mode) | KILLED | doc_save_too_wide |
