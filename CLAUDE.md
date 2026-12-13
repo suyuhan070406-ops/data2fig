@@ -33,6 +33,9 @@ figure meeting Nature's figure standard and blocks saving if any rule fails. Rul
 - `tools/mutation_test.R` — switches off each kit rule in turn (in a copy of the repository) and checks that a broken
   figure is then saved; every mutant must be killed. Add a mutant when you add a check (results/mutation.md).
 - `renv.lock` — exact package versions of the tested setup (R 4.5.2); refresh it when `setup.R` changes.
+- `benchmark/` — Claude with and without the skill on 8 real datasets, 3 runs per arm (`runs/`, `usage.csv`,
+  `review.csv`); `Rscript benchmark/grade.R [stem]` regrades them, `benchmark.yml` does it on Linux. The runs are a
+  record: never edit or regenerate them to improve a result; `pilot/` is the first, one-run version.
 - Kit section 11, data fidelity: `write_source()` compares every source-data table whose columns are all columns
   of the user's file with that file (D2F-E4006); rows left out on purpose need `exclude_rows(n, "reason")`. Keep
   per-observation source data under the file's own column names so the check can run.

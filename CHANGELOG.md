@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5.1 (2026-12-13)
+
+- Benchmark repeated: three runs per task and arm (48 runs), with the same request text in both arms, graded on
+  macOS and on Linux (new manual workflow `benchmark.yml`). The skill arm passed the independent PDF audit
+  24 of 24 times on macOS and 23 of 24 on Linux; the plain arm 0 of 24 (19 of 24 without the embedded-font item).
+  Both arms handled repeated measurements correctly every time; only the skill arm reported excluded rows. The
+  first, one-run version moves to `benchmark/pilot/`. `grade.R` grades every repeat, records the system and
+  whether R's cairo devices work there, and records why a script stopped.
+- Fix found by the benchmark: a `ggtext::geom_richtext()` label written without `family = FONT` fell back to the
+  system's "sans", which is Nimbus Sans on Linux, so the PDF audit refused the figure there although it passed on
+  macOS. The kit now gives ggtext's `GeomRichText` and `GeomTextBox` the kit font by default, SKILL.md asks for
+  `family = FONT` on hand-written ggtext layers, and the edge case `edge_richtext_family` covers it.
+- Kit version 2.5.1.
+
 ## v2.5.0 (2026-12-12)
 
 - Test assumptions and multiple comparisons (kit section 12): `check_assumptions()` tests the residuals for

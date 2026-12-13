@@ -264,3 +264,4 @@ byod_units_mm_stop,tests/byod/units_mm_stop.R,tests/byod/units/test_mm.csv,89,bl
 broken_fidelity_dropped,tests/broken/fidelity_dropped.R,tests/byod/units/test_cells.csv,89,blocked,
 broken_fidelity_changed,tests/broken/fidelity_changed.R,tests/byod/units/test_cells.csv,89,blocked,
 edge_fidelity_declared,tests/edge/fidelity_declared.R,tests/byod/units/test_cells.csv,89,pass,
+edge_richtext_family,tests/edge/richtext_family.R,,89,pass,

@@ -70,7 +70,7 @@ need <- c("ggplot2", "svglite", "ragg", "systemfonts", "pdftools")
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) install.packages(miss, repos = cran_repos())
 library(ggplot2)
-KIT_VERSION <- "2.5.0"   # written into each figure's provenance record
+KIT_VERSION <- "2.5.1"   # written into each figure's provenance record
 
 ## ---- 1. The spec: one place for every number ------------------------------
 NATURE <- list(
@@ -385,6 +385,13 @@ mm_rich <- function(x, y, label, pt = NATURE$text_pt, hjust = 0.5, vjust = 0.5,
            hjust = hjust, vjust = vjust, family = FONT, colour = colour, fill = NA,
            label.colour = NA, label.padding = grid::unit(0, "pt"))
 }
+
+# ggtext's rich-text layers look their font up by name themselves, so a label written without
+# family = FONT falls back to the system's "sans": Arial on macOS and Windows, often Nimbus Sans
+# on Linux, where the PDF audit then refuses the figure. Give those layers FONT by default.
+if (requireNamespace("ggtext", quietly = TRUE))
+  for (g in intersect(c("GeomRichText", "GeomTextBox"), getNamespaceExports("ggtext")))
+    ggplot2::update_geom_defaults(getExportedValue("ggtext", g), list(family = FONT))
 
 # Rounded rectangles as polygons (no extra package needed).
 round_boxes <- function(x, y, w, h, r = 0.7, n = 8) {

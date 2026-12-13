@@ -233,7 +233,9 @@ Assemble it in this order, exactly:
 - **P values:** exact, with the test and any correction named. In the figure, small P
   values use `ggtext::geom_richtext()` with `p_rich(p)` (exponent at exactly 5 pt), and
   the label says what the P is (e.g. "Holm-adjusted *P*"). In the legend text use
-  `fmt_p(p)`. ggtext labels are size-checked by both checks.
+  `fmt_p(p)`. ggtext labels are size-checked by both checks. Give every hand-written
+  ggtext layer `family = FONT` (the kit also makes it the default, since ggtext otherwise
+  falls back to the system's "sans", which is not Arial on many Linux systems).
 - **Colour:** `nature_pal` (Okabe–Ito + greys). One neutral family, one signal colour, at
   most one accent. For groups take colours in `nature_series` order: its first five are
   the most distinct (sky blue comes sixth, so it never sits next to blue in a small set). Never red–green as the only difference; no rainbow scales. Points in

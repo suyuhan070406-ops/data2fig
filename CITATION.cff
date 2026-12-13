@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Su
     given-names: Yuhan
-version: 2.5.0
-date-released: 2026-12-12
+version: 2.5.1
+date-released: 2026-12-13
 license: MIT
 repository-code: "https://github.com/suyuhan070406-ops/data2fig"
 keywords:
