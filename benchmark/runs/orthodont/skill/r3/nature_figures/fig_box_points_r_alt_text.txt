@@ -1,0 +1,1 @@
+Figure: Distance by sex. Each subject was measured at several ages; points are the mean of each subject's measurements, so n is subjects, not rows (108 rows in the file).

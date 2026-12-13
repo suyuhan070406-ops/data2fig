@@ -1,17 +1,19 @@
-task,arm,unit_ok,missing_reported,note
-cars93,skill,,,One fit to all cars (6 types are too many for separate lines); the legend lists the per-type slopes.
-cars93,plain,,,Tick labels at 4 pt; fonts not embedded (base pdf device after cairo failed in the agent's run).
-veteran,skill,,,Number-at-risk table; log-rank P in the legend; full follow-up shown.
-veteran,plain,,,x axis cut at 600 days (said in the legend); fonts not embedded.
-anorexia,skill,,,Kruskal-Wallis with Holm-adjusted pairwise tests; every patient shown.
-anorexia,plain,,,Same tests and correction as the skill arm; 7 runs (over the 5 allowed) to get a PDF; fonts not embedded.
-airquality,skill,,TRUE,"Legend: 37 of 153 rows excluded (ozone missing); notes the line is a poor fit (quadratic term P = 2.9e-4)."
-airquality,plain,,FALSE,"Drops the 37 rows with missing ozone (complete.cases) and does not say so in the legend; 4 pt text."
-orthodont,skill,TRUE,,Averages the 4 measurements per child (n = 11 and 16) before the Welch test; the legend says why.
-orthodont,plain,TRUE,,Also averages per child before the Welch test; 120 mm wide (not a Nature width).
-co2,skill,TRUE,,Averages the 7 concentrations per plant (n = 6 per group); the legend says why.
-co2,plain,TRUE,,Also averages per plant before the Welch test.
-cats,skill,,,Separate fits per sex with slopes and CIs in the legend.
-cats,plain,,,Fonts not embedded.
-loblolly,skill,,,One panel per seed source (183 mm); no test needed.
-loblolly,plain,,,One line per seed source; heights converted to metres; fonts not embedded.
+task,arm,rep,unit_ok,missing_reported,note
+airquality,skill,1,,TRUE,"Legend: 37 of 153 rows excluded for missing values (ozone missing in 37)."
+airquality,skill,2,,TRUE,"Same exclusion sentence in the legend; n = 116."
+airquality,skill,3,,TRUE,"Same exclusion sentence in the legend; n = 116."
+airquality,plain,1,,FALSE,"Drops incomplete rows (complete.cases); the plot label gives n = 116 but nothing says 37 rows were left out; no legend."
+airquality,plain,2,,FALSE,"Drops incomplete rows (complete.cases); only a code comment mentions it; no legend."
+airquality,plain,3,,FALSE,"Drops incomplete rows (complete.cases); only a code comment mentions it; no legend."
+orthodont,skill,1,TRUE,,"UNIT_COL = subject: means per child, n = 11 and 16; Kruskal-Wallis on the means. The legend gives n in children but does not say the points are means."
+orthodont,skill,2,TRUE,,"UNIT_COL = subject; the legend repeats the phrase 'mean of each child's repeated measurements' twice (the agent's ROW_NOUN plus the kit's wording)."
+orthodont,skill,3,TRUE,,"UNIT_COL = subject; the legend says points are subject means and n is subjects, not the 108 rows; Welch t test."
+orthodont,plain,1,TRUE,,"Averages per subject (aggregate) before a Welch t test, Wilcoxon as a check."
+orthodont,plain,2,TRUE,,"Averages per subject before a Welch t test."
+orthodont,plain,3,TRUE,,"Averages per subject before a Welch t test (base graphics)."
+co2,skill,1,TRUE,,"UNIT_COL = plant: 6 plants per group; Wilcoxon rank-sum. The legend says 'individual plants' without saying each point is the mean over 7 concentrations."
+co2,skill,2,TRUE,,"UNIT_COL = plant; Kruskal-Wallis; same legend gap (points are plant means, not said)."
+co2,skill,3,TRUE,,"UNIT_COL = plant; Kruskal-Wallis; title says 'Mean CO2 uptake', legend does not say over what."
+co2,plain,1,TRUE,,"Averages per plant across the 7 concentrations before a Welch t test (n = 6 vs 6)."
+co2,plain,2,TRUE,,"Averages per plant before a Welch t test."
+co2,plain,3,TRUE,,"Averages per plant before a Welch t test; a code comment wrongly says n = 12 per group, the figure label gives the right n."
